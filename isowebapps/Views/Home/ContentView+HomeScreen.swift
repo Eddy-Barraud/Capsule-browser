@@ -17,6 +17,10 @@ struct HomeScreenLayoutSnapshot {
     let uniqueGroups: [WebAppGroup]
     let itemsByGroupID: [UUID: [WebAppItem]]
     let standaloneApps: [WebAppItem]
+    let standaloneGridItems: [HomeGridItem]
+    let readingListEntries: [SavedURLEntry]
+    let historyEntries: [SavedURLEntry]
+    let capsulesByID: [UUID: WebAppItem]
 }
 
 extension ContentView {
@@ -25,6 +29,14 @@ extension ContentView {
         return true
         #else
         return isReordering
+        #endif
+    }
+    
+    private var standaloneBentoLayout: HomeBentoGridLayout {
+        #if os(macOS)
+        HomeBentoGridLayout(minColumnWidth: 360, horizontalSpacing: 24, verticalSpacing: 24)
+        #else
+        HomeBentoGridLayout(minColumnWidth: nil, horizontalSpacing: 20, verticalSpacing: 20)
         #endif
     }
     
@@ -103,10 +115,57 @@ extension ContentView {
             standaloneApps.append(app)
         }
         
+        var capsulesByID: [UUID: WebAppItem] = [:]
+        for app in webApps where capsulesByID[app.id] == nil {
+            capsulesByID[app.id] = app
+        }
+        
+        var readingListEntries: [SavedURLEntry] = []
+        var seenReadingKeys = Set<String>()
+        var historyEntries: [SavedURLEntry] = []
+        for entry in savedURLEntries {
+            switch entry.listKind {
+            case .readingList:
+                let key = BrowsingListsManager.normalizedURLKey(entry.urlString)
+                if !key.isEmpty, seenReadingKeys.insert(key).inserted {
+                    readingListEntries.append(entry)
+                }
+            case .history:
+                historyEntries.append(entry)
+            }
+        }
+        
+        var rawGridItems = standaloneApps.map { HomeGridItem.app($0) }
+        if isReadingListEnabled {
+            rawGridItems.append(.urlList(.readingList))
+        }
+        if isHistoryEnabled {
+            rawGridItems.append(.urlList(.history))
+        }
+        let standaloneGridItems = rawGridItems.sorted { lhs, rhs in
+            let orderLHS: Int = switch lhs {
+            case .app(let a): a.displayOrder
+            case .group(let g): g.displayOrder
+            case .urlList(.readingList): readingListDisplayOrder
+            case .urlList(.history): historyDisplayOrder
+            }
+            let orderRHS: Int = switch rhs {
+            case .app(let a): a.displayOrder
+            case .group(let g): g.displayOrder
+            case .urlList(.readingList): readingListDisplayOrder
+            case .urlList(.history): historyDisplayOrder
+            }
+            return orderLHS < orderRHS
+        }
+        
         return HomeScreenLayoutSnapshot(
             uniqueGroups: uniqueGroups,
             itemsByGroupID: itemsByGroupID,
-            standaloneApps: standaloneApps
+            standaloneApps: standaloneApps,
+            standaloneGridItems: standaloneGridItems,
+            readingListEntries: readingListEntries,
+            historyEntries: historyEntries,
+            capsulesByID: capsulesByID
         )
     }
     
@@ -116,7 +175,7 @@ extension ContentView {
                 ScrollView {
                     let snapshot = computeHomeLayoutSnapshot()
                     let uniqueGroups = snapshot.uniqueGroups
-                    let standaloneApps = snapshot.standaloneApps
+                    let standaloneGridItems = snapshot.standaloneGridItems
                     VStack(alignment: .leading, spacing: 24) {
                         if isInitializing && webApps.isEmpty && webAppGroups.isEmpty {
                             VStack(spacing: 24) {
@@ -129,7 +188,7 @@ extension ContentView {
                                 Spacer()
                             }
                             .frame(maxWidth: .infinity)
-                        } else if uniqueGroups.isEmpty && standaloneApps.isEmpty {
+                        } else if uniqueGroups.isEmpty && standaloneGridItems.isEmpty {
                             emptyStateView
                         } else {
                             VStack(alignment: .leading, spacing: 24) {
@@ -183,44 +242,87 @@ extension ContentView {
                                     }
                                 }
                                 
-                                if !standaloneApps.isEmpty {
-                                    let appItems = standaloneApps.map { HomeGridItem.app($0) }
-                                    LazyVGrid(columns: columns, spacing: 24) {
-                                        ForEach(standaloneApps) { app in
-                                            let item = HomeGridItem.app(app)
-                                            WebAppTileView(
-                                                app: app,
-                                                onStart: {
-                                                    openCapsule(app, clearLastOpenedURL: true)
-                                                },
-                                                onResume: {
-                                                    openCapsule(app, clearLastOpenedURL: false)
-                                                },
-                                                onClearData: {
-                                                    itemToClearData = app
-                                                    isShowingClearConfirmation = true
-                                                },
-                                                onDelete: {
-                                                    itemToDelete = app
-                                                    isShowingDeleteConfirmation = true
+                                if !standaloneGridItems.isEmpty {
+                                    standaloneBentoLayout {
+                                        ForEach(standaloneGridItems) { item in
+                                            let rowSpan: Int = switch item {
+                                            case .urlList: 2
+                                            case .app, .group: 1
+                                            }
+                                            Group {
+                                                switch item {
+                                                case .app(let app):
+                                                    WebAppTileView(
+                                                        app: app,
+                                                        onStart: {
+                                                            openCapsule(app, clearLastOpenedURL: true)
+                                                        },
+                                                        onResume: {
+                                                            openCapsule(app, clearLastOpenedURL: false)
+                                                        },
+                                                        onClearData: {
+                                                            itemToClearData = app
+                                                            isShowingClearConfirmation = true
+                                                        },
+                                                        onDelete: {
+                                                            itemToDelete = app
+                                                            isShowingDeleteConfirmation = true
+                                                        }
+                                                    )
+                                                    #if os(iOS)
+                                                    .onLongPressGesture {
+                                                        let impact = UIImpactFeedbackGenerator(style: .medium)
+                                                        impact.impactOccurred()
+                                                        withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
+                                                            isReordering = true
+                                                        }
+                                                    }
+                                                    #endif
+                                                case .urlList(let kind):
+                                                    SavedURLListCardView(
+                                                        kind: kind,
+                                                        entries: kind == .readingList ? snapshot.readingListEntries : snapshot.historyEntries,
+                                                        capsuleInfoForID: { capsuleID in
+                                                            guard let capsuleID, let capsule = snapshot.capsulesByID[capsuleID] else {
+                                                                return (nil, nil)
+                                                            }
+                                                            return (capsule.name, capsule.iconData)
+                                                        },
+                                                        isReordering: isReordering,
+                                                        onSelectEntry: { entry in
+                                                            openSavedURLEntry(entry)
+                                                        },
+                                                        onDeleteEntry: { entry in
+                                                            withAnimation {
+                                                                BrowsingListsManager.shared.removeEntry(entry, in: modelContext)
+                                                            }
+                                                        },
+                                                        onRequestClearAll: {
+                                                            urlListKindToClear = kind
+                                                            isShowingClearURLListConfirmation = true
+                                                        },
+                                                        onHeaderLongPress: {
+                                                            #if os(iOS)
+                                                            let impact = UIImpactFeedbackGenerator(style: .medium)
+                                                            impact.impactOccurred()
+                                                            withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
+                                                                isReordering = true
+                                                            }
+                                                            #endif
+                                                        }
+                                                    )
+                                                case .group:
+                                                    EmptyView()
                                                 }
-                                            )
+                                            }
+                                            .bentoGridRowSpan(rowSpan)
                                             .reorderable(
                                                 item: item,
-                                                items: appItems,
+                                                items: standaloneGridItems,
                                                 isEnabled: isDragDropEnabled,
                                                 draggingItem: $draggingItem,
                                                 modelContext: modelContext
                                             )
-                                            #if os(iOS)
-                                            .onLongPressGesture {
-                                                let impact = UIImpactFeedbackGenerator(style: .medium)
-                                                impact.impactOccurred()
-                                                withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
-                                                    isReordering = true
-                                                }
-                                            }
-                                            #endif
                                         }
                                     }
                                 }

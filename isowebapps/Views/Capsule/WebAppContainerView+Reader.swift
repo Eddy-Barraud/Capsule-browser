@@ -156,7 +156,10 @@ extension WebAppContainerView {
     private func applyLoadedReaderDocument(_ document: ReaderDocument, requestedURL: URL?) {
         cacheReaderDocument(document, requestedURL: requestedURL)
         readerHistory.replaceCurrent(with: document.url)
+        navigationState.isProvisionalNavigation = false
+        navigationState.hasCommittedAnyLoad = true
         navigationState.currentURLString = document.url.absoluteString
+        navigationState.currentTitle = document.title
         editableURLString = document.url.absoluteString
         if document.source == .liveWebView {
             webViewURLBeforeReader = document.url.absoluteString
@@ -178,6 +181,9 @@ extension WebAppContainerView {
         }
         
         if !bypassCache, let cached = readerCache[url] {
+            navigationState.isProvisionalNavigation = false
+            navigationState.hasCommittedAnyLoad = true
+            navigationState.currentTitle = cached.title
             navigationState.isLoading = false
             readerState = .loaded(cached)
             return

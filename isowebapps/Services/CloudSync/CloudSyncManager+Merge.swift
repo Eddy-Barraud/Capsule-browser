@@ -13,7 +13,11 @@ import SwiftData
 extension CloudSyncManager {
     // MARK: - Merge & Sequential Conflict Resolution
     
-    func performLocalToCloudMerge(localGroups: [GroupSnapshot], localCapsules: [CapsuleSnapshot]) {
+    func performLocalToCloudMerge(
+        localGroups: [GroupSnapshot],
+        localCapsules: [CapsuleSnapshot],
+        localSavedURLEntries: [SavedURLEntrySnapshot] = []
+    ) {
         let cloudContext = getCloudContainer().mainContext
         let existingCloudGroups = (try? cloudContext.fetch(FetchDescriptor<WebAppGroup>())) ?? []
         let existingCloudCapsules = (try? cloudContext.fetch(FetchDescriptor<WebAppItem>())) ?? []
@@ -84,11 +88,79 @@ extension CloudSyncManager {
             }
         }
         
+        if !localSavedURLEntries.isEmpty, Self.supportsSavedURLEntries(in: cloudContext) {
+            mergeLocalSavedURLEntries(localSavedURLEntries, into: cloudContext)
+        }
+        
         try? cloudContext.save()
         lastKnownStoreSignature = Self.computeStoreSignature(in: cloudContext)
         
         if !conflicts.isEmpty {
             enqueueConflicts(conflicts)
+        }
+    }
+    
+    private func mergeLocalSavedURLEntries(_ localEntries: [SavedURLEntrySnapshot], into cloudContext: ModelContext) {
+        let existingCloudEntries = (try? cloudContext.fetch(FetchDescriptor<SavedURLEntry>())) ?? []
+        var cloudByID: [UUID: SavedURLEntry] = [:]
+        var cloudReadingListByURL: [String: SavedURLEntry] = [:]
+        for entry in existingCloudEntries {
+            cloudByID[entry.id] = entry
+            if entry.listKind == .readingList {
+                let norm = Self.normalizedURL(entry.urlString)
+                if !norm.isEmpty {
+                    cloudReadingListByURL[norm] = entry
+                }
+            }
+        }
+        
+        for snapshot in localEntries {
+            if let existing = cloudByID[snapshot.id] {
+                if existing.iconData == nil, let icon = snapshot.iconData {
+                    existing.iconData = icon
+                }
+                if snapshot.createdAt > existing.createdAt {
+                    existing.createdAt = snapshot.createdAt
+                    if !snapshot.title.isEmpty {
+                        existing.title = snapshot.title
+                    }
+                }
+                continue
+            }
+            if snapshot.kindRaw == SavedURLListKind.readingList.rawValue {
+                let norm = Self.normalizedURL(snapshot.urlString)
+                if !norm.isEmpty, let existing = cloudReadingListByURL[norm] {
+                    if existing.iconData == nil, let icon = snapshot.iconData {
+                        existing.iconData = icon
+                    }
+                    if snapshot.createdAt > existing.createdAt {
+                        existing.createdAt = snapshot.createdAt
+                        if !snapshot.title.isEmpty {
+                            existing.title = snapshot.title
+                        }
+                    }
+                    continue
+                }
+            } else if snapshot.kindRaw == SavedURLListKind.history.rawValue {
+                let norm = Self.normalizedURL(snapshot.urlString)
+                let hasNearDuplicate = existingCloudEntries.contains { existing in
+                    existing.kindRaw == SavedURLListKind.history.rawValue
+                    && Self.normalizedURL(existing.urlString) == norm
+                    && abs(existing.createdAt.timeIntervalSince(snapshot.createdAt)) < 2.0
+                }
+                if hasNearDuplicate {
+                    continue
+                }
+            }
+            let newEntry = makeSavedURLEntry(from: snapshot)
+            cloudContext.insert(newEntry)
+            cloudByID[newEntry.id] = newEntry
+            if newEntry.listKind == .readingList {
+                let norm = Self.normalizedURL(newEntry.urlString)
+                if !norm.isEmpty {
+                    cloudReadingListByURL[norm] = newEntry
+                }
+            }
         }
     }
     
@@ -184,6 +256,15 @@ extension CloudSyncManager {
         return items.map { CapsuleSnapshot(from: $0) }
     }
     
+    func fetchSavedURLEntrySnapshots(from context: ModelContext) -> [SavedURLEntrySnapshot] {
+        guard Self.supportsSavedURLEntries(in: context) else { return [] }
+        let descriptor = FetchDescriptor<SavedURLEntry>(
+            sortBy: [SortDescriptor(\.createdAt, order: .reverse)]
+        )
+        let entries = (try? context.fetch(descriptor)) ?? []
+        return entries.map { SavedURLEntrySnapshot(from: $0) }
+    }
+    
     func clearAllData(in context: ModelContext) {
         if let items = try? context.fetch(FetchDescriptor<WebAppItem>()) {
             for item in items {
@@ -195,11 +276,18 @@ extension CloudSyncManager {
                 context.delete(group)
             }
         }
+        if Self.supportsSavedURLEntries(in: context),
+           let entries = try? context.fetch(FetchDescriptor<SavedURLEntry>()) {
+            for entry in entries {
+                context.delete(entry)
+            }
+        }
     }
     
     func insertSnapshots(
         groups: [GroupSnapshot],
         capsules: [CapsuleSnapshot],
+        savedURLEntries: [SavedURLEntrySnapshot] = [],
         into context: ModelContext
     ) {
         var groupByNormalizedName: [String: WebAppGroup] = [:]
@@ -221,6 +309,25 @@ extension CloudSyncManager {
             let item = makeWebAppItem(from: capsuleSnap, groupMap: groupByNormalizedName)
             context.insert(item)
         }
+        
+        if Self.supportsSavedURLEntries(in: context) {
+            for entrySnap in savedURLEntries {
+                context.insert(makeSavedURLEntry(from: entrySnap))
+            }
+        }
+    }
+    
+    func makeSavedURLEntry(from snapshot: SavedURLEntrySnapshot) -> SavedURLEntry {
+        SavedURLEntry(
+            id: snapshot.id,
+            kind: SavedURLListKind(rawValue: snapshot.kindRaw) ?? .readingList,
+            urlString: snapshot.urlString,
+            title: snapshot.title,
+            capsuleId: snapshot.capsuleId,
+            capsuleName: snapshot.capsuleName,
+            iconData: snapshot.iconData,
+            createdAt: snapshot.createdAt
+        )
     }
     
     func makeWebAppItem(

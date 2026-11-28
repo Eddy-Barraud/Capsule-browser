@@ -73,6 +73,7 @@ public final class CloudSyncManager: ObservableObject {
     private static let appSchema = Schema([
         WebAppItem.self,
         WebAppGroup.self,
+        SavedURLEntry.self,
     ])
     
     private static var localStoreURL: URL {
@@ -294,17 +295,18 @@ public final class CloudSyncManager: ObservableObject {
     
     // MARK: - Deactivation Flows (iCloud ON -> OFF)
     
-    /// Deactivates iCloud sync and copies the current iCloud capsules and groups into local app storage.
+    /// Deactivates iCloud sync and copies the current iCloud capsules, groups, and saved lists into local app storage.
     public func deactivateKeepingCurrentDataLocally() {
         let cloudContext = activeContainer.mainContext
         let groupsSnapshot = fetchGroupSnapshots(from: cloudContext)
         let capsulesSnapshot = fetchCapsuleSnapshots(from: cloudContext)
+        let entriesSnapshot = fetchSavedURLEntrySnapshots(from: cloudContext)
         
         let localContainer = getLocalContainer()
         let localContext = localContainer.mainContext
         
         clearAllData(in: localContext)
-        insertSnapshots(groups: groupsSnapshot, capsules: capsulesSnapshot, into: localContext)
+        insertSnapshots(groups: groupsSnapshot, capsules: capsulesSnapshot, savedURLEntries: entriesSnapshot, into: localContext)
         try? localContext.save()
         
         resetCloudSessionState(clearError: true)
@@ -361,6 +363,7 @@ public final class CloudSyncManager: ObservableObject {
         let localContext = localContainer.mainContext
         let localGroups = fetchGroupSnapshots(from: localContext)
         let localCapsules = fetchCapsuleSnapshots(from: localContext)
+        let localEntries = fetchSavedURLEntrySnapshots(from: localContext)
         
         hasCompletedInitialCloudImport = false
         syncStatusError = nil
@@ -387,8 +390,12 @@ public final class CloudSyncManager: ObservableObject {
             await self.verifyICloudAccountStatus(force: true)
             await self.waitForInitialCloudImport(timeoutSeconds: 8.0)
             guard self.isICloudSyncEnabled else { return }
-            if !localGroups.isEmpty || !localCapsules.isEmpty {
-                self.performLocalToCloudMerge(localGroups: localGroups, localCapsules: localCapsules)
+            if !localGroups.isEmpty || !localCapsules.isEmpty || !localEntries.isEmpty {
+                self.performLocalToCloudMerge(
+                    localGroups: localGroups,
+                    localCapsules: localCapsules,
+                    localSavedURLEntries: localEntries
+                )
             }
             self.handleRemoteStoreChange()
         }
@@ -405,6 +412,7 @@ public final class CloudSyncManager: ObservableObject {
         let sourceContext = activeContainer.mainContext
         let groupsSnapshot = keepCurrentDataLocally ? fetchGroupSnapshots(from: sourceContext) : []
         let capsulesSnapshot = keepCurrentDataLocally ? fetchCapsuleSnapshots(from: sourceContext) : []
+        let entriesSnapshot = keepCurrentDataLocally ? fetchSavedURLEntrySnapshots(from: sourceContext) : []
         
         if let cloudContainer = cloudContainerInstance {
             clearAllData(in: cloudContainer.mainContext)
@@ -415,7 +423,7 @@ public final class CloudSyncManager: ObservableObject {
         let localContext = localContainer.mainContext
         clearAllData(in: localContext)
         if keepCurrentDataLocally {
-            insertSnapshots(groups: groupsSnapshot, capsules: capsulesSnapshot, into: localContext)
+            insertSnapshots(groups: groupsSnapshot, capsules: capsulesSnapshot, savedURLEntries: entriesSnapshot, into: localContext)
         }
         try? localContext.save()
         

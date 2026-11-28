@@ -30,6 +30,7 @@ class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScript
     private var backForwardObserver: NSKeyValueObservation?
     private var canGoForwardObserver: NSKeyValueObservation?
     private var urlObserver: NSKeyValueObservation?
+    private var titleObserver: NSKeyValueObservation?
     private var loadingObserver: NSKeyValueObservation?
     private weak var observedCookieStore: WKHTTPCookieStore?
     private var uBlockUpdateObserver: Any?
@@ -70,14 +71,29 @@ class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScript
                 }
             }
             
-            self.urlObserver = webView.observe(\.url, options: [.new]) { [weak self] wv, _ in
+            self.urlObserver = webView.observe(\.url, options: [.initial, .new]) { [weak self] wv, _ in
                 DispatchQueue.main.async {
+                    guard let self else { return }
                     #if os(macOS)
-                    self?.navigationState.currentBackgroundWebViewURL = wv.url
-                    if self?.navigationState.isReaderModeActive == true { return }
+                    self.navigationState.currentBackgroundWebViewURL = wv.url
+                    if self.navigationState.isReaderModeActive == true { return }
                     #endif
                     if let urlStr = wv.url?.absoluteString, !urlStr.isEmpty, urlStr != "about:blank" {
-                        self?.navigationState.currentURLString = urlStr
+                        self.navigationState.currentURLString = urlStr
+                        if self.hasCommittedAnyPage && !self.navigationState.isProvisionalNavigation {
+                            self.navigationState.hasCommittedAnyLoad = true
+                        }
+                    }
+                }
+            }
+            
+            self.titleObserver = webView.observe(\.title, options: [.new]) { [weak self] wv, _ in
+                DispatchQueue.main.async {
+                    #if os(macOS)
+                    if self?.navigationState.isReaderModeActive == true { return }
+                    #endif
+                    if let title = wv.title, !title.isEmpty {
+                        self?.navigationState.currentTitle = title
                     }
                 }
             }
@@ -88,6 +104,9 @@ class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScript
                     if self?.navigationState.isReaderModeActive == true { return }
                     #endif
                     self?.navigationState.isLoading = wv.isLoading
+                    if !wv.isLoading {
+                        self?.navigationState.isProvisionalNavigation = false
+                    }
                 }
             }
             
@@ -291,6 +310,8 @@ class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScript
         canGoForwardObserver = nil
         urlObserver?.invalidate()
         urlObserver = nil
+        titleObserver?.invalidate()
+        titleObserver = nil
         loadingObserver?.invalidate()
         loadingObserver = nil
         observedCookieStore = nil
@@ -317,6 +338,7 @@ class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScript
         navigationState.currentBackgroundWebViewURL = webView.url
         guard !navigationState.isReaderModeActive else { return }
         #endif
+        navigationState.isProvisionalNavigation = true
         navigationState.isLoading = true
         if let urlString = webView.url?.absoluteString, !urlString.isEmpty, urlString != "about:blank" {
             navigationState.currentURLString = urlString
@@ -444,10 +466,20 @@ class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScript
             navigationState.currentBackgroundWebViewURL = webView.url
             navigationState.webViewCommitGeneration += 1
             if !navigationState.isReaderModeActive {
+                navigationState.isProvisionalNavigation = false
+                navigationState.hasCommittedAnyLoad = true
                 navigationState.currentURLString = urlString
+                if let title = webView.title, !title.isEmpty {
+                    navigationState.currentTitle = title
+                }
             }
             #else
+            navigationState.isProvisionalNavigation = false
+            navigationState.hasCommittedAnyLoad = true
             navigationState.currentURLString = urlString
+            if let title = webView.title, !title.isEmpty {
+                navigationState.currentTitle = title
+            }
             #endif
         }
     }
@@ -468,6 +500,10 @@ class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScript
         #endif
         if !readerActive {
             navigationState.isLoading = false
+            navigationState.isProvisionalNavigation = false
+            if let title = webView.title, !title.isEmpty {
+                navigationState.currentTitle = title
+            }
         }
         navigationState.canGoBack = webView.canGoBack
         navigationState.canGoForward = webView.canGoForward
@@ -475,6 +511,7 @@ class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScript
         if let urlString = webView.url?.absoluteString, !urlString.isEmpty, urlString != "about:blank" {
             if !readerActive {
                 navigationState.currentURLString = urlString
+                navigationState.hasCommittedAnyLoad = true
             }
             activeURLString = urlString
         } else {
@@ -514,9 +551,11 @@ class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScript
             }
         } else {
             navigationState.isLoading = false
+            navigationState.isProvisionalNavigation = false
         }
         #else
         navigationState.isLoading = false
+        navigationState.isProvisionalNavigation = false
         #endif
         navigationState.canGoBack = webView.canGoBack
         navigationState.canGoForward = webView.canGoForward
@@ -560,11 +599,13 @@ class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScript
     
     func webView(_ webView: WKWebView, navigationAction: WKNavigationAction, didBecome download: WKDownload) {
         navigationState.isLoading = false
+        navigationState.isProvisionalNavigation = false
         CapsuleDownloadManager.shared.registerDownload(download, originatingWebView: webView)
     }
     
     func webView(_ webView: WKWebView, navigationResponse: WKNavigationResponse, didBecome download: WKDownload) {
         navigationState.isLoading = false
+        navigationState.isProvisionalNavigation = false
         CapsuleDownloadManager.shared.registerDownload(download, originatingWebView: webView)
     }
     

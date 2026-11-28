@@ -80,6 +80,28 @@ extension WebAppContainerView {
         guard !hasPerformedFullTeardown else { return }
         hasPerformedFullTeardown = true
         
+        pendingURLBarHistoryTask?.cancel()
+        pendingURLBarHistoryTask = nil
+        if let flushed = urlBarHistoryTracker.flushPendingOnClose(
+            isHistoryEnabled: BrowsingListsManager.isHistoryEnabled,
+            isProvisionalNavigation: navigationState.isProvisionalNavigation,
+            isReaderLoading: isReaderCurrentlyLoading,
+            currentTitle: navigationState.currentTitle
+        ) {
+            let saved = BrowsingListsManager.shared.addEntry(
+                kind: .history,
+                urlString: flushed.urlString,
+                title: flushed.title,
+                appItem: appItem,
+                in: modelContext
+            )
+            urlBarHistoryTracker.markRecorded(
+                urlString: flushed.urlString,
+                entryID: saved?.id,
+                recordedTitle: flushed.title
+            )
+        }
+        
         summaryTask?.cancel()
         summaryTask = nil
         summaryText = ""
@@ -214,6 +236,96 @@ extension WebAppContainerView {
                 }
             }
         }
+    }
+    
+    var activeRecordableURLString: String? {
+        let candidate = !navigationState.currentURLString.isEmpty && navigationState.currentURLString != "about:blank"
+            ? navigationState.currentURLString
+            : (initialURLString ?? appItem.lastOpenedURLString ?? appItem.urlString)
+        return BrowsingListsManager.isRecordableWebURL(candidate) ? candidate : nil
+    }
+    
+    var isCurrentURLInReadingList: Bool {
+        guard let urlString = activeRecordableURLString else { return false }
+        return BrowsingListsManager.shared.containsReadingListURL(urlString, in: readingListEntries)
+    }
+    
+    func addCurrentURLToReadingList() {
+        guard let urlString = activeRecordableURLString else { return }
+        let title = navigationState.currentTitle.isEmpty ? activeDomainTitle : navigationState.currentTitle
+        BrowsingListsManager.shared.addEntry(
+            kind: .readingList,
+            urlString: urlString,
+            title: title,
+            appItem: appItem,
+            in: modelContext
+        )
+    }
+    
+    private var isReaderCurrentlyLoading: Bool {
+        #if os(macOS)
+        return isReaderModeActive && (navigationState.isLoading || isAwaitingRobotCheckVerification)
+        #else
+        return false
+        #endif
+    }
+    
+    func evaluateURLBarHistory() {
+        let action = urlBarHistoryTracker.evaluate(
+            currentURLString: navigationState.currentURLString,
+            currentTitle: navigationState.currentTitle,
+            isHistoryEnabled: BrowsingListsManager.isHistoryEnabled,
+            hasCommittedAnyLoad: navigationState.hasCommittedAnyLoad,
+            isProvisionalNavigation: navigationState.isProvisionalNavigation,
+            isReaderLoading: isReaderCurrentlyLoading
+        )
+        switch action {
+        case .idle:
+            break
+        case .cancelPending:
+            pendingURLBarHistoryTask?.cancel()
+            pendingURLBarHistoryTask = nil
+        case .updateRecordedTitle(let entryId, let urlString, let newTitle):
+            BrowsingListsManager.shared.updateEntryTitleIfMatching(
+                entryId: entryId,
+                expectedURLString: urlString,
+                newTitle: newTitle,
+                in: modelContext
+            )
+        case .schedule:
+            pendingURLBarHistoryTask?.cancel()
+            let delayNanos = UInt64(urlBarHistoryTracker.settleInterval * 1_000_000_000)
+            pendingURLBarHistoryTask = Task { @MainActor in
+                try? await Task.sleep(nanoseconds: delayNanos)
+                guard !Task.isCancelled else { return }
+                commitSettledURLBarHistoryIfNeeded()
+            }
+        }
+    }
+    
+    func commitSettledURLBarHistoryIfNeeded(overrideNow: Date = Date()) {
+        guard let ready = urlBarHistoryTracker.takeReadyCandidate(
+            currentURLString: navigationState.currentURLString,
+            currentTitle: navigationState.currentTitle,
+            isHistoryEnabled: BrowsingListsManager.isHistoryEnabled,
+            isProvisionalNavigation: navigationState.isProvisionalNavigation,
+            isReaderLoading: isReaderCurrentlyLoading,
+            now: overrideNow
+        ) else {
+            return
+        }
+        let saved = BrowsingListsManager.shared.addEntry(
+            kind: .history,
+            urlString: ready.urlString,
+            title: ready.title,
+            appItem: appItem,
+            in: modelContext
+        )
+        urlBarHistoryTracker.markRecorded(
+            urlString: ready.urlString,
+            entryID: saved?.id,
+            recordedTitle: ready.title
+        )
     }
     
     func shareCurrentURL() {

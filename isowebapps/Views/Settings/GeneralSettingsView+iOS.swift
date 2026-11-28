@@ -126,6 +126,14 @@ extension GeneralSettingsView {
                     }
                 }
                 
+                Section(
+                    header: Text("Reading List & History"),
+                    footer: Text("Display Reading List and History cards on the Home Screen. Browsing history is recorded only while enabled for main page visits.")
+                ) {
+                    Toggle("Enable Reading List", isOn: $readingListEnabled)
+                    Toggle("Enable Browsing History", isOn: $historyEnabled)
+                }
+                
                 Section(header: Text("uBlock Origin Lite")) {
                     Toggle("Enable Content Blocking", isOn: $ublockMasterEnabled)
                 }

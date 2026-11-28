@@ -11,9 +11,12 @@ import Combine
 
 final class WebViewNavigationState: ObservableObject {
     @Published var currentURLString: String = ""
+    @Published var currentTitle: String = ""
     @Published var canGoBack: Bool = false
     @Published var canGoForward: Bool = false
     @Published var isLoading: Bool = false
+    @Published var isProvisionalNavigation: Bool = false
+    @Published var hasCommittedAnyLoad: Bool = false
     @Published var isUBlockEnabled: Bool = true
     
     var onGoBack: (() -> Void)?

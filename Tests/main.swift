@@ -3049,6 +3049,399 @@ func testInFlightClearTrackingAndPendingOperations() throws {
 }
 #endif
 
+@MainActor
+func testReadingListAndHistoryFeatures() {
+    print("Running testReadingListAndHistoryFeatures...")
+    let readingKey = SavedURLListKind.readingList.enabledStorageKey
+    let historyKey = SavedURLListKind.history.enabledStorageKey
+    let readingOrderKey = SavedURLListKind.readingList.displayOrderStorageKey
+    let historyOrderKey = SavedURLListKind.history.displayOrderStorageKey
+    
+    let prevReading = UserDefaults.standard.object(forKey: readingKey)
+    let prevHistory = UserDefaults.standard.object(forKey: historyKey)
+    let prevReadingOrder = UserDefaults.standard.object(forKey: readingOrderKey)
+    let prevHistoryOrder = UserDefaults.standard.object(forKey: historyOrderKey)
+    defer {
+        if let prevReading { UserDefaults.standard.set(prevReading, forKey: readingKey) }
+        else { UserDefaults.standard.removeObject(forKey: readingKey) }
+        if let prevHistory { UserDefaults.standard.set(prevHistory, forKey: historyKey) }
+        else { UserDefaults.standard.removeObject(forKey: historyKey) }
+        if let prevReadingOrder { UserDefaults.standard.set(prevReadingOrder, forKey: readingOrderKey) }
+        else { UserDefaults.standard.removeObject(forKey: readingOrderKey) }
+        if let prevHistoryOrder { UserDefaults.standard.set(prevHistoryOrder, forKey: historyOrderKey) }
+        else { UserDefaults.standard.removeObject(forKey: historyOrderKey) }
+    }
+    
+    // 1. Default settings: Reading List ON, History OFF
+    UserDefaults.standard.removeObject(forKey: readingKey)
+    UserDefaults.standard.removeObject(forKey: historyKey)
+    assert(BrowsingListsManager.isReadingListEnabled == true, "Reading List must default to ON")
+    assert(BrowsingListsManager.isHistoryEnabled == false, "History must default to OFF")
+    
+    let schema = Schema([WebAppItem.self, WebAppGroup.self, SavedURLEntry.self])
+    let config = ModelConfiguration(isStoredInMemoryOnly: true)
+    let container = try! ModelContainer(for: schema, configurations: [config])
+    let context = container.mainContext
+    
+    let workCapsule = WebAppItem(name: "GitHub Work", urlString: "https://github.com")
+    context.insert(workCapsule)
+    try! context.save()
+    
+    let manager = BrowsingListsManager.shared
+    
+    // 2. History must NOT record while disabled
+    let skippedHistory = manager.addEntry(
+        kind: .history,
+        urlString: "https://github.com/trending",
+        title: "Trending",
+        appItem: workCapsule,
+        in: context,
+        fetchFaviconIfMissing: false
+    )
+    assert(skippedHistory == nil, "History must not record when setting is disabled")
+    
+    // 3. Reading List records & deduplicates by normalized URL
+    let saved1 = manager.addEntry(
+        kind: .readingList,
+        urlString: "https://github.com/swiftlang/swift/",
+        title: "Swift Repo",
+        appItem: workCapsule,
+        in: context,
+        visitedAt: Date(timeIntervalSince1970: 1000),
+        fetchFaviconIfMissing: false
+    )
+    assert(saved1 != nil && saved1?.capsuleId == workCapsule.id)
+    
+    let savedDup = manager.addEntry(
+        kind: .readingList,
+        urlString: "https://GITHUB.COM/swiftlang/swift",
+        title: "Swift Updated",
+        appItem: workCapsule,
+        in: context,
+        visitedAt: Date(timeIntervalSince1970: 2000),
+        fetchFaviconIfMissing: false
+    )
+    assert(savedDup?.id == saved1?.id, "Re-adding normalized URL to Reading List must update existing entry rather than duplicating")
+    
+    let readingFetch = FetchDescriptor<SavedURLEntry>(predicate: #Predicate { $0.kindRaw == "readingList" })
+    let readingRows = (try? context.fetch(readingFetch)) ?? []
+    assert(readingRows.count == 1, "Reading List must contain 1 deduplicated entry")
+    assert(manager.containsReadingListURL("https://github.com/swiftlang/swift", in: readingRows) == true)
+    
+    // 4. Enable History and record chronological entries + timestamps
+    UserDefaults.standard.set(true, forKey: historyKey)
+    assert(BrowsingListsManager.isHistoryEnabled == true)
+    
+    let t1 = Date().addingTimeInterval(-3600)
+    let t2 = Date().addingTimeInterval(-120)
+    let ephemeralCapsule = WebAppItem(name: "Search", urlString: "https://duckduckgo.com") // modelContext == nil
+    
+    let hist1 = manager.addEntry(
+        kind: .history,
+        urlString: "https://github.com/apple",
+        title: "Apple GitHub",
+        appItem: workCapsule,
+        in: context,
+        visitedAt: t1,
+        fetchFaviconIfMissing: false
+    )
+    let hist2 = manager.addEntry(
+        kind: .history,
+        urlString: "https://developer.apple.com/documentation",
+        title: "Apple Docs",
+        appItem: ephemeralCapsule,
+        in: context,
+        visitedAt: t2,
+        fetchFaviconIfMissing: false
+    )
+    assert(hist1 != nil && hist1?.capsuleId == workCapsule.id)
+    assert(hist2 != nil && hist2?.capsuleId == nil, "Ephemeral capsule history entry must store capsuleId == nil")
+    
+    let now = Date()
+    let todayStamp = BrowsingListsManager.formattedHistoryTimestamp(now, now: now)
+    assert(todayStamp.hasPrefix("Today, "), "Same-day history timestamp must begin with 'Today, ': \(todayStamp)")
+    let yesterdayStamp = BrowsingListsManager.formattedHistoryTimestamp(now.addingTimeInterval(-86400), now: now)
+    assert(yesterdayStamp.hasPrefix("Yesterday, "), "Yesterday timestamp must begin with 'Yesterday, ': \(yesterdayStamp)")
+    
+    // 5. Reopen target resolution (existing capsule, ephemeral, deleted capsule, unsafe URL)
+    let existingTarget = BrowsingListsManager.resolveLaunchTarget(for: saved1!, availableCapsules: [workCapsule])
+    assert(existingTarget == .existingCapsule(appId: workCapsule.id, urlString: "https://GITHUB.COM/swiftlang/swift"))
+    
+    let ephemeralTarget = BrowsingListsManager.resolveLaunchTarget(for: hist2!, availableCapsules: [workCapsule])
+    assert(ephemeralTarget == .ephemeralCapsule(name: "developer.apple.com", urlString: "https://developer.apple.com/documentation"))
+    
+    let deletedCapsuleEntry = SavedURLEntry(kind: .readingList, urlString: "https://example.com/post", title: "Post", capsuleId: UUID())
+    let deletedTarget = BrowsingListsManager.resolveLaunchTarget(for: deletedCapsuleEntry, availableCapsules: [workCapsule])
+    assert(deletedTarget == .ephemeralCapsule(name: "example.com", urlString: "https://example.com/post"))
+    
+    let badEntry = SavedURLEntry(kind: .readingList, urlString: "javascript:alert(1)", title: "Bad")
+    assert(BrowsingListsManager.resolveLaunchTarget(for: badEntry, availableCapsules: [workCapsule]) == .invalid)
+    
+    // 6. Single-entry removal & bulk Clear isolation between Reading List and History
+    manager.removeEntry(hist1!, in: context)
+    let historyFetch = FetchDescriptor<SavedURLEntry>(predicate: #Predicate { $0.kindRaw == "history" })
+    let afterSingleDelete = (try? context.fetch(historyFetch)) ?? []
+    assert(afterSingleDelete.count == 1 && afterSingleDelete.first?.id == hist2?.id)
+    
+    manager.clearAll(kind: .history, in: context)
+    assert(((try? context.fetch(historyFetch)) ?? []).isEmpty, "clearAll(.history) must delete all history entries")
+    assert(((try? context.fetch(readingFetch)) ?? []).count == 1, "clearAll(.history) must preserve Reading List entries")
+    
+    manager.clearAll(kind: .readingList, in: context)
+    assert(((try? context.fetch(readingFetch)) ?? []).isEmpty, "clearAll(.readingList) must delete all Reading List entries")
+    
+    // 7. URL-bar driven history tracking (SPA pushState, pre-commit/provisional redirects, async title upgrades, and non-recordable URLs)
+    assert(BrowsingListsManager.isRecordableWebURL("https://www.google.com/url?q=https://apple.com") == false, "Google /url redirector must be filtered")
+    assert(BrowsingListsManager.isRecordableWebURL("https://t.co/xyz123") == false, "t.co redirector must be filtered")
+    assert(BrowsingListsManager.isRecordableWebURL("https://out.reddit.com/t3_abc") == false, "out.reddit.com must be filtered")
+    assert(BrowsingListsManager.isRecordableWebURL("about:blank") == false)
+    assert(BrowsingListsManager.isRecordableWebURL("https://webkit.org/blog/") == true)
+    
+    var tracker = URLBarHistoryTracker(settleInterval: 0.5)
+    let t0 = Date(timeIntervalSince1970: 5000)
+    
+    // 7a. Pre-commit initial URL and provisional 301 redirect must NOT schedule history
+    assert(
+        tracker.evaluate(
+            currentURLString: "https://reddit.com",
+            currentTitle: "",
+            isHistoryEnabled: true,
+            hasCommittedAnyLoad: false,
+            isProvisionalNavigation: false,
+            isReaderLoading: false,
+            now: t0
+        ) == .idle,
+        "Pre-commit initial URL must not schedule before first commit"
+    )
+    assert(
+        tracker.evaluate(
+            currentURLString: "https://reddit.com",
+            currentTitle: "",
+            isHistoryEnabled: true,
+            hasCommittedAnyLoad: true,
+            isProvisionalNavigation: true,
+            isReaderLoading: false,
+            now: t0
+        ) == .idle,
+        "Provisional navigation URL must not schedule before commit"
+    )
+    
+    // 7b. Committed https://www.reddit.com/ schedules and records after 0.5s settle
+    assert(
+        tracker.evaluate(
+            currentURLString: "https://www.reddit.com/",
+            currentTitle: "Reddit",
+            isHistoryEnabled: true,
+            hasCommittedAnyLoad: true,
+            isProvisionalNavigation: false,
+            isReaderLoading: false,
+            now: t0
+        ) == .schedule(urlString: "https://www.reddit.com/")
+    )
+    assert(
+        tracker.takeReadyCandidate(
+            currentURLString: "https://www.reddit.com/",
+            currentTitle: "Reddit",
+            isHistoryEnabled: true,
+            isProvisionalNavigation: false,
+            isReaderLoading: false,
+            now: t0.addingTimeInterval(0.3)
+        ) == nil,
+        "Must wait for settleInterval before committing"
+    )
+    let redditHomeReady = tracker.takeReadyCandidate(
+        currentURLString: "https://www.reddit.com/",
+        currentTitle: "Reddit",
+        isHistoryEnabled: true,
+        isProvisionalNavigation: false,
+        isReaderLoading: false,
+        now: t0.addingTimeInterval(0.6)
+    )
+    assert(redditHomeReady?.urlString == "https://www.reddit.com/" && redditHomeReady?.title == "Reddit")
+    let redditHomeEntry = manager.addEntry(
+        kind: .history,
+        urlString: redditHomeReady!.urlString,
+        title: redditHomeReady!.title,
+        appItem: workCapsule,
+        in: context,
+        visitedAt: t0.addingTimeInterval(0.6),
+        fetchFaviconIfMissing: false
+    )
+    assert(redditHomeEntry != nil)
+    tracker.markRecorded(urlString: redditHomeReady!.urlString, entryID: redditHomeEntry!.id, recordedTitle: redditHomeReady!.title)
+    
+    // 7c. SPA pushState navigation to Reddit thread (no didFinish, hasCommittedAnyLoad remains true, isProvisionalNavigation false)
+    let threadURL = "https://www.reddit.com/r/PeterExplainsTheJoke/comments/1y7pf65/petahh_whys_everyone_falling_for_electrical/"
+    let t1Nav = t0.addingTimeInterval(5.0)
+    assert(
+        tracker.evaluate(
+            currentURLString: threadURL,
+            currentTitle: "Reddit",
+            isHistoryEnabled: true,
+            hasCommittedAnyLoad: true,
+            isProvisionalNavigation: false,
+            isReaderLoading: false,
+            now: t1Nav
+        ) == .schedule(urlString: threadURL),
+        "SPA pushState URL change must schedule history recording"
+    )
+    let threadReady = tracker.takeReadyCandidate(
+        currentURLString: threadURL,
+        currentTitle: "Reddit",
+        isHistoryEnabled: true,
+        isProvisionalNavigation: false,
+        isReaderLoading: false,
+        now: t1Nav.addingTimeInterval(0.6)
+    )
+    assert(threadReady?.urlString == threadURL, "Reddit thread URL must be ready to record")
+    assert(threadReady?.title == "", "Unchanged SPA title from previous page should defer to domain fallback until page updates title")
+    let threadEntry = manager.addEntry(
+        kind: .history,
+        urlString: threadReady!.urlString,
+        title: threadReady!.title,
+        appItem: workCapsule,
+        in: context,
+        visitedAt: t1Nav.addingTimeInterval(0.6),
+        fetchFaviconIfMissing: false
+    )
+    assert(threadEntry != nil && threadEntry?.urlString == threadURL && threadEntry?.capsuleId == workCapsule.id)
+    tracker.markRecorded(urlString: threadURL, entryID: threadEntry!.id, recordedTitle: threadReady!.title)
+    
+    // 7d. Async SPA document.title update after pushState upgrades the stored history entry title
+    let titleAction = tracker.evaluate(
+        currentURLString: threadURL,
+        currentTitle: "Petahh, why's everyone falling for electrical?",
+        isHistoryEnabled: true,
+        hasCommittedAnyLoad: true,
+        isProvisionalNavigation: false,
+        isReaderLoading: false,
+        now: t1Nav.addingTimeInterval(0.9)
+    )
+    assert(
+        titleAction == .updateRecordedTitle(
+            entryId: threadEntry!.id,
+            urlString: threadURL,
+            newTitle: "Petahh, why's everyone falling for electrical?"
+        )
+    )
+    manager.updateEntryTitleIfMatching(
+        entryId: threadEntry!.id,
+        expectedURLString: threadURL,
+        newTitle: "Petahh, why's everyone falling for electrical?",
+        in: context
+    )
+    assert(threadEntry!.title == "Petahh, why's everyone falling for electrical?")
+    
+    // 7e. Transient <0.5s JS redirect / replaceState cancels the intermediate URL and records only the settled URL
+    let t2Nav = t0.addingTimeInterval(15.0)
+    assert(
+        tracker.evaluate(
+            currentURLString: "https://bounce.example.com/step1",
+            currentTitle: "Redirecting...",
+            isHistoryEnabled: true,
+            hasCommittedAnyLoad: true,
+            isProvisionalNavigation: false,
+            isReaderLoading: false,
+            now: t2Nav
+        ) == .schedule(urlString: "https://bounce.example.com/step1")
+    )
+    assert(
+        tracker.evaluate(
+            currentURLString: "https://final.example.com/article",
+            currentTitle: "Article",
+            isHistoryEnabled: true,
+            hasCommittedAnyLoad: true,
+            isProvisionalNavigation: false,
+            isReaderLoading: false,
+            now: t2Nav.addingTimeInterval(0.2)
+        ) == .schedule(urlString: "https://final.example.com/article")
+    )
+    assert(
+        tracker.takeReadyCandidate(
+            currentURLString: "https://bounce.example.com/step1",
+            currentTitle: "Redirecting...",
+            isHistoryEnabled: true,
+            isProvisionalNavigation: false,
+            isReaderLoading: false,
+            now: t2Nav.addingTimeInterval(0.8)
+        ) == nil,
+        "Superseded transient URL must never commit"
+    )
+    let finalReady = tracker.takeReadyCandidate(
+        currentURLString: "https://final.example.com/article",
+        currentTitle: "Article",
+        isHistoryEnabled: true,
+        isProvisionalNavigation: false,
+        isReaderLoading: false,
+        now: t2Nav.addingTimeInterval(0.8)
+    )
+    assert(finalReady?.urlString == "https://final.example.com/article" && finalReady?.title == "Article")
+    tracker.markRecorded(urlString: finalReady!.urlString, entryID: UUID(), recordedTitle: finalReady!.title)
+    
+    // 7f. Back navigation to https://www.reddit.com/ after visiting other URLs schedules again
+    assert(
+        tracker.evaluate(
+            currentURLString: "https://www.reddit.com/",
+            currentTitle: "Reddit",
+            isHistoryEnabled: true,
+            hasCommittedAnyLoad: true,
+            isProvisionalNavigation: false,
+            isReaderLoading: false,
+            now: t2Nav.addingTimeInterval(5.0)
+        ) == .schedule(urlString: "https://www.reddit.com/")
+    )
+    assert(
+        tracker.flushPendingOnClose(
+            isHistoryEnabled: true,
+            isProvisionalNavigation: false,
+            isReaderLoading: false,
+            currentTitle: "Reddit"
+        )?.urlString == "https://www.reddit.com/"
+    )
+    
+    manager.clearAll(kind: .history, in: context)
+    
+    // 8. HomeGridItem.urlList displayOrder & CloudSyncManager deduplication/signature
+    var readingGridItem = HomeGridItem.urlList(.readingList)
+    readingGridItem.displayOrder = 2
+    assert(HomeGridItem.urlList(.readingList).displayOrder == 2)
+    
+    let dup1 = SavedURLEntry(kind: .readingList, urlString: "https://example.org/", title: "Old", createdAt: Date(timeIntervalSince1970: 100))
+    let dup2 = SavedURLEntry(kind: .readingList, urlString: "https://EXAMPLE.ORG", title: "New", iconData: Data([0x01, 0x02]), createdAt: Date(timeIntervalSince1970: 200))
+    context.insert(dup1)
+    context.insert(dup2)
+    try! context.save()
+    let sigBefore = CloudSyncManager.computeStoreSignature(in: context)
+    let didDedup = CloudSyncManager.shared.deduplicateStore(in: context)
+    assert(didDedup == true, "CloudSyncManager must deduplicate same-URL Reading List entries")
+    let sigAfter = CloudSyncManager.computeStoreSignature(in: context)
+    assert(sigBefore != sigAfter, "Store signature must reflect deduplicated SavedURLEntry records")
+    
+    // 9. HomeBentoGridLayout 2-row packing & zero-gap placement
+    let screenshotSpans = [1, 1, 1, 2, 1, 1, 1, 1, 2, 1]
+    let (screenshotPlacements, screenshotTotalRows) = HomeBentoGridLayout.computePlacements(rowSpans: screenshotSpans, columnCount: 3)
+    assert(screenshotTotalRows == 5, "Expected 5 total rows, got \(screenshotTotalRows)")
+    assert(screenshotPlacements[3] == BentoCellPlacement(row: 1, col: 0, rowSpan: 2), "Reading List must span rows 1..2 col 0")
+    assert(screenshotPlacements[4] == BentoCellPlacement(row: 1, col: 1, rowSpan: 1), "Ulys must sit at row 1 col 1")
+    assert(screenshotPlacements[5] == BentoCellPlacement(row: 1, col: 2, rowSpan: 1), "SNCF must sit at row 1 col 2")
+    assert(screenshotPlacements[6] == BentoCellPlacement(row: 2, col: 1, rowSpan: 1), "TED Talk must pack directly under Ulys at row 2 col 1")
+    assert(screenshotPlacements[7] == BentoCellPlacement(row: 2, col: 2, rowSpan: 1), "Izly must pack directly under SNCF at row 2 col 2")
+    assert(screenshotPlacements[8] == BentoCellPlacement(row: 3, col: 0, rowSpan: 2), "History must span rows 3..4 col 0")
+    assert(screenshotPlacements[9] == BentoCellPlacement(row: 3, col: 1, rowSpan: 1), "Météo Clermont must sit beside History at row 3 col 1")
+    
+    let col2Spans = [1, 1, 2, 1, 1]
+    let (col2Placements, col2TotalRows) = HomeBentoGridLayout.computePlacements(rowSpans: col2Spans, columnCount: 3)
+    assert(col2TotalRows == 2)
+    assert(col2Placements[2] == BentoCellPlacement(row: 0, col: 2, rowSpan: 2))
+    assert(col2Placements[3] == BentoCellPlacement(row: 1, col: 0, rowSpan: 1))
+    assert(col2Placements[4] == BentoCellPlacement(row: 1, col: 1, rowSpan: 1))
+    
+    let (_, singleColTotalRows) = HomeBentoGridLayout.computePlacements(rowSpans: [1, 2, 1], columnCount: 1)
+    assert(singleColTotalRows == 4)
+    
+    print("✓ testReadingListAndHistoryFeatures passed!")
+}
+
 // Execute test suite
 testUBlockRuleCompiler()
 testSearchEngineResolution()
@@ -3086,10 +3479,11 @@ MainActor.assumeIsolated {
     testReaderImageDownsamplingBounds()
     try! testGroupedCapsuleSubdomainMatchingAndCookieClear()
     try! testInFlightClearTrackingAndPendingOperations()
+    testReadingListAndHistoryFeatures()
 }
 testUBlockConcurrentBatchEquivalence()
 #endif
 
 print("\n========================================")
-print("ALL 31 LOGIC, CONCURRENCY & LIFECYCLE TEST SUITES PASSED (100%)")
+print("ALL 32 LOGIC, CONCURRENCY & LIFECYCLE TEST SUITES PASSED (100%)")
 print("========================================")

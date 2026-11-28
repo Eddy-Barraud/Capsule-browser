@@ -15,6 +15,10 @@ struct MacOSSolidBottomBar: View {
     @Binding var editableURLString: String
     let onGoHome: () -> Void
     let onShare: () -> Void
+    var showReadingListButton: Bool = false
+    var canAddToReadingList: Bool = false
+    var isCurrentURLInReadingList: Bool = false
+    var onAddToReadingList: (() -> Void)? = nil
     var canGoBackOverride: Bool? = nil
     var canGoForwardOverride: Bool? = nil
     var onGoBackOverride: (() -> Void)? = nil
@@ -109,6 +113,18 @@ struct MacOSSolidBottomBar: View {
             .buttonStyle(.bordered)
             .controlSize(.regular)
             
+            if showReadingListButton, let onAddToReadingList {
+                Button(action: onAddToReadingList) {
+                    Image(systemName: isCurrentURLInReadingList ? "checkmark.circle.fill" : "eyeglasses")
+                        .font(.system(size: 13))
+                        .foregroundStyle(isCurrentURLInReadingList ? Color.accentColor : Color.primary)
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.regular)
+                .disabled(!canAddToReadingList)
+                .help(isCurrentURLInReadingList ? "Saved in Reading List" : "Add to Reading List")
+            }
+            
             Button(action: onGoHome) {
                 HStack(spacing: 4) {
                     Image(systemName: "house.fill")
@@ -143,6 +159,10 @@ struct IOSSolidBottomBar: View {
     @Binding var editableURLString: String
     let onGoHome: () -> Void
     let onShare: () -> Void
+    var showReadingListButton: Bool = false
+    var canAddToReadingList: Bool = false
+    var isCurrentURLInReadingList: Bool = false
+    var onAddToReadingList: (() -> Void)? = nil
     
     @FocusState private var isURLFocused: Bool
     
@@ -246,6 +266,19 @@ struct IOSSolidBottomBar: View {
                 }
                 .liquidGlassButton(cornerRadius: 12)
                 .buttonStyle(.plain)
+                
+                if showReadingListButton, let onAddToReadingList {
+                    Button(action: onAddToReadingList) {
+                        Image(systemName: isCurrentURLInReadingList ? "checkmark.circle.fill" : "eyeglasses")
+                            .font(.system(size: 15, weight: .semibold))
+                            .foregroundStyle(isCurrentURLInReadingList ? Color.accentColor : Color.primary)
+                            .frame(width: 38, height: 38)
+                    }
+                    .liquidGlassButton(cornerRadius: 12)
+                    .buttonStyle(.plain)
+                    .disabled(!canAddToReadingList)
+                    .opacity(canAddToReadingList ? 1.0 : 0.4)
+                }
                 
                 Button(action: onGoHome) {
                     Image(systemName: "house.fill")

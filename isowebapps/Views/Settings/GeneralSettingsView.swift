@@ -53,6 +53,8 @@ struct GeneralSettingsView: View {
     
     @AppStorage(SearchEngine.storageKey) var defaultSearchEngine: SearchEngine = .duckDuckGo
     @AppStorage(SearchEngine.customURLStorageKey) var customSearchEngineURL: String = ""
+    @AppStorage(SavedURLListKind.readingList.enabledStorageKey) var readingListEnabled = SavedURLListKind.readingList.defaultEnabled
+    @AppStorage(SavedURLListKind.history.enabledStorageKey) var historyEnabled = SavedURLListKind.history.defaultEnabled
     
     #if os(macOS)
     @AppStorage("windowPresentationMode") var windowPresentationMode: WindowPresentationMode = .singleWindow

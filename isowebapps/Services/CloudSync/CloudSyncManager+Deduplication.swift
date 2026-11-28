@@ -242,6 +242,67 @@ extension CloudSyncManager {
             print("[CloudSyncManager] Deduplicated store: removed \(removedGroupCount) duplicate group(s) and \(removedItemCount) duplicate capsule(s).")
             #endif
         }
+        
+        if Self.supportsSavedURLEntries(in: context) {
+            let entryDidChange = deduplicateSavedURLEntries(in: context)
+            didChange = didChange || entryDidChange
+        }
+        return didChange
+    }
+    
+    public static func supportsSavedURLEntries(in context: ModelContext) -> Bool {
+        context.container.schema.entities.contains(where: { $0.name == "SavedURLEntry" })
+    }
+    
+    private func deduplicateSavedURLEntries(in context: ModelContext) -> Bool {
+        let allEntries = (try? context.fetch(FetchDescriptor<SavedURLEntry>())) ?? []
+        guard !allEntries.isEmpty else { return false }
+        var didChange = false
+        var deletedObjectIDs = Set<ObjectIdentifier>()
+        
+        // 1. Collapse duplicate UUIDs
+        var byID: [UUID: [SavedURLEntry]] = [:]
+        for entry in allEntries {
+            byID[entry.id, default: []].append(entry)
+        }
+        for (_, group) in byID where group.count > 1 {
+            let sorted = group.sorted { a, b in
+                if (a.iconData != nil) != (b.iconData != nil) { return a.iconData != nil }
+                return a.createdAt > b.createdAt
+            }
+            guard let primary = sorted.first else { continue }
+            for dup in sorted.dropFirst() {
+                if primary.iconData == nil, let icon = dup.iconData {
+                    primary.iconData = icon
+                }
+                context.delete(dup)
+                deletedObjectIDs.insert(ObjectIdentifier(dup))
+                didChange = true
+            }
+        }
+        
+        // 2. Collapse duplicate Reading List entries for the same normalized URL
+        var readingByURL: [String: SavedURLEntry] = [:]
+        let remainingReading = allEntries
+            .filter { !deletedObjectIDs.contains(ObjectIdentifier($0)) && $0.listKind == .readingList }
+            .sorted { $0.createdAt > $1.createdAt }
+        for entry in remainingReading {
+            let key = Self.normalizedURL(entry.urlString)
+            guard !key.isEmpty else { continue }
+            if let primary = readingByURL[key] {
+                if primary.iconData == nil, let icon = entry.iconData {
+                    primary.iconData = icon
+                }
+                context.delete(entry)
+                didChange = true
+            } else {
+                readingByURL[key] = entry
+            }
+        }
+        
+        if didChange {
+            try? context.save()
+        }
         return didChange
     }
     
@@ -250,7 +311,7 @@ extension CloudSyncManager {
     }
     
     /// Normalizes a URL string for equality comparison across synced devices.
-    public static func normalizedURL(_ urlString: String) -> String {
+    public nonisolated static func normalizedURL(_ urlString: String) -> String {
         let trimmed = urlString.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return "" }
         if var components = URLComponents(string: trimmed) {
@@ -306,6 +367,17 @@ extension CloudSyncManager {
             hasher.combine(item.deleteCookiesOnClose)
             hasher.combine(item.iconData?.count)
             hasher.combine(item.group?.id)
+        }
+        if supportsSavedURLEntries(in: context) {
+            let entries = (try? context.fetch(FetchDescriptor<SavedURLEntry>())) ?? []
+            hasher.combine(entries.count)
+            for entry in entries.sorted(by: { $0.id.uuidString < $1.id.uuidString }) {
+                hasher.combine(entry.id)
+                hasher.combine(entry.kindRaw)
+                hasher.combine(entry.urlString)
+                hasher.combine(entry.createdAt.timeIntervalSinceReferenceDate)
+                hasher.combine(entry.iconData?.count)
+            }
         }
         return hasher.finalize()
     }

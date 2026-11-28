@@ -21,9 +21,11 @@ struct ContentView: View {
     @EnvironmentObject var cloudSyncManager: CloudSyncManager
     @Query(sort: [SortDescriptor(\WebAppItem.displayOrder, order: .forward), SortDescriptor(\WebAppItem.createdAt, order: .forward)]) var webApps: [WebAppItem]
     @Query(sort: [SortDescriptor(\WebAppGroup.displayOrder, order: .forward), SortDescriptor(\WebAppGroup.createdAt, order: .forward)]) var webAppGroups: [WebAppGroup]
+    @Query(sort: [SortDescriptor(\SavedURLEntry.createdAt, order: .reverse)]) var savedURLEntries: [SavedURLEntry]
     
     @State var draggingItem: HomeGridItem?
     @State var selectedWebApp: WebAppItem?
+    @State var selectedWebAppInitialURL: String? = nil
     @State var isShowingOpenURLSheet = false
     @State var pendingOpenURL: String? = nil
     @State var isShowingAddSheet = false
@@ -34,12 +36,18 @@ struct ContentView: View {
     @State var isShowingDeleteConfirmation = false
     @State var groupToDelete: WebAppGroup?
     @State var isShowingDeleteGroupConfirmation = false
+    @State var urlListKindToClear: SavedURLListKind? = nil
+    @State var isShowingClearURLListConfirmation = false
     @State var groupToEdit: WebAppGroup?
     @State var isInitializing = true
     @State var isReordering = false
     
     @AppStorage(SearchEngine.storageKey) var defaultSearchEngine: SearchEngine = .duckDuckGo
     @AppStorage(SearchEngine.customURLStorageKey) var customSearchEngineURL: String = ""
+    @AppStorage(SavedURLListKind.readingList.enabledStorageKey) var isReadingListEnabled = SavedURLListKind.readingList.defaultEnabled
+    @AppStorage(SavedURLListKind.history.enabledStorageKey) var isHistoryEnabled = SavedURLListKind.history.defaultEnabled
+    @AppStorage(SavedURLListKind.readingList.displayOrderStorageKey) var readingListDisplayOrder = SavedURLListKind.readingList.defaultDisplayOrder
+    @AppStorage(SavedURLListKind.history.displayOrderStorageKey) var historyDisplayOrder = SavedURLListKind.history.defaultDisplayOrder
     #if os(macOS)
     @AppStorage("windowPresentationMode") var windowPresentationMode: WindowPresentationMode = .singleWindow
     @Environment(\.openWindow) var openWindow
@@ -73,6 +81,7 @@ struct ContentView: View {
                 
                 WebAppContainerView(
                     appItem: activeApp,
+                    initialURLString: selectedWebAppInitialURL,
                     isSecondaryWindow: isSecondary,
                     onActiveDomainChange: { newDomain in
                         activeDomainTitle = newDomain
@@ -170,6 +179,7 @@ struct ContentView: View {
             let closedWindow = notification.object as? NSWindow
             if closedWindow == nil || closedWindow === hostingWindow || hostingWindow === MainWindowTracker.shared.mainWindow {
                 selectedWebApp = nil
+                selectedWebAppInitialURL = nil
                 activeDomainTitle = ""
                 hostingWindow?.title = "Capsule Browser"
                 hostingWindow?.tab.title = "Capsule Browser"
@@ -289,6 +299,25 @@ struct ContentView: View {
             }
         } message: {
             Text("The group will be removed, but the capsules inside it will be kept.")
+        }
+        .confirmationDialog(
+            urlListKindToClear?.clearConfirmationTitle ?? "Clear List?",
+            isPresented: $isShowingClearURLListConfirmation,
+            titleVisibility: .visible
+        ) {
+            Button(urlListKindToClear?.clearDestructiveActionTitle ?? "Clear", role: .destructive) {
+                if let kind = urlListKindToClear {
+                    withAnimation {
+                        BrowsingListsManager.shared.clearAll(kind: kind, in: modelContext)
+                    }
+                    urlListKindToClear = nil
+                }
+            }
+            Button("Cancel", role: .cancel) {
+                urlListKindToClear = nil
+            }
+        } message: {
+            Text(urlListKindToClear?.clearConfirmationMessage ?? "")
         }
     }
 }

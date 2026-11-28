@@ -56,6 +56,49 @@ public struct CapsuleSnapshot: Sendable, Equatable, Identifiable {
     }
 }
 
+/// Value snapshot of a `SavedURLEntry` for safe cross-container transfer.
+public struct SavedURLEntrySnapshot: Sendable, Equatable, Identifiable {
+    public let id: UUID
+    public let kindRaw: String
+    public let urlString: String
+    public let title: String
+    public let capsuleId: UUID?
+    public let capsuleName: String?
+    public let iconData: Data?
+    public let createdAt: Date
+
+    init(
+        id: UUID,
+        kindRaw: String,
+        urlString: String,
+        title: String,
+        capsuleId: UUID?,
+        capsuleName: String?,
+        iconData: Data?,
+        createdAt: Date
+    ) {
+        self.id = id
+        self.kindRaw = kindRaw
+        self.urlString = urlString
+        self.title = title
+        self.capsuleId = capsuleId
+        self.capsuleName = capsuleName
+        self.iconData = iconData
+        self.createdAt = createdAt
+    }
+
+    init(from entry: SavedURLEntry) {
+        self.id = entry.id
+        self.kindRaw = entry.kindRaw
+        self.urlString = entry.urlString
+        self.title = entry.title
+        self.capsuleId = entry.capsuleId
+        self.capsuleName = entry.capsuleName
+        self.iconData = entry.iconData
+        self.createdAt = entry.createdAt
+    }
+}
+
 /// Represents a single sync conflict where a local capsule and an iCloud capsule share the same name.
 public struct CapsuleSyncConflict: Identifiable, Equatable {
     public let id = UUID()

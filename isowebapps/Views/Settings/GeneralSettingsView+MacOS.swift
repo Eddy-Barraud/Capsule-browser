@@ -206,6 +206,18 @@ extension GeneralSettingsView {
                     }
                     
                     MacOSSectionCard(
+                        title: "Reading List & History",
+                        systemImage: "books.vertical.fill",
+                        footer: "Display Reading List and History cards on the Home Screen. Browsing history is recorded only while enabled for main page visits."
+                    ) {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Toggle("Enable Reading List", isOn: $readingListEnabled)
+                            Toggle("Enable Browsing History", isOn: $historyEnabled)
+                        }
+                        .toggleStyle(.checkbox)
+                    }
+                    
+                    MacOSSectionCard(
                         title: "Capsule Opening Mode",
                         systemImage: "macwindow.on.rectangle",
                         footer: "Select how capsules open when launched from the home screen or links."

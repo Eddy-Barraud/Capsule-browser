@@ -9,11 +9,13 @@ import SwiftData
 enum HomeGridItem: Identifiable, Hashable {
     case app(WebAppItem)
     case group(WebAppGroup)
+    case urlList(SavedURLListKind)
     
     var id: String {
         switch self {
         case .app(let a): return "app-\(a.id.uuidString)"
         case .group(let g): return "group-\(g.id.uuidString)"
+        case .urlList(let kind): return "urllist-\(kind.rawValue)"
         }
     }
     
@@ -22,12 +24,19 @@ enum HomeGridItem: Identifiable, Hashable {
             switch self {
             case .app(let a): return a.displayOrder
             case .group(let g): return g.displayOrder
+            case .urlList(let kind):
+                if UserDefaults.standard.object(forKey: kind.displayOrderStorageKey) != nil {
+                    return UserDefaults.standard.integer(forKey: kind.displayOrderStorageKey)
+                }
+                return kind.defaultDisplayOrder
             }
         }
         set {
             switch self {
             case .app(let a): a.displayOrder = newValue
             case .group(let g): g.displayOrder = newValue
+            case .urlList(let kind):
+                UserDefaults.standard.set(newValue, forKey: kind.displayOrderStorageKey)
             }
         }
     }

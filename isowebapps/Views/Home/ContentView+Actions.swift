@@ -15,6 +15,7 @@ extension ContentView {
     func dismissSelectedWebApp() {
         withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
             selectedWebApp = nil
+            selectedWebAppInitialURL = nil
             activeDomainTitle = ""
             #if os(macOS)
             hostingWindow?.title = "Capsule Browser"
@@ -104,15 +105,56 @@ extension ContentView {
     
     // MARK: - Capsule Launching
     
-    func openCapsule(_ app: WebAppItem, clearLastOpenedURL: Bool = false) {
-        if clearLastOpenedURL {
+    func openSavedURLEntry(_ entry: SavedURLEntry) {
+        let target = BrowsingListsManager.resolveLaunchTarget(for: entry, availableCapsules: webApps)
+        #if DEBUG
+        print("[BrowsingLists] Opening \(entry.listKind.rawValue) entry: id=\(entry.id), title='\(entry.displayTitle)', url='\(entry.urlString)', storedCapsuleId=\(entry.capsuleId?.uuidString ?? "nil"), storedCapsuleName='\(entry.capsuleName ?? "nil")', target=\(target)")
+        #endif
+        switch target {
+        case .existingCapsule(let appId, let urlString):
+            if let capsule = webApps.first(where: { $0.id == appId }) {
+                #if DEBUG
+                print("[BrowsingLists] Launching in existing capsule '\(capsule.name)' (id=\(capsule.id)) -> '\(urlString)'")
+                #endif
+                openCapsule(capsule, clearLastOpenedURL: false, overrideURLString: urlString)
+            } else {
+                let host = URL(string: urlString)?.host
+                let fallbackName = (host != nil && !host!.isEmpty) ? host! : "Web Capsule"
+                #if DEBUG
+                print("[BrowsingLists] Existing capsule \(appId) not found; falling back to ephemeral capsule '\(fallbackName)' -> '\(urlString)'")
+                #endif
+                openEphemeralCapsule(name: fallbackName, urlString: urlString)
+            }
+        case .ephemeralCapsule(let name, let urlString):
+            #if DEBUG
+            print("[BrowsingLists] Launching in new ephemeral capsule '\(name)' -> '\(urlString)'")
+            #endif
+            openEphemeralCapsule(name: name, urlString: urlString)
+        case .invalid:
+            #if DEBUG
+            print("[BrowsingLists] Aborted launch: invalid URL '\(entry.urlString)'")
+            #endif
+            break
+        }
+    }
+    
+    func openCapsule(_ app: WebAppItem, clearLastOpenedURL: Bool = false, overrideURLString: String? = nil) {
+        if let overrideURLString {
+            if !app.deleteCookiesOnClose && app.modelContext != nil {
+                app.lastOpenedURLString = overrideURLString
+                try? modelContext.save()
+            }
+        } else if clearLastOpenedURL {
             app.lastOpenedURLString = nil
             try? modelContext.save()
         }
         
+        let resolvedURLString = overrideURLString ?? (app.lastOpenedURLString ?? app.urlString)
+        
         #if os(macOS)
         hostingWindow?.makeFirstResponder(nil)
         if windowPresentationMode == .singleWindow {
+            selectedWebAppInitialURL = overrideURLString
             withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
                 selectedWebApp = app
             }
@@ -120,7 +162,7 @@ extension ContentView {
         }
         MainWindowTracker.shared.presentCapsuleWindow(
             appId: app.id,
-            urlString: app.lastOpenedURLString ?? app.urlString,
+            urlString: resolvedURLString,
             name: app.name,
             preferredSourceWindow: hostingWindow,
             openAsTab: (windowPresentationMode == .tabs),
@@ -129,6 +171,7 @@ extension ContentView {
             }
         )
         #else
+        selectedWebAppInitialURL = overrideURLString
         withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
             selectedWebApp = app
         }
@@ -139,6 +182,7 @@ extension ContentView {
         #if os(macOS)
         hostingWindow?.makeFirstResponder(nil)
         if windowPresentationMode == .singleWindow {
+            selectedWebAppInitialURL = nil
             let ephemeralApp = WebAppItem(name: name, urlString: urlString)
             withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
                 selectedWebApp = ephemeralApp
@@ -156,6 +200,7 @@ extension ContentView {
             }
         )
         #else
+        selectedWebAppInitialURL = nil
         let ephemeralApp = WebAppItem(name: name, urlString: urlString)
         withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
             selectedWebApp = ephemeralApp

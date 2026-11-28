@@ -122,7 +122,21 @@ extension CloudSyncManager {
             groupRel,
         ]
         
-        model.entities = [groupEntity, itemEntity]
+        let savedEntryEntity = NSEntityDescription()
+        savedEntryEntity.name = "SavedURLEntry"
+        savedEntryEntity.managedObjectClassName = NSStringFromClass(NSManagedObject.self)
+        savedEntryEntity.properties = [
+            attr("id", .UUIDAttributeType),
+            attr("kindRaw", .stringAttributeType),
+            attr("urlString", .stringAttributeType),
+            attr("title", .stringAttributeType),
+            attr("capsuleId", .UUIDAttributeType),
+            attr("capsuleName", .stringAttributeType),
+            attr("iconData", .binaryDataAttributeType),
+            attr("createdAt", .dateAttributeType),
+        ]
+        
+        model.entities = [groupEntity, itemEntity, savedEntryEntity]
         return model
     }
 }

@@ -935,8 +935,10 @@ final class YouTubeContentBlocker {
     private init() {}
 
     @discardableResult
-    func prepare(store: WKContentRuleListStore = .default()) async -> WKContentRuleList? {
-        let isDefaultStore = (store === WKContentRuleListStore.default())
+    func prepare(store: WKContentRuleListStore? = nil) async -> WKContentRuleList? {
+        let defaultStore = WKContentRuleListStore.default()
+        guard let store = store ?? defaultStore else { return nil }
+        let isDefaultStore = (store === defaultStore)
         if isDefaultStore, let ruleList {
             return ruleList
         }

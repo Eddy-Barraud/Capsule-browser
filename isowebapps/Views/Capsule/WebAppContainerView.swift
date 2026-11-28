@@ -47,6 +47,8 @@ struct WebAppContainerView: View {
     #endif
     
     @Environment(\.modelContext) var modelContext
+    @AppStorage(SavedURLListKind.readingList.enabledStorageKey) var isReadingListEnabled = SavedURLListKind.readingList.defaultEnabled
+    @Query(filter: #Predicate<SavedURLEntry> { $0.kindRaw == "readingList" }) var readingListEntries: [SavedURLEntry]
     @StateObject var navigationState = WebViewNavigationState()
     @ObservedObject private var downloadManager = CapsuleDownloadManager.shared
     @State private var isShowingDownloadsPopover = false
@@ -57,6 +59,8 @@ struct WebAppContainerView: View {
     @State var isShowingShareSheet = false
     @State var editableURLString: String = ""
     @State private var isShowingAddSheet = false
+    @State var urlBarHistoryTracker = URLBarHistoryTracker()
+    @State var pendingURLBarHistoryTask: Task<Void, Never>? = nil
     
     // AI Summarization State
     @State var isShowingSummary = false
@@ -119,6 +123,19 @@ struct WebAppContainerView: View {
                 isGeneratingSummary = false
                 summaryTask?.cancel()
             }
+            evaluateURLBarHistory()
+        }
+        .onChange(of: navigationState.isProvisionalNavigation) { _, _ in
+            evaluateURLBarHistory()
+        }
+        .onChange(of: navigationState.hasCommittedAnyLoad) { _, _ in
+            evaluateURLBarHistory()
+        }
+        .onChange(of: navigationState.isLoading) { _, _ in
+            evaluateURLBarHistory()
+        }
+        .onChange(of: navigationState.currentTitle) { _, _ in
+            evaluateURLBarHistory()
         }
         .sheet(isPresented: $isShowingAddSheet) {
             let activeURLString = navigationState.currentURLString.isEmpty ? appItem.urlString : navigationState.currentURLString
@@ -307,6 +324,10 @@ struct WebAppContainerView: View {
                         editableURLString: $editableURLString,
                         onGoHome: navigateToConfiguredHome,
                         onShare: shareCurrentURL,
+                        showReadingListButton: isReadingListEnabled,
+                        canAddToReadingList: activeRecordableURLString != nil,
+                        isCurrentURLInReadingList: isCurrentURLInReadingList,
+                        onAddToReadingList: addCurrentURLToReadingList,
                         canGoBackOverride: isReaderModeActive ? readerHistory.canGoBack : nil,
                         canGoForwardOverride: isReaderModeActive ? readerHistory.canGoForward : nil,
                         onGoBackOverride: isReaderModeActive ? { navigateReaderBack() } : nil,
@@ -467,7 +488,11 @@ struct WebAppContainerView: View {
                 isURLExpanded: $isURLExpanded,
                 editableURLString: $editableURLString,
                 onGoHome: navigateToConfiguredHome,
-                onShare: shareCurrentURL
+                onShare: shareCurrentURL,
+                showReadingListButton: isReadingListEnabled,
+                canAddToReadingList: activeRecordableURLString != nil,
+                isCurrentURLInReadingList: isCurrentURLInReadingList,
+                onAddToReadingList: addCurrentURLToReadingList
             )
         }
         .ignoresSafeArea(.keyboard, edges: isURLExpanded ? [] : .bottom)
