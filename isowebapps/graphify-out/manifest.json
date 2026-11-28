@@ -348,9 +348,9 @@
     "semantic_hash": ""
   },
   "Models/HomeGridItem.swift": {
-    "mtime": 1795611544.952782,
-    "seen": 1795616119.064061,
-    "ast_hash": "4800b7437d03b036a25d4a3c4ca491f7",
+    "mtime": 1795869054.2299128,
+    "seen": 1795892355.527297,
+    "ast_hash": "3eda7652ab1c30e71baa5c3340e8d39f",
     "semantic_hash": ""
   },
   "Models/SearchEngine.swift": {
@@ -384,9 +384,9 @@
     "semantic_hash": ""
   },
   "Services/CloudSync/CloudSyncManager+Deduplication.swift": {
-    "mtime": 1795613540.626307,
-    "seen": 1795616119.0640671,
-    "ast_hash": "a4a933f2f78d370bf812c33f1fbfd705",
+    "mtime": 1795869256.09889,
+    "seen": 1795892355.527304,
+    "ast_hash": "77de3481c9eadb6daec102d2f4698b22",
     "semantic_hash": ""
   },
   "Services/CloudSync/CloudSyncManager+Events.swift": {
@@ -396,27 +396,27 @@
     "semantic_hash": ""
   },
   "Services/CloudSync/CloudSyncManager+Merge.swift": {
-    "mtime": 1795613538.8681533,
-    "seen": 1795616119.064069,
-    "ast_hash": "4e3c32ea51207f580f73aa23b19bdb6d",
+    "mtime": 1795869087.2117836,
+    "seen": 1795892355.527305,
+    "ast_hash": "5e251bba2b48d1129f794a339703a77d",
     "semantic_hash": ""
   },
   "Services/CloudSync/CloudSyncManager+SchemaInit.swift": {
-    "mtime": 1795613541.5674462,
-    "seen": 1795616119.064069,
-    "ast_hash": "22742d7a9e0ecfe9525e54c88dd993c9",
+    "mtime": 1795869089.7801692,
+    "seen": 1795892355.527306,
+    "ast_hash": "0c1c4445f6b5d3b65b1ad1dc2d0ff82b",
     "semantic_hash": ""
   },
   "Services/CloudSync/CloudSyncManager.swift": {
-    "mtime": 1795611809.109959,
-    "seen": 1795616119.06407,
-    "ast_hash": "d2e82857be9d3ec848f59ae67929b43f",
+    "mtime": 1795869085.1927226,
+    "seen": 1795892355.527306,
+    "ast_hash": "5a6d778c056808b46f1cceefcd387a57",
     "semantic_hash": ""
   },
   "Services/CloudSync/CloudSyncModels.swift": {
-    "mtime": 1795613430.2803185,
-    "seen": 1795616119.06407,
-    "ast_hash": "a557c7d6e26f4c779192669445e734ac",
+    "mtime": 1795869054.9486053,
+    "seen": 1795892355.527307,
+    "ast_hash": "42d046a97dc8ba124a3fd5adc33169f4",
     "semantic_hash": ""
   },
   "Services/ContentBlocker/UBlockOriginExtensionManager+Compilation.swift": {
@@ -510,8 +510,8 @@
     "semantic_hash": ""
   },
   "Services/WebKit/IsolatedWebViewRepresentable.swift": {
-    "mtime": 1795619469.5051115,
-    "seen": 1795622015.723857,
+    "mtime": 1795889692.2538302,
+    "seen": 1795892355.527319,
     "ast_hash": "5ec3f6b0705392b80be1280ba5bac392",
     "semantic_hash": ""
   },
@@ -522,9 +522,9 @@
     "semantic_hash": ""
   },
   "Services/WebKit/WebViewCoordinator.swift": {
-    "mtime": 1795619469.562313,
-    "seen": 1795622015.7238579,
-    "ast_hash": "a7f70d3d6a55567fdae6505fe4574590",
+    "mtime": 1795889701.7629044,
+    "seen": 1795892355.527321,
+    "ast_hash": "9bc409012d700a5d7b06f54d65b1aa2b",
     "semantic_hash": ""
   },
   "Services/Windowing/MainWindowTracker+CloseAndSizing.swift": {
@@ -588,9 +588,9 @@
     "semantic_hash": ""
   },
   "Views/Capsule/SolidBottomBars.swift": {
-    "mtime": 1795611984.7109785,
-    "seen": 1795616119.064088,
-    "ast_hash": "65bfe30222b7ba55ceeae8d818f567bc",
+    "mtime": 1795869164.9824538,
+    "seen": 1795892355.527328,
+    "ast_hash": "17edf5718b3df25f8570d921b537d244",
     "semantic_hash": ""
   },
   "Views/Capsule/SummaryDropdownView.swift": {
@@ -606,27 +606,27 @@
     "semantic_hash": ""
   },
   "Views/Capsule/WebAppContainerView+Lifecycle.swift": {
-    "mtime": 1795619469.6928089,
-    "seen": 1795622015.7241,
-    "ast_hash": "55eaf49f4f103bb8a44c275d8216d111",
+    "mtime": 1795889739.2288296,
+    "seen": 1795892355.527331,
+    "ast_hash": "93b03295462c0fb48cf8e9dcae2c07c2",
     "semantic_hash": ""
   },
   "Views/Capsule/WebAppContainerView+Reader.swift": {
-    "mtime": 1795612027.4223933,
-    "seen": 1795616119.064091,
-    "ast_hash": "d03389753732bf873e712e8aa1c399ff",
+    "mtime": 1795889740.9720569,
+    "seen": 1795892355.527331,
+    "ast_hash": "f36e1231ae24c8bcf30369c50c283601",
     "semantic_hash": ""
   },
   "Views/Capsule/WebAppContainerView.swift": {
-    "mtime": 1795619469.7156126,
-    "seen": 1795622015.724121,
-    "ast_hash": "84e7c87044513ff0fc0f0b7dfd60daca",
+    "mtime": 1795889737.35218,
+    "seen": 1795892355.527332,
+    "ast_hash": "8d0e172ee0f0ee78b6abcc344a381b29",
     "semantic_hash": ""
   },
   "Views/Capsule/WebViewNavigationState.swift": {
-    "mtime": 1795619469.3912845,
-    "seen": 1795622015.724122,
-    "ast_hash": "537bb7e691b61c5ec8ab1c0cf783787b",
+    "mtime": 1795889690.3337145,
+    "seen": 1795892355.527332,
+    "ast_hash": "677339e57a9d1c3aff90de737381f20b",
     "semantic_hash": ""
   },
   "Views/Components/CapsuleActionRow.swift": {
@@ -660,21 +660,21 @@
     "semantic_hash": ""
   },
   "Views/Home/ContentView+Actions.swift": {
-    "mtime": 1795614990.7196927,
-    "seen": 1795616119.064095,
-    "ast_hash": "6bdd21b35f1a3a7f6e7405913bbba9c4",
+    "mtime": 1795889743.7536163,
+    "seen": 1795892355.527337,
+    "ast_hash": "654e2e5c1dfaf62845ce05f4b7e47c9c",
     "semantic_hash": ""
   },
   "Views/Home/ContentView+HomeScreen.swift": {
-    "mtime": 1795614377.7926702,
-    "seen": 1795616119.064096,
-    "ast_hash": "f8dd3f3a7fe9732f57e5fcf141a0a3e8",
+    "mtime": 1795891442.3623238,
+    "seen": 1795892355.527337,
+    "ast_hash": "fb61addad7f85c8b006331634f1bb6c0",
     "semantic_hash": ""
   },
   "Views/Home/ContentView.swift": {
-    "mtime": 1795615000.668231,
-    "seen": 1795616119.064096,
-    "ast_hash": "4cdac75ac90662ead0456ce373300c4e",
+    "mtime": 1795869218.8845074,
+    "seen": 1795892355.527338,
+    "ast_hash": "4ea0387a27d104a49794d5960ab6854b",
     "semantic_hash": ""
   },
   "Views/Home/HomeSearchBarView.swift": {
@@ -732,21 +732,21 @@
     "semantic_hash": ""
   },
   "Views/Settings/GeneralSettingsView+MacOS.swift": {
-    "mtime": 1795612135.5998015,
-    "seen": 1795616119.064102,
-    "ast_hash": "117dc097c3e72be1014e74f8787cc637",
+    "mtime": 1795869117.8694692,
+    "seen": 1795892355.5273468,
+    "ast_hash": "62df99118f761919d9fb971850fc2429",
     "semantic_hash": ""
   },
   "Views/Settings/GeneralSettingsView+iOS.swift": {
-    "mtime": 1795612136.8189244,
-    "seen": 1795616119.064103,
-    "ast_hash": "240ad64e5543ddaa9d3de716e90d2542",
+    "mtime": 1795869117.3036575,
+    "seen": 1795892355.5273468,
+    "ast_hash": "78430a20ebd6726e2fd6f0f97883e9b9",
     "semantic_hash": ""
   },
   "Views/Settings/GeneralSettingsView.swift": {
-    "mtime": 1795613370.9403396,
-    "seen": 1795616119.0641038,
-    "ast_hash": "42c7cbab836dd0a4cfcf361892cfd867",
+    "mtime": 1795869116.6920865,
+    "seen": 1795892355.527348,
+    "ast_hash": "72f5c8cb71546f7964745ec784eca6d6",
     "semantic_hash": ""
   },
   "Views/Settings/GroupSettingsSheet+MacOS.swift": {
@@ -768,9 +768,9 @@
     "semantic_hash": ""
   },
   "Services/ContentBlocker/YouTubeFreeSupport.swift": {
-    "mtime": 1795618436.8042617,
-    "seen": 1795619247.324662,
-    "ast_hash": "489dcb4e577b1f2c9bac985d25c21f3e",
+    "mtime": 1795892063.4395227,
+    "seen": 1795892355.5273101,
+    "ast_hash": "03df2b1a1c3ce5948c2725e0ffb5e0ef",
     "semantic_hash": ""
   },
   "rulesets/scripting/scriptlet-isolated-begin.js": {
@@ -795,6 +795,30 @@
     "mtime": 1795617882.2459397,
     "seen": 1795619247.325989,
     "ast_hash": "24585fe5ac16069dded7c374782b0938",
+    "semantic_hash": ""
+  },
+  "Models/SavedURLEntry.swift": {
+    "mtime": 1795869053.2944992,
+    "seen": 1795892355.527298,
+    "ast_hash": "3d29a8fe27a695259c89a57de39a3080",
+    "semantic_hash": ""
+  },
+  "Services/BrowsingLists/BrowsingListsManager.swift": {
+    "mtime": 1795889837.9457757,
+    "seen": 1795892355.527303,
+    "ast_hash": "99044f5aee06aea21d055933232c2d4b",
+    "semantic_hash": ""
+  },
+  "Views/Home/HomeBentoGridLayout.swift": {
+    "mtime": 1795891439.388596,
+    "seen": 1795892355.527339,
+    "ast_hash": "49cbb15747343ae19a47cd956cf67732",
+    "semantic_hash": ""
+  },
+  "Views/Home/SavedURLListCardView.swift": {
+    "mtime": 1795891440.789417,
+    "seen": 1795892355.5273411,
+    "ast_hash": "6bb8e276608b33e02402eec9f49207dc",
     "semantic_hash": ""
   }
 }
