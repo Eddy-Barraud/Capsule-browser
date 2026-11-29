@@ -48,6 +48,15 @@ struct GroupSettingsSheet: View {
         }
     }
     
+    private var clearGroupDialogTitle: String {
+        "Clear All Data & Cookies for '\(group.name)'?"
+    }
+
+    private var clearGroupDialogMessage: String {
+        let count = group.items?.count ?? 0
+        return "This will permanently remove all cookies, local storage, cache, and active sessions for all \(count) capsules in this group. This cannot be undone."
+    }
+
     var body: some View {
         Group {
             #if os(macOS)
@@ -57,7 +66,7 @@ struct GroupSettingsSheet: View {
             #endif
         }
         .confirmationDialog(
-            "Clear All Data & Cookies for '\(group.name)'?",
+            clearGroupDialogTitle,
             isPresented: $isShowingClearConfirmation,
             titleVisibility: .visible
         ) {
@@ -66,7 +75,7 @@ struct GroupSettingsSheet: View {
             }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("This will permanently remove all cookies, local storage, cache, and active sessions for all \(group.items?.count ?? 0) capsules in this group. This cannot be undone.")
+            Text(clearGroupDialogMessage)
         }
     }
     

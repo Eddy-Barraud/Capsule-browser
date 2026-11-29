@@ -18,30 +18,29 @@ struct LiquidGlassCardModifier: ViewModifier {
     var cornerRadius: CGFloat = 20
     
     func body(content: Content) -> some View {
-        content
+        let isDark = colorScheme == .dark
+        let cardShape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+        let fillColor: Color = isDark ? Color(white: 0.18).opacity(0.88) : Color.white.opacity(0.88)
+        let strokeGradient = LinearGradient(
+            colors: [
+                Color.white.opacity(isDark ? 0.35 : 0.8),
+                Color.white.opacity(isDark ? 0.05 : 0.2)
+            ],
+            startPoint: .topLeading,
+            endPoint: .bottomTrailing
+        )
+        let shadowColor = Color.black.opacity(isDark ? 0.2 : 0.04)
+
+        return content
             .background(
-                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                    .fill(
-                        colorScheme == .dark
-                        ? Color(white: 0.18).opacity(0.88)
-                        : Color.white.opacity(0.88)
-                    )
+                cardShape
+                    .fill(fillColor)
                     .overlay(
-                        RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                            .stroke(
-                                LinearGradient(
-                                    colors: [
-                                        colorScheme == .dark ? Color.white.opacity(0.35) : Color.white.opacity(0.8),
-                                        colorScheme == .dark ? Color.white.opacity(0.05) : Color.white.opacity(0.2)
-                                    ],
-                                    startPoint: .topLeading,
-                                    endPoint: .bottomTrailing
-                                ),
-                                lineWidth: 1
-                            )
+                        cardShape
+                            .stroke(strokeGradient, lineWidth: 1)
                     )
                     .shadow(
-                        color: colorScheme == .dark ? Color.black.opacity(0.2) : Color.black.opacity(0.04),
+                        color: shadowColor,
                         radius: 4,
                         x: 0,
                         y: 2
@@ -56,36 +55,35 @@ struct LiquidGlassButtonModifier: ViewModifier {
     var cornerRadius: CGFloat = 14
     
     func body(content: Content) -> some View {
-        content
+        let isDark = colorScheme == .dark
+        let buttonShape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+        let fillColor: Color = isDark ? Color(white: 0.28).opacity(0.85) : Color.white.opacity(0.95)
+        let strokeGradient = LinearGradient(
+            colors: [
+                Color.white.opacity(isDark ? 0.45 : 1.0),
+                Color.white.opacity(isDark ? 0.1 : 0.4)
+            ],
+            startPoint: .topLeading,
+            endPoint: .bottomTrailing
+        )
+        let shadowColor = Color.black.opacity(isDark ? 0.35 : 0.1)
+
+        return content
             .background(
-                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                    .fill(
-                        colorScheme == .dark
-                        ? Color(white: 0.28).opacity(0.85)
-                        : Color.white.opacity(0.95)
-                    )
+                buttonShape
+                    .fill(fillColor)
                     .overlay(
-                        RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                            .stroke(
-                                LinearGradient(
-                                    colors: [
-                                        Color.white.opacity(colorScheme == .dark ? 0.45 : 1.0),
-                                        Color.white.opacity(colorScheme == .dark ? 0.1 : 0.4)
-                                    ],
-                                    startPoint: .topLeading,
-                                    endPoint: .bottomTrailing
-                                ),
-                                lineWidth: 1
-                            )
+                        buttonShape
+                            .stroke(strokeGradient, lineWidth: 1)
                     )
                     .shadow(
-                        color: Color.black.opacity(colorScheme == .dark ? 0.35 : 0.1),
+                        color: shadowColor,
                         radius: 5,
                         x: 0,
                         y: 2.5
                     )
             )
-            .contentShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+            .contentShape(buttonShape)
     }
 }
 

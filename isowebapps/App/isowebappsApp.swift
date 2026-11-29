@@ -30,58 +30,15 @@ struct isowebappsApp: App {
 
     var body: some Scene {
         WindowGroup(id: "mainWindow") {
-            ContentView()
-                .id(cloudSyncManager.containerRefreshID)
-                .environmentObject(cloudSyncManager)
-                .iCloudSyncConflictAlert(syncManager: cloudSyncManager, isSettingsSheetSlot: false)
-                #if os(macOS)
-                .frame(minWidth: 800, minHeight: 600)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .onAppear {
-                    MainWindowTracker.shared.openWindowAction = { payload in
-                        openWindow(id: "capsuleWindow", value: payload)
-                    }
-                    MainWindowTracker.shared.openMainWindowAction = {
-                        openWindow(id: "mainWindow")
-                    }
-                }
-                #elseif os(iOS)
-                .onAppear {
-                    UIApplication.shared.registerForRemoteNotifications()
-                }
-                .onReceive(NotificationCenter.default.publisher(for: UIApplication.willTerminateNotification)) { _ in
-                    handleIOSApplicationWillTerminate()
-                }
-                #endif
+            mainWindowContent
         }
         .onChange(of: scenePhase) { _, newPhase in
-            if newPhase == .active {
-                cloudSyncManager.handleAppDidBecomeActive()
-                #if os(iOS)
-                if !UBlockOriginExtensionManager.shared.isLoaded {
-                    Task {
-                        await UBlockOriginExtensionManager.shared.prepare()
-                    }
-                }
-                #else
-                if MainWindowTracker.shared.hasAnyVisibleCapsuleWindow(), !UBlockOriginExtensionManager.shared.isLoaded {
-                    Task {
-                        await UBlockOriginExtensionManager.shared.prepare()
-                    }
-                }
-                #endif
-            } else if newPhase == .background {
-                #if os(iOS)
-                Task {
-                    await WebKitMemoryManager.shared.purgeIdleResources(teardownAllWebViews: false)
-                }
-                #endif
-            }
+            handleScenePhaseChange(newPhase)
         }
         #if os(macOS)
         .defaultSize(
-            width: max(MainWindowTracker.minWindowWidth, CGFloat(savedWindowWidth)),
-            height: max(MainWindowTracker.minWindowHeight, CGFloat(savedWindowHeight))
+            width: capsuleWindowDefaultSize.width,
+            height: capsuleWindowDefaultSize.height
         )
         #endif
         .modelContainer(cloudSyncManager.activeContainer)
@@ -94,45 +51,110 @@ struct isowebappsApp: App {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .defaultSize(
-            width: max(MainWindowTracker.minWindowWidth, CGFloat(savedWindowWidth)),
-            height: max(MainWindowTracker.minWindowHeight, CGFloat(savedWindowHeight))
+            width: capsuleWindowDefaultSize.width,
+            height: capsuleWindowDefaultSize.height
         )
         .modelContainer(cloudSyncManager.activeContainer)
         .commands {
-            CommandGroup(replacing: .newItem) {
-                Button("New Tab") {
-                    MainWindowTracker.shared.openNewTab()
-                }
-                .keyboardShortcut("t", modifiers: .command)
-                
-                Button("New Window") {
-                    let defaultPayload = CapsuleWindowPayload.defaultNewTabPayload
-                    let payload = CapsuleWindowPayload(
-                        appId: nil,
-                        urlString: defaultPayload.urlString,
-                        name: defaultPayload.name,
-                        isSecondaryWindow: true,
-                        openAsTab: false
-                    )
-                    openWindow(id: "capsuleWindow", value: payload)
-                }
-                .keyboardShortcut("n", modifiers: .command)
-            }
-            
-            CommandGroup(replacing: .saveItem) {
-                Button("Close Tab") {
-                    MainWindowTracker.shared.closeActiveTab()
-                }
-                .keyboardShortcut("w", modifiers: .command)
-                
-                Button("Close Window") {
-                    MainWindowTracker.shared.closeActiveWindow()
-                }
-                .keyboardShortcut("w", modifiers: [.command, .shift])
-            }
+            capsuleWindowCommands
         }
         #endif
     }
+
+    private var mainWindowContent: some View {
+        ContentView()
+            .id(cloudSyncManager.containerRefreshID)
+            .environmentObject(cloudSyncManager)
+            .iCloudSyncConflictAlert(syncManager: cloudSyncManager, isSettingsSheetSlot: false)
+            #if os(macOS)
+            .frame(minWidth: 800, minHeight: 600)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .onAppear {
+                MainWindowTracker.shared.openWindowAction = { payload in
+                    openWindow(id: "capsuleWindow", value: payload)
+                }
+                MainWindowTracker.shared.openMainWindowAction = {
+                    openWindow(id: "mainWindow")
+                }
+            }
+            #elseif os(iOS)
+            .onAppear {
+                UIApplication.shared.registerForRemoteNotifications()
+            }
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.willTerminateNotification)) { _ in
+                handleIOSApplicationWillTerminate()
+            }
+            #endif
+    }
+
+    private func handleScenePhaseChange(_ newPhase: ScenePhase) {
+        if newPhase == .active {
+            cloudSyncManager.handleAppDidBecomeActive()
+            #if os(iOS)
+            if !UBlockOriginExtensionManager.shared.isLoaded {
+                Task {
+                    await UBlockOriginExtensionManager.shared.prepare()
+                }
+            }
+            #else
+            if MainWindowTracker.shared.hasAnyVisibleCapsuleWindow(), !UBlockOriginExtensionManager.shared.isLoaded {
+                Task {
+                    await UBlockOriginExtensionManager.shared.prepare()
+                }
+            }
+            #endif
+        } else if newPhase == .background {
+            #if os(iOS)
+            Task {
+                await WebKitMemoryManager.shared.purgeIdleResources(teardownAllWebViews: false)
+            }
+            #endif
+        }
+    }
+
+    #if os(macOS)
+    private var capsuleWindowDefaultSize: CGSize {
+        CGSize(
+            width: max(MainWindowTracker.minWindowWidth, CGFloat(savedWindowWidth)),
+            height: max(MainWindowTracker.minWindowHeight, CGFloat(savedWindowHeight))
+        )
+    }
+
+    @CommandsBuilder
+    private var capsuleWindowCommands: some Commands {
+        CommandGroup(replacing: .newItem) {
+            Button("New Tab") {
+                MainWindowTracker.shared.openNewTab()
+            }
+            .keyboardShortcut("t", modifiers: .command)
+            
+            Button("New Window") {
+                let defaultPayload = CapsuleWindowPayload.defaultNewTabPayload
+                let payload = CapsuleWindowPayload(
+                    appId: nil,
+                    urlString: defaultPayload.urlString,
+                    name: defaultPayload.name,
+                    isSecondaryWindow: true,
+                    openAsTab: false
+                )
+                openWindow(id: "capsuleWindow", value: payload)
+            }
+            .keyboardShortcut("n", modifiers: .command)
+        }
+        
+        CommandGroup(replacing: .saveItem) {
+            Button("Close Tab") {
+                MainWindowTracker.shared.closeActiveTab()
+            }
+            .keyboardShortcut("w", modifiers: .command)
+            
+            Button("Close Window") {
+                MainWindowTracker.shared.closeActiveWindow()
+            }
+            .keyboardShortcut("w", modifiers: [.command, .shift])
+        }
+    }
+    #endif
     
     #if os(iOS)
     @MainActor
