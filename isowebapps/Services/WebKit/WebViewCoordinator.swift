@@ -22,6 +22,7 @@ class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScript
     let appItem: WebAppItem
     let navigationState: WebViewNavigationState
     let modelContext: ModelContext
+    let capsuleUserAgent: String
     weak var webView: WKWebView?
     var webViewToken: UUID?
     var onOpenNewWindowOrTab: ((URL) -> Void)?
@@ -37,10 +38,16 @@ class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScript
     private var capsuleUBlockSettingObserver: Any?
     private var appLifecycleObservers: [Any] = []
     
-    init(appItem: WebAppItem, navigationState: WebViewNavigationState, modelContext: ModelContext) {
+    init(
+        appItem: WebAppItem,
+        navigationState: WebViewNavigationState,
+        modelContext: ModelContext,
+        capsuleUserAgent: String? = nil
+    ) {
         self.appItem = appItem
         self.navigationState = navigationState
         self.modelContext = modelContext
+        self.capsuleUserAgent = capsuleUserAgent ?? IsolatedWebViewRepresentable.userAgent(for: appItem.id)
         super.init()
     }
     
@@ -365,7 +372,7 @@ class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScript
             }
             
             if navigationAction.targetFrame?.isMainFrame == true, scheme == "http" || scheme == "https" {
-                IsolatedWebViewRepresentable.updateUserAgent(for: webView, targetURL: targetURL)
+                IsolatedWebViewRepresentable.updateUserAgent(for: webView, targetURL: targetURL, capsuleUserAgent: capsuleUserAgent)
                 if YouTubeFreeSupport.isYouTubeURL(targetURL) {
                     YouTubeFreeSupport.activateIOSPlaybackAudioSessionIfNeeded()
                 }
@@ -640,7 +647,7 @@ class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScript
             }
             #endif
             
-            IsolatedWebViewRepresentable.updateUserAgent(for: webView, targetURL: url)
+            IsolatedWebViewRepresentable.updateUserAgent(for: webView, targetURL: url, capsuleUserAgent: capsuleUserAgent)
             let request = navigationAction.request
             if ensureProtection(for: url, webView: webView, onReady: { [weak webView] in
                 webView?.load(request)

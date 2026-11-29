@@ -209,7 +209,7 @@ extension WebAppContainerView {
                 }
                 
                 do {
-                    let document = try await ReaderModeService.fetchAndConvert(url: url)
+                    let document = try await ReaderModeService.fetchAndConvert(url: url, capsuleID: appItem.id)
                     try Task.checkCancellation()
                     applyLoadedReaderDocument(document, requestedURL: url)
                 } catch is CancellationError {

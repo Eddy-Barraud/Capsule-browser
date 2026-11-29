@@ -11,6 +11,7 @@
 import SwiftUI
 import WebKit
 import SwiftData
+import CryptoKit
 #if os(macOS)
 import AppKit
 #else
@@ -24,6 +25,22 @@ struct IsolatedWebViewRepresentable: UIViewRepresentable {
     @ObservedObject var navigationState: WebViewNavigationState
     let modelContext: ModelContext
     var onOpenNewWindowOrTab: ((URL) -> Void)? = nil
+    let capsuleUserAgent: String
+
+    init(
+        appItem: WebAppItem,
+        initialURLString: String? = nil,
+        navigationState: WebViewNavigationState,
+        modelContext: ModelContext,
+        onOpenNewWindowOrTab: ((URL) -> Void)? = nil
+    ) {
+        self.appItem = appItem
+        self.initialURLString = initialURLString
+        self._navigationState = ObservedObject(wrappedValue: navigationState)
+        self.modelContext = modelContext
+        self.onOpenNewWindowOrTab = onOpenNewWindowOrTab
+        self.capsuleUserAgent = Self.userAgent(for: appItem.id)
+    }
     
     func makeUIView(context: Context) -> WKWebView {
         createConfiguredWebView(context: context)
@@ -34,7 +51,12 @@ struct IsolatedWebViewRepresentable: UIViewRepresentable {
     }
     
     func makeCoordinator() -> WebViewCoordinator {
-        let coordinator = WebViewCoordinator(appItem: appItem, navigationState: navigationState, modelContext: modelContext)
+        let coordinator = WebViewCoordinator(
+            appItem: appItem,
+            navigationState: navigationState,
+            modelContext: modelContext,
+            capsuleUserAgent: capsuleUserAgent
+        )
         coordinator.onOpenNewWindowOrTab = onOpenNewWindowOrTab
         return coordinator
     }
@@ -56,6 +78,26 @@ struct IsolatedWebViewRepresentable: NSViewRepresentable {
     var lifecycleController: CapsuleLifecycleController? = nil
     var onOpenNewWindowOrTab: ((URL) -> Void)? = nil
     var onSearchInNewEphemeralCapsule: ((URL) -> Void)? = nil
+    let capsuleUserAgent: String
+
+    init(
+        appItem: WebAppItem,
+        initialURLString: String? = nil,
+        navigationState: WebViewNavigationState,
+        modelContext: ModelContext,
+        lifecycleController: CapsuleLifecycleController? = nil,
+        onOpenNewWindowOrTab: ((URL) -> Void)? = nil,
+        onSearchInNewEphemeralCapsule: ((URL) -> Void)? = nil
+    ) {
+        self.appItem = appItem
+        self.initialURLString = initialURLString
+        self._navigationState = ObservedObject(wrappedValue: navigationState)
+        self.modelContext = modelContext
+        self.lifecycleController = lifecycleController
+        self.onOpenNewWindowOrTab = onOpenNewWindowOrTab
+        self.onSearchInNewEphemeralCapsule = onSearchInNewEphemeralCapsule
+        self.capsuleUserAgent = Self.userAgent(for: appItem.id)
+    }
     
     func makeNSView(context: Context) -> WKWebView {
         let webView = createConfiguredWebView(context: context)
@@ -71,7 +113,12 @@ struct IsolatedWebViewRepresentable: NSViewRepresentable {
     }
     
     func makeCoordinator() -> WebViewCoordinator {
-        let coordinator = WebViewCoordinator(appItem: appItem, navigationState: navigationState, modelContext: modelContext)
+        let coordinator = WebViewCoordinator(
+            appItem: appItem,
+            navigationState: navigationState,
+            modelContext: modelContext,
+            capsuleUserAgent: capsuleUserAgent
+        )
         coordinator.onOpenNewWindowOrTab = onOpenNewWindowOrTab
         return coordinator
     }
@@ -95,16 +142,58 @@ extension IsolatedWebViewRepresentable {
         #endif
     }()
 
+    /// Generates a deterministic, realistic Safari User-Agent derived from a capsule's UUID
+    /// using SHA-256 so each capsule presents a distinct fingerprint without exposing the UUID.
+    nonisolated static func userAgent(for capsuleID: UUID) -> String {
+        let digest = withUnsafeBytes(of: capsuleID.uuid) { rawBuffer in
+            Array(SHA256.hash(data: rawBuffer))
+        }
+        func slice(_ offset: Int) -> Int {
+            Int(digest[offset]) << 8 | Int(digest[offset + 1])
+        }
+
+        #if os(macOS)
+        let safariMajors = [18, 26]
+        let safariMajor = safariMajors[slice(0) % safariMajors.count]
+        let safariMinor = slice(2) % 7
+        let safariPatch = slice(4) % 10
+        let wkMinor = 1 + (slice(6) % 15)
+        let wkPatch = 10 + (slice(8) % 90)
+        let sfMinor = 1 + (slice(10) % 15)
+        let sfPatch = 10 + (slice(12) % 90)
+        return "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.\(wkMinor).\(wkPatch) (KHTML, like Gecko) Version/\(safariMajor).\(safariMinor).\(safariPatch) Safari/605.\(sfMinor).\(sfPatch)"
+        #else
+        let iosVersions: [(Int, Int)] = [
+            (18, 0), (18, 1), (18, 2), (18, 3), (18, 4), (18, 5), (18, 6), (18, 7),
+            (26, 0), (26, 1), (26, 2), (26, 3), (26, 4), (26, 5), (26, 6)
+        ]
+        let (iosMajor, iosMinor) = iosVersions[slice(0) % iosVersions.count]
+        let iosPatch = slice(2) % 6
+        let iosVersionToken = iosPatch == 0 ? "\(iosMajor)_\(iosMinor)" : "\(iosMajor)_\(iosMinor)_\(iosPatch)"
+        let safariMajor = iosMajor
+        let safariMinor = slice(4) % 7
+        let safariPatch = slice(6) % 10
+        let wkMinor = 1 + (slice(8) % 15)
+        let wkPatch = 10 + (slice(10) % 90)
+        let buildMajor = 21 + (slice(12) % 3)
+        let buildLetters = ["A", "B", "C", "D", "E", "F", "G", "H"]
+        let buildLetter = buildLetters[slice(14) % buildLetters.count]
+        let buildNumber = 100 + (slice(16) % 900)
+        let sfMinor = 1 + (slice(18) % 9)
+        return "Mozilla/5.0 (iPhone; CPU iPhone OS \(iosVersionToken) like Mac OS X) AppleWebKit/605.\(wkMinor).\(wkPatch) (KHTML, like Gecko) Version/\(safariMajor).\(safariMinor).\(safariPatch) Mobile/\(buildMajor)\(buildLetter)\(buildNumber) Safari/604.\(sfMinor)"
+        #endif
+    }
+
     // YouTube uses the genuine native WebKit User-Agent (customUserAgent == nil), like Youtube-Free.
     
-    static func updateUserAgent(for webView: WKWebView?, targetURL: URL) {
+    static func updateUserAgent(for webView: WKWebView?, targetURL: URL, capsuleUserAgent: String) {
         guard let scheme = targetURL.scheme?.lowercased(), scheme == "http" || scheme == "https" else { return }
         if YouTubeFreeSupport.isYouTubeURL(targetURL) {
             if webView?.customUserAgent != nil {
                 webView?.customUserAgent = nil
             }
-        } else if webView?.customUserAgent != defaultUserAgent {
-            webView?.customUserAgent = defaultUserAgent
+        } else if webView?.customUserAgent != capsuleUserAgent {
+            webView?.customUserAgent = capsuleUserAgent
         }
     }
     
@@ -329,11 +418,11 @@ extension IsolatedWebViewRepresentable {
         webView.scrollView.keyboardDismissMode = .interactive
         #endif
         
+        let capsuleUserAgent = self.capsuleUserAgent
+        webView.customUserAgent = capsuleUserAgent
         let targetURLString = initialURLString ?? appItem.lastOpenedURLString ?? appItem.urlString
         if let targetURL = URL(string: targetURLString) {
-            Self.updateUserAgent(for: webView, targetURL: targetURL)
-        } else {
-            webView.customUserAgent = Self.defaultUserAgent
+            Self.updateUserAgent(for: webView, targetURL: targetURL, capsuleUserAgent: capsuleUserAgent)
         }
         
         webView.navigationDelegate = context.coordinator
@@ -368,7 +457,7 @@ extension IsolatedWebViewRepresentable {
         let coordinator = context.coordinator
         navigationState.onLoadURL = { [weak webView, weak coordinator, weak navigationState] url in
             navigationState?.avkitHLSURL = nil
-            Self.updateUserAgent(for: webView, targetURL: url)
+            Self.updateUserAgent(for: webView, targetURL: url, capsuleUserAgent: capsuleUserAgent)
             guard let webView else { return }
             let request = URLRequest(url: url)
             let ready = coordinator?.ensureProtection(for: url, webView: webView, onReady: { [weak webView] in
@@ -478,7 +567,7 @@ extension IsolatedWebViewRepresentable {
                         ?? appItem.lastOpenedURLString
                         ?? appItem.urlString
                     if let url = URL(string: fallbackURLString) {
-                        Self.updateUserAgent(for: wv, targetURL: url)
+                        Self.updateUserAgent(for: wv, targetURL: url, capsuleUserAgent: capsuleUserAgent)
                         wv.load(URLRequest(url: url))
                     }
                 }
@@ -486,7 +575,7 @@ extension IsolatedWebViewRepresentable {
             }
             if let rawURL = URL(string: startURLString) {
                 let url = YouTubeFreeSupport.isYouTubeURL(rawURL) ? YouTubeFreeSupport.normalizedInitialYouTubeURL(rawURL) : rawURL
-                Self.updateUserAgent(for: wv, targetURL: url)
+                Self.updateUserAgent(for: wv, targetURL: url, capsuleUserAgent: capsuleUserAgent)
                 wv.load(URLRequest(url: url))
             }
         }

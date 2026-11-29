@@ -3442,6 +3442,77 @@ func testReadingListAndHistoryFeatures() {
     print("✓ testReadingListAndHistoryFeatures passed!")
 }
 
+@MainActor
+func testCapsuleUniqueUserAgent() throws {
+    print("Running testCapsuleUniqueUserAgent...")
+
+    let fixedID = UUID(uuidString: "A1B2C3D4-E5F6-4789-ABCD-0123456789EF")!
+    let itemA = WebAppItem(id: fixedID, name: "Capsule A", urlString: "https://example.com")
+    let ua1 = IsolatedWebViewRepresentable.userAgent(for: itemA.id)
+    let ua2 = IsolatedWebViewRepresentable.userAgent(for: fixedID)
+    assert(ua1 == ua2, "User-Agent must be deterministic for the same WebAppItem UUID")
+    assert(ua1.hasPrefix("Mozilla/5.0 "), "User-Agent must be Safari-compatible: \(ua1)")
+    assert(ua1.contains("AppleWebKit/605."), "User-Agent must contain AppleWebKit/605.: \(ua1)")
+    assert(ua1.contains("Safari/"), "User-Agent must contain Safari/: \(ua1)")
+    assert(!ua1.localizedCaseInsensitiveContains(fixedID.uuidString), "User-Agent must not leak capsule UUID")
+
+    var generated = Set<String>()
+    for i in 0..<200 {
+        let capsule = WebAppItem(name: "Capsule \(i)", urlString: "https://example.com")
+        let ua = IsolatedWebViewRepresentable.userAgent(for: capsule.id)
+        assert(!ua.localizedCaseInsensitiveContains(capsule.id.uuidString), "User-Agent must not leak capsule UUID")
+        generated.insert(ua)
+    }
+    assert(generated.count == 200, "200 distinct capsules must produce 200 distinct User-Agents, got \(generated.count)")
+
+    let config = ModelConfiguration(isStoredInMemoryOnly: true)
+    let container = try ModelContainer(for: WebAppItem.self, WebAppGroup.self, SavedURLEntry.self, configurations: config)
+    let context = ModelContext(container)
+    context.insert(itemA)
+    let navState = WebViewNavigationState()
+
+    let representable = IsolatedWebViewRepresentable(
+        appItem: itemA,
+        navigationState: navState,
+        modelContext: context
+    )
+    assert(
+        representable.capsuleUserAgent == ua1,
+        "IsolatedWebViewRepresentable must initialize capsuleUserAgent from WebAppItem.id"
+    )
+    let coordinator = representable.makeCoordinator()
+    assert(
+        coordinator.capsuleUserAgent == ua1,
+        "WebViewCoordinator must receive capsuleUserAgent from IsolatedWebViewRepresentable"
+    )
+
+    let webConfig = WKWebViewConfiguration()
+    webConfig.websiteDataStore = .nonPersistent()
+    let webView = WKWebView(frame: .zero, configuration: webConfig)
+    IsolatedWebViewRepresentable.updateUserAgent(
+        for: webView,
+        targetURL: URL(string: "https://example.com")!,
+        capsuleUserAgent: representable.capsuleUserAgent
+    )
+    assert(webView.customUserAgent == ua1, "Standard HTTPS URL must use capsuleUserAgent")
+
+    IsolatedWebViewRepresentable.updateUserAgent(
+        for: webView,
+        targetURL: URL(string: "https://www.youtube.com/watch?v=dQw4w9WgXcQ")!,
+        capsuleUserAgent: representable.capsuleUserAgent
+    )
+    assert((webView.customUserAgent ?? "").isEmpty, "YouTube URL must clear customUserAgent")
+
+    IsolatedWebViewRepresentable.updateUserAgent(
+        for: webView,
+        targetURL: URL(string: "https://news.ycombinator.com")!,
+        capsuleUserAgent: representable.capsuleUserAgent
+    )
+    assert(webView.customUserAgent == ua1, "Non-YouTube navigation must restore capsuleUserAgent")
+
+    print("✓ testCapsuleUniqueUserAgent passed!")
+}
+
 // Execute test suite
 testUBlockRuleCompiler()
 testSearchEngineResolution()
@@ -3480,10 +3551,11 @@ MainActor.assumeIsolated {
     try! testGroupedCapsuleSubdomainMatchingAndCookieClear()
     try! testInFlightClearTrackingAndPendingOperations()
     testReadingListAndHistoryFeatures()
+    try! testCapsuleUniqueUserAgent()
 }
 testUBlockConcurrentBatchEquivalence()
 #endif
 
 print("\n========================================")
-print("ALL 32 LOGIC, CONCURRENCY & LIFECYCLE TEST SUITES PASSED (100%)")
+print("ALL 33 LOGIC, CONCURRENCY & LIFECYCLE TEST SUITES PASSED (100%)")
 print("========================================")

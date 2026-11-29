@@ -232,13 +232,16 @@ nonisolated enum ReaderModeService {
 
     /// Fetches only the target URL's HTML via an ephemeral `URLSession` (no JS/CSS/subresources)
     /// and converts it directly into a rendered `ReaderDocument`.
-    static func fetchAndConvert(url: URL) async throws -> ReaderDocument {
+    static func fetchAndConvert(url: URL, capsuleID: UUID? = nil) async throws -> ReaderDocument {
         guard let scheme = url.scheme?.lowercased(), scheme == "http" || scheme == "https" else {
             throw ReaderModeError.invalidURL
         }
 
         let userAgent = await MainActor.run {
-            IsolatedWebViewRepresentable.defaultUserAgent
+            if let capsuleID {
+                return IsolatedWebViewRepresentable.userAgent(for: capsuleID)
+            }
+            return IsolatedWebViewRepresentable.defaultUserAgent
         }
 
         var request = URLRequest(url: url)
