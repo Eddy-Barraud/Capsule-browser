@@ -492,9 +492,9 @@
     "semantic_hash": ""
   },
   "Services/Reader/ReaderModeService.swift": {
-    "mtime": 1795611678.2244067,
-    "seen": 1795616119.064078,
-    "ast_hash": "25f2fd110367bef9b07b5c0b82c3d1fd",
+    "mtime": 1795941605.473694,
+    "seen": 1795943291.722624,
+    "ast_hash": "bb9967c4730d81124b901a2f50c74897",
     "semantic_hash": ""
   },
   "Services/WebKit/CapsuleLifecycleController.swift": {
@@ -510,9 +510,9 @@
     "semantic_hash": ""
   },
   "Services/WebKit/IsolatedWebViewRepresentable.swift": {
-    "mtime": 1795889692.2538302,
-    "seen": 1795892355.527319,
-    "ast_hash": "5ec3f6b0705392b80be1280ba5bac392",
+    "mtime": 1795941593.8819444,
+    "seen": 1795943291.7226272,
+    "ast_hash": "d97648e8ff93ed85202f024cc3c86837",
     "semantic_hash": ""
   },
   "Services/WebKit/WebKitMemoryManager.swift": {
@@ -522,9 +522,9 @@
     "semantic_hash": ""
   },
   "Services/WebKit/WebViewCoordinator.swift": {
-    "mtime": 1795889701.7629044,
-    "seen": 1795892355.527321,
-    "ast_hash": "9bc409012d700a5d7b06f54d65b1aa2b",
+    "mtime": 1795941600.823944,
+    "seen": 1795943291.722629,
+    "ast_hash": "a269e1680db42d935f739abca32a7b5b",
     "semantic_hash": ""
   },
   "Services/Windowing/MainWindowTracker+CloseAndSizing.swift": {
@@ -612,9 +612,9 @@
     "semantic_hash": ""
   },
   "Views/Capsule/WebAppContainerView+Reader.swift": {
-    "mtime": 1795889740.9720569,
-    "seen": 1795892355.527331,
-    "ast_hash": "f36e1231ae24c8bcf30369c50c283601",
+    "mtime": 1795941606.030372,
+    "seen": 1795943291.7226398,
+    "ast_hash": "a9ba4e2e1f4b69d3c52a5f05fb81d0fb",
     "semantic_hash": ""
   },
   "Views/Capsule/WebAppContainerView.swift": {
