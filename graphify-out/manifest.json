@@ -42,15 +42,15 @@
     "semantic_hash": "35f2d6521a35fbc32bdf2a3ef137a366"
   },
   "isowebapps/rulesets/main/easylist.json": {
-    "mtime": 1792865731.0782754,
-    "seen": 1794304003.397172,
-    "ast_hash": "",
+    "mtime": 1795617882.1446085,
+    "seen": 1795966255.899421,
+    "ast_hash": "d79f7ccce3b86b454d9873fe6239bd28",
     "semantic_hash": ""
   },
   "isowebapps/rulesets/main/easyprivacy.json": {
-    "mtime": 1792865731.1343365,
-    "seen": 1794304003.397172,
-    "ast_hash": "",
+    "mtime": 1795617882.204788,
+    "seen": 1795966255.899422,
+    "ast_hash": "f8e5c34d494e884a5f3ab443de0b3be1",
     "semantic_hash": ""
   },
   "isowebapps/rulesets/main/fra-0.json": {
@@ -66,9 +66,9 @@
     "semantic_hash": ""
   },
   "isowebapps/rulesets/main/ublock-filters.json": {
-    "mtime": 1792865731.0426562,
-    "seen": 1794304003.3971741,
-    "ast_hash": "",
+    "mtime": 1795617882.1079817,
+    "seen": 1795966255.899425,
+    "ast_hash": "a038bb04547a8cef029e09affcc7e873",
     "semantic_hash": ""
   },
   "isowebapps/rulesets/main/urlhaus-full.json": {
@@ -20835,6 +20835,42 @@
     "mtime": 1787504224.9592335,
     "seen": 1795966074.864766,
     "ast_hash": "0158bde3b1ed466af29359bc3dbf5e34",
+    "semantic_hash": ""
+  },
+  "shared/uBOL-home/chromium/rulesets/main/easylist.json": {
+    "mtime": 1795617004.9411974,
+    "seen": 1795966255.899595,
+    "ast_hash": "c2fb6a71da1da8d94088af2aa1d654d6",
+    "semantic_hash": ""
+  },
+  "shared/uBOL-home/chromium/rulesets/main/easyprivacy.json": {
+    "mtime": 1795617004.9454775,
+    "seen": 1795966255.899596,
+    "ast_hash": "8ae66da83fc9d3ecf149f37329c50fc3",
+    "semantic_hash": ""
+  },
+  "shared/uBOL-home/chromium/rulesets/main/ublock-filters.json": {
+    "mtime": 1795617004.9709318,
+    "seen": 1795966255.899619,
+    "ast_hash": "cbab7069734db6e9ea8416200e9b25fd",
+    "semantic_hash": ""
+  },
+  "shared/uBOL-home/chromium/rulesets/strictblock/easyprivacy.json": {
+    "mtime": 1795617005.039711,
+    "seen": 1795966255.899843,
+    "ast_hash": "b630224eae01ea8fd13eb82a75402884",
+    "semantic_hash": ""
+  },
+  "shared/uBOL-home/firefox/rulesets/main/default.json": {
+    "mtime": 1787504196.843199,
+    "seen": 1795966255.900094,
+    "ast_hash": "e7f5523f59ecf1f0b956944f007d7ae7",
+    "semantic_hash": ""
+  },
+  "shared/uBOL-home/firefox/rulesets/main/stevenblack-hosts.json": {
+    "mtime": 1787504196.865302,
+    "seen": 1795966255.900112,
+    "ast_hash": "a4cd9a0da945f219ebcdebd1a1b03997",
     "semantic_hash": ""
   },
   "shared/uBOL-home/package-lock.json": {
