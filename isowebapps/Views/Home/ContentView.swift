@@ -41,7 +41,12 @@ struct ContentView: View {
     @State var groupToEdit: WebAppGroup?
     @State var isInitializing = true
     @State var isReordering = false
-    
+
+    private var deleteDialogTitle: String {
+        let name = groupToDelete?.name ?? "Group"
+        return "Delete \(name)?"
+    }
+
     @AppStorage(SearchEngine.storageKey) var defaultSearchEngine: SearchEngine = .duckDuckGo
     @AppStorage(SearchEngine.customURLStorageKey) var customSearchEngineURL: String = ""
     @AppStorage(SavedURLListKind.readingList.enabledStorageKey) var isReadingListEnabled = SavedURLListKind.readingList.defaultEnabled
@@ -284,7 +289,7 @@ struct ContentView: View {
             Text("Are you sure you want to delete this capsule? This action will remove it from all synced devices.")
         }
         .confirmationDialog(
-            "Delete \(groupToDelete?.name ?? "Group")?",
+            deleteDialogTitle,
             isPresented: $isShowingDeleteGroupConfirmation,
             titleVisibility: .visible
         ) {
