@@ -17,7 +17,7 @@ nonisolated struct BentoCellPlacement: Equatable, Sendable {
     let rowSpan: Int
 }
 
-struct BentoGridRowSpanKey: LayoutValueKey {
+private struct BentoGridRowSpanKey: nonisolated LayoutValueKey {
     static let defaultValue: Int = 1
 }
 
