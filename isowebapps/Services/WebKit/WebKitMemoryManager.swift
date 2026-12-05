@@ -27,6 +27,7 @@ final class WebKitMemoryManager {
     private var tornDownWebViews = NSHashTable<WKWebView>.weakObjects()
     private var activeDataStores = NSHashTable<WKWebsiteDataStore>.weakObjects()
     private var activeCoordinators = NSHashTable<WebViewCoordinator>.weakObjects()
+    private var activeStackControllers = NSHashTable<CapsuleWebViewStackController>.weakObjects()
     private var openCapsuleCounts: [UUID: Int] = [:]
     private var openCapsuleItems: [UUID: WeakWebAppItemBox] = [:]
     
@@ -64,6 +65,10 @@ final class WebKitMemoryManager {
     
     func register(coordinator: WebViewCoordinator) {
         activeCoordinators.add(coordinator)
+    }
+
+    func register(stackController: CapsuleWebViewStackController) {
+        activeStackControllers.add(stackController)
     }
     
     func prepareForApplicationTermination(modelContainer: ModelContainer) async {
@@ -147,7 +152,13 @@ final class WebKitMemoryManager {
         #endif
         
         if purgeMemoryCache {
-            dataStore.removeData(ofTypes: [WKWebsiteDataTypeMemoryCache], modifiedSince: .distantPast) {}
+            let dataStoreID = ObjectIdentifier(dataStore)
+            let hasOtherLiveWebViewSharingStore = activeWebViews.allObjects.contains {
+                ObjectIdentifier($0.configuration.websiteDataStore) == dataStoreID
+            }
+            if !hasOtherLiveWebViewSharingStore {
+                dataStore.removeData(ofTypes: [WKWebsiteDataTypeMemoryCache], modifiedSince: .distantPast) {}
+            }
         }
     }
     
@@ -155,10 +166,18 @@ final class WebKitMemoryManager {
         await IsolatedCookieManager.shared.flushAllPendingSaves()
         
         if teardownAllWebViews {
+            for controller in activeStackControllers.allObjects {
+                controller.teardownAll()
+            }
+            activeStackControllers.removeAllObjects()
             for webView in activeWebViews.allObjects {
                 teardownWebView(webView, purgeMemoryCache: false)
             }
             activeWebViews.removeAllObjects()
+        } else {
+            for controller in activeStackControllers.allObjects {
+                controller.evictParkedEntriesPreservingURLs()
+            }
         }
         
         var protectedStores = Set<ObjectIdentifier>()

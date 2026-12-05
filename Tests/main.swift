@@ -3513,6 +3513,305 @@ func testCapsuleUniqueUserAgent() throws {
     print("✓ testCapsuleUniqueUserAgent passed!")
 }
 
+@MainActor
+func testHomeCardCollapseAndBentoRibbons() {
+    print("Running testHomeCardCollapseAndBentoRibbons...")
+
+    // 1. HomeCardCollapseStore decode/encode/toggle/remove
+    let idA = UUID(uuidString: "11111111-1111-1111-1111-111111111111")!
+    let idB = UUID(uuidString: "22222222-2222-2222-2222-222222222222")!
+    assert(HomeCardCollapseStore.decodeIDs("").isEmpty)
+    assert(HomeCardCollapseStore.decodeIDs("not-a-uuid, \(idA.uuidString) , ") == [idA])
+
+    var raw = ""
+    raw = HomeCardCollapseStore.toggle(id: idA, in: raw)
+    assert(HomeCardCollapseStore.isCollapsed(id: idA, in: raw))
+    assert(!HomeCardCollapseStore.isCollapsed(id: idB, in: raw))
+
+    raw = HomeCardCollapseStore.toggle(id: idB, in: raw)
+    assert(HomeCardCollapseStore.decodeIDs(raw) == [idA, idB])
+    assert(raw == "\(idA.uuidString),\(idB.uuidString)")
+
+    raw = HomeCardCollapseStore.toggle(id: idA, in: raw)
+    assert(!HomeCardCollapseStore.isCollapsed(id: idA, in: raw))
+    assert(HomeCardCollapseStore.isCollapsed(id: idB, in: raw))
+
+    raw = HomeCardCollapseStore.remove(id: idB, from: raw)
+    assert(raw.isEmpty)
+
+    // 2. SavedURLListKind collapse keys are distinct and non-empty
+    assert(!SavedURLListKind.readingList.collapsedStorageKey.isEmpty)
+    assert(!SavedURLListKind.history.collapsedStorageKey.isEmpty)
+    assert(SavedURLListKind.readingList.collapsedStorageKey != SavedURLListKind.history.collapsedStorageKey)
+
+    // 3. HomeBentoGridLayout.computeRowMetrics: all expanded keeps uniform row heights
+    let expandedSpans = [1, 2, 1]
+    let (expandedPlacements, expandedRows) = HomeBentoGridLayout.computePlacements(rowSpans: expandedSpans, columnCount: 3)
+    let expandedMetrics = HomeBentoGridLayout.computeRowMetrics(
+        placements: expandedPlacements,
+        totalRows: expandedRows,
+        collapsedFlags: [false, false, false],
+        collapsedHeights: [nil, nil, nil],
+        unitRowHeight: 118,
+        verticalSpacing: 24
+    )
+    assert(expandedMetrics.rowHeights == [118, 118])
+    assert(expandedMetrics.rowOrigins == [0, 142])
+    assert(expandedMetrics.totalHeight == 260)
+
+    // 4. Single-column iOS: collapsed Reading List & History shrink to compact ribbon rows
+    let (iosPlacements, iosRows) = HomeBentoGridLayout.computePlacements(rowSpans: [1, 1, 1, 1], columnCount: 1)
+    let iosMetrics = HomeBentoGridLayout.computeRowMetrics(
+        placements: iosPlacements,
+        totalRows: iosRows,
+        collapsedFlags: [false, true, true, false],
+        collapsedHeights: [nil, 52, 54, nil],
+        unitRowHeight: 118,
+        verticalSpacing: 20
+    )
+    assert(iosMetrics.rowHeights == [118, 52, 54, 118], "Expected compact ribbon rows, got \(iosMetrics.rowHeights)")
+    assert(iosMetrics.rowOrigins == [0, 138, 210, 284])
+    assert(iosMetrics.totalHeight == 402)
+
+    // 5. Multi-column mixed row stays unitRowHeight while ribbon-only row shrinks
+    let (mixedPlacements, mixedRows) = HomeBentoGridLayout.computePlacements(rowSpans: [1, 1, 1, 1], columnCount: 3)
+    let mixedMetrics = HomeBentoGridLayout.computeRowMetrics(
+        placements: mixedPlacements,
+        totalRows: mixedRows,
+        collapsedFlags: [false, true, false, true],
+        collapsedHeights: [nil, 52, nil, 56],
+        unitRowHeight: 118,
+        verticalSpacing: 24
+    )
+    assert(mixedMetrics.rowHeights == [118, 56], "Mixed row must keep 118 while ribbon-only row shrinks to 56: \(mixedMetrics.rowHeights)")
+    assert(mixedMetrics.totalHeight == 198)
+
+    print("✓ testHomeCardCollapseAndBentoRibbons passed!")
+}
+
+@MainActor
+func testNavigationBackwardCacheStackAndPolicy() throws {
+    print("Running testNavigationBackwardCacheStackAndPolicy...")
+
+    // 1. URL fragment comparison
+    let feedURL = URL(string: "https://www.reddit.com/r/swift")!
+    let feedFragURL = URL(string: "https://www.reddit.com/r/swift#comments")!
+    let postURL1 = URL(string: "https://www.reddit.com/r/swift/comments/abc123")!
+    let postURL2 = URL(string: "https://www.reddit.com/r/swift/comments/def456")!
+    let postURL3 = URL(string: "https://www.reddit.com/r/swift/comments/ghi789")!
+
+    assert(NavigationBackCachePolicy.isSameURLIgnoringFragment(feedURL, feedFragURL))
+    assert(NavigationBackCachePolicy.isSameURLIgnoringFragment(
+        URL(string: "https://www.youtube.com")!,
+        URL(string: "https://www.youtube.com/")!
+    ))
+    assert(!NavigationBackCachePolicy.isSameURLIgnoringFragment(feedURL, postURL1))
+
+    // 2. Link stacking policy matrix
+    assert(NavigationBackCachePolicy.shouldStackLinkNavigation(
+        isMainFrame: true,
+        navigationType: .linkActivated,
+        httpMethod: "GET",
+        hasHTTPBody: false,
+        shouldPerformDownload: false,
+        hasCommittedCurrentPage: true,
+        currentURL: feedURL,
+        targetURL: postURL1,
+        opensInReaderMode: false
+    ))
+    assert(!NavigationBackCachePolicy.shouldStackLinkNavigation(
+        isMainFrame: true,
+        navigationType: .linkActivated,
+        httpMethod: "GET",
+        hasHTTPBody: false,
+        shouldPerformDownload: false,
+        hasCommittedCurrentPage: true,
+        currentURL: feedURL,
+        targetURL: feedFragURL,
+        opensInReaderMode: false
+    ), "Same-page fragment link must not stack")
+    for nonLinkType in [WKNavigationType.formSubmitted, .formResubmitted, .backForward, .reload, .other] {
+        assert(!NavigationBackCachePolicy.shouldStackLinkNavigation(
+            isMainFrame: true,
+            navigationType: nonLinkType,
+            httpMethod: "GET",
+            hasHTTPBody: false,
+            shouldPerformDownload: false,
+            hasCommittedCurrentPage: true,
+            currentURL: feedURL,
+            targetURL: postURL1,
+            opensInReaderMode: false
+        ), "Non-linkActivated type \(nonLinkType.rawValue) must not stack")
+    }
+    assert(!NavigationBackCachePolicy.shouldStackLinkNavigation(
+        isMainFrame: true,
+        navigationType: .linkActivated,
+        httpMethod: "POST",
+        hasHTTPBody: false,
+        shouldPerformDownload: false,
+        hasCommittedCurrentPage: true,
+        currentURL: feedURL,
+        targetURL: postURL1,
+        opensInReaderMode: false
+    ))
+    assert(!NavigationBackCachePolicy.shouldStackLinkNavigation(
+        isMainFrame: true,
+        navigationType: .linkActivated,
+        httpMethod: "GET",
+        hasHTTPBody: false,
+        shouldPerformDownload: true,
+        hasCommittedCurrentPage: true,
+        currentURL: feedURL,
+        targetURL: postURL1,
+        opensInReaderMode: false
+    ))
+    assert(!NavigationBackCachePolicy.shouldStackLinkNavigation(
+        isMainFrame: true,
+        navigationType: .linkActivated,
+        httpMethod: "GET",
+        hasHTTPBody: false,
+        shouldPerformDownload: false,
+        hasCommittedCurrentPage: true,
+        currentURL: feedURL,
+        targetURL: postURL1,
+        opensInReaderMode: true
+    ))
+    assert(!NavigationBackCachePolicy.shouldStackLinkNavigation(
+        isMainFrame: true,
+        navigationType: .linkActivated,
+        httpMethod: "GET",
+        hasHTTPBody: false,
+        shouldPerformDownload: false,
+        hasCommittedCurrentPage: true,
+        currentURL: feedURL,
+        targetURL: postURL1,
+        opensInReaderMode: false,
+        isCommandClick: true
+    ))
+    assert(!NavigationBackCachePolicy.shouldStackLinkNavigation(
+        isMainFrame: false,
+        navigationType: .linkActivated,
+        httpMethod: "GET",
+        hasHTTPBody: false,
+        shouldPerformDownload: false,
+        hasCommittedCurrentPage: true,
+        currentURL: feedURL,
+        targetURL: postURL1,
+        opensInReaderMode: false
+    ))
+    assert(NavigationBackCachePolicy.shouldStackProgrammaticLoad(
+        hasCommittedCurrentPage: true,
+        currentURL: feedURL,
+        targetURL: postURL1
+    ))
+    assert(!NavigationBackCachePolicy.shouldStackProgrammaticLoad(
+        hasCommittedCurrentPage: false,
+        currentURL: feedURL,
+        targetURL: postURL1
+    ))
+
+    #if os(macOS)
+    // 3. CapsuleWebViewStackController live WKWebView park/restore/evict/teardown
+    let schema = Schema([WebAppItem.self, WebAppGroup.self, SavedURLEntry.self])
+    let modelConfig = ModelConfiguration(isStoredInMemoryOnly: true)
+    let container = try ModelContainer(for: schema, configurations: [modelConfig])
+    let context = ModelContext(container)
+    let appItem = WebAppItem(name: "Reddit Feed", urlString: feedURL.absoluteString, isUBlockEnabled: false)
+    context.insert(appItem)
+    let navState = WebViewNavigationState()
+    let dataStore = WKWebsiteDataStore.nonPersistent()
+    let ua = IsolatedWebViewRepresentable.userAgent(for: appItem.id)
+
+    let stack = CapsuleWebViewStackController(
+        appItem: appItem,
+        navigationState: navState,
+        modelContext: context,
+        capsuleUserAgent: ua,
+        sharedDataStore: dataStore,
+        maxBackCacheDepth: 2
+    )
+    let hostView = CapsuleWebViewHostView(stackController: stack)
+    _ = hostView
+
+    let rootCoordinator = WebViewCoordinator(
+        appItem: appItem,
+        navigationState: navState,
+        modelContext: context,
+        capsuleUserAgent: ua
+    )
+    let rootCreated = IsolatedWebViewRepresentable.makeConfiguredWebView(
+        appItem: appItem,
+        dataStore: dataStore,
+        coordinator: rootCoordinator,
+        capsuleUserAgent: ua,
+        initialProtectionMode: .none,
+        initialTargetURL: feedURL
+    )
+    let rootWV = rootCreated.webView
+    rootCoordinator.setup(webView: rootWV)
+    stack.installInitialEntry(webView: rootWV, coordinator: rootCoordinator, token: UUID())
+
+    assert(stack.activeWebView === rootWV)
+    assert(!stack.hasBackEntries)
+    assert(!navState.canGoBack)
+
+    // Push post 1 -> parks rootWV
+    stack.pushNavigation(request: URLRequest(url: postURL1))
+    let wv1 = stack.activeWebView!
+    assert(wv1 !== rootWV)
+    assert(rootWV.isHidden == true)
+    assert(wv1.isHidden == false)
+    assert(rootCoordinator.isActiveInStack == false)
+    assert(stack.activeEntry?.coordinator.isActiveInStack == true)
+    assert(stack.backStack.count == 1)
+    assert(navState.canGoBack == true)
+    assert(navState.activeWebViewCanGoBack == false)
+
+    // Back -> restores exact rootWV instance
+    stack.goBack()
+    assert(stack.activeWebView === rootWV, "goBack must restore exact parked WKWebView instance")
+    assert(rootWV.isHidden == false)
+    assert(wv1.isHidden == true)
+    assert(rootCoordinator.isActiveInStack == true)
+    assert(stack.forwardStack.count == 1)
+    assert(navState.canGoForward == true)
+
+    // Forward -> restores exact wv1 instance
+    stack.goForward()
+    assert(stack.activeWebView === wv1, "goForward must restore exact parked forward WKWebView")
+    assert(wv1.isHidden == false)
+    assert(rootWV.isHidden == true)
+    assert(stack.forwardStack.isEmpty)
+
+    // Push post 2 and post 3 to exceed maxBackCacheDepth (2) -> rootWV must be evicted & torn down
+    stack.pushNavigation(request: URLRequest(url: postURL2))
+    let wv2 = stack.activeWebView!
+    stack.pushNavigation(request: URLRequest(url: postURL3))
+    let wv3 = stack.activeWebView!
+    assert(wv3 !== wv2)
+    assert(stack.backStack.count == 2, "Back stack must stay bounded by maxBackCacheDepth=2")
+    assert(WebKitMemoryManager.shared.isTornDown(rootWV), "Evicted oldest WKWebView must be torn down")
+    assert(!WebKitMemoryManager.shared.isTornDown(wv1))
+    assert(!WebKitMemoryManager.shared.isTornDown(wv2))
+    assert(!WebKitMemoryManager.shared.isTornDown(wv3))
+
+    // Evict parked entries (simulating memory warning / deep sleep)
+    stack.evictParkedEntriesPreservingURLs()
+    assert(stack.backStack.isEmpty)
+    assert(stack.forwardStack.isEmpty)
+    assert(WebKitMemoryManager.shared.isTornDown(wv1))
+    assert(WebKitMemoryManager.shared.isTornDown(wv2))
+    assert(!WebKitMemoryManager.shared.isTornDown(wv3))
+
+    // Teardown all cleans up remaining active entry
+    stack.teardownAll()
+    assert(WebKitMemoryManager.shared.isTornDown(wv3))
+    assert(stack.totalLiveWebViewCount == 0)
+    #endif
+
+    print("✓ testNavigationBackwardCacheStackAndPolicy passed!")
+}
+
 // Execute test suite
 testUBlockRuleCompiler()
 testSearchEngineResolution()
@@ -3552,10 +3851,12 @@ MainActor.assumeIsolated {
     try! testInFlightClearTrackingAndPendingOperations()
     testReadingListAndHistoryFeatures()
     try! testCapsuleUniqueUserAgent()
+    testHomeCardCollapseAndBentoRibbons()
+    try! testNavigationBackwardCacheStackAndPolicy()
 }
 testUBlockConcurrentBatchEquivalence()
 #endif
 
 print("\n========================================")
-print("ALL 33 LOGIC, CONCURRENCY & LIFECYCLE TEST SUITES PASSED (100%)")
+print("ALL 35 LOGIC, CONCURRENCY & LIFECYCLE TEST SUITES PASSED (100%)")
 print("========================================")

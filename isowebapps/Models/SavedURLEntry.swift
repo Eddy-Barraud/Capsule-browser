@@ -112,6 +112,13 @@ enum SavedURLListKind: String, Codable, CaseIterable, Identifiable, Sendable {
         }
     }
 
+    nonisolated var collapsedStorageKey: String {
+        switch self {
+        case .readingList: return "reading_list_card_collapsed"
+        case .history: return "history_card_collapsed"
+        }
+    }
+
     var showsTimestamp: Bool {
         switch self {
         case .readingList: return false

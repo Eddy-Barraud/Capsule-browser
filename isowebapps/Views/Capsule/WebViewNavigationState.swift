@@ -13,6 +13,7 @@ final class WebViewNavigationState: ObservableObject {
     @Published var currentURLString: String = ""
     @Published var currentTitle: String = ""
     @Published var canGoBack: Bool = false
+    @Published var activeWebViewCanGoBack: Bool = false
     @Published var canGoForward: Bool = false
     @Published var isLoading: Bool = false
     @Published var isProvisionalNavigation: Bool = false
@@ -24,6 +25,7 @@ final class WebViewNavigationState: ObservableObject {
     var onReload: (() -> Void)?
     var onLoadURL: ((URL) -> Void)?
     var onStopLoading: (() -> Void)?
+    var onEvictBackCache: (() -> Void)?
     var onToggleUBlock: ((Bool) -> Void)?
     var onOpenSafariReader: ((URL) -> Void)?
     var onCaptureLiveHTML: (() async throws -> ReaderHTMLCapture)?
@@ -48,6 +50,7 @@ final class WebViewNavigationState: ObservableObject {
         onReload = nil
         onLoadURL = nil
         onStopLoading = nil
+        onEvictBackCache = nil
         onToggleUBlock = nil
         onCloseAVKitOverlay = nil
         onCaptureLiveHTML = nil
@@ -63,6 +66,7 @@ final class WebViewNavigationState: ObservableObject {
         onReload = nil
         onLoadURL = nil
         onStopLoading = nil
+        onEvictBackCache = nil
         onToggleUBlock = nil
         onOpenSafariReader = nil
         onCloseAVKitOverlay = nil

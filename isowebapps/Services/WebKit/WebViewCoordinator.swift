@@ -24,10 +24,13 @@ class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScript
     let modelContext: ModelContext
     let capsuleUserAgent: String
     weak var webView: WKWebView?
+    weak var stackController: CapsuleWebViewStackController?
+    var isActiveInStack: Bool = true
     var webViewToken: UUID?
     var onOpenNewWindowOrTab: ((URL) -> Void)?
-    private var hasCommittedAnyPage: Bool = false
+    private(set) var hasCommittedAnyPage: Bool = false
     private var hasFlushedOnCleanup: Bool = false
+    private var lastObservedURLString: String?
     private var backForwardObserver: NSKeyValueObservation?
     private var canGoForwardObserver: NSKeyValueObservation?
     private var urlObserver: NSKeyValueObservation?
@@ -58,6 +61,12 @@ class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScript
         cleanup()
     }
     
+    func syncObservedURLCheckpoint(_ url: URL?) {
+        if let urlStr = url?.absoluteString, !urlStr.isEmpty, urlStr != "about:blank" {
+            lastObservedURLString = urlStr
+        }
+    }
+
     func setup(webView: WKWebView) {
         self.webView = webView
         self.observedCookieStore = webView.configuration.websiteDataStore.httpCookieStore
@@ -68,24 +77,35 @@ class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScript
             
             self.backForwardObserver = webView.observe(\.canGoBack, options: [.new]) { [weak self] wv, _ in
                 DispatchQueue.main.async {
-                    self?.navigationState.canGoBack = wv.canGoBack
+                    guard let self, self.isActiveInStack else { return }
+                    self.navigationState.activeWebViewCanGoBack = wv.canGoBack
+                    self.navigationState.canGoBack = wv.canGoBack || (self.stackController?.hasBackEntries ?? false)
                 }
             }
             
             self.canGoForwardObserver = webView.observe(\.canGoForward, options: [.new]) { [weak self] wv, _ in
                 DispatchQueue.main.async {
-                    self?.navigationState.canGoForward = wv.canGoForward
+                    guard let self, self.isActiveInStack else { return }
+                    self.navigationState.canGoForward = wv.canGoForward || (self.stackController?.hasForwardEntries ?? false)
                 }
             }
             
             self.urlObserver = webView.observe(\.url, options: [.initial, .new]) { [weak self] wv, _ in
                 DispatchQueue.main.async {
-                    guard let self else { return }
+                    guard let self, self.isActiveInStack else { return }
+                    let urlStr = wv.url?.absoluteString
+                    if let urlStr, !urlStr.isEmpty, urlStr != "about:blank", urlStr != self.lastObservedURLString {
+                        let hadPrevious = (self.lastObservedURLString != nil)
+                        self.lastObservedURLString = urlStr
+                        if hadPrevious && !wv.canGoForward && (self.stackController?.hasForwardEntries == true) {
+                            self.stackController?.clearForwardStack()
+                        }
+                    }
                     #if os(macOS)
                     self.navigationState.currentBackgroundWebViewURL = wv.url
                     if self.navigationState.isReaderModeActive == true { return }
                     #endif
-                    if let urlStr = wv.url?.absoluteString, !urlStr.isEmpty, urlStr != "about:blank" {
+                    if let urlStr, !urlStr.isEmpty, urlStr != "about:blank" {
                         self.navigationState.currentURLString = urlStr
                         if self.hasCommittedAnyPage && !self.navigationState.isProvisionalNavigation {
                             self.navigationState.hasCommittedAnyLoad = true
@@ -96,23 +116,25 @@ class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScript
             
             self.titleObserver = webView.observe(\.title, options: [.new]) { [weak self] wv, _ in
                 DispatchQueue.main.async {
+                    guard let self, self.isActiveInStack else { return }
                     #if os(macOS)
-                    if self?.navigationState.isReaderModeActive == true { return }
+                    if self.navigationState.isReaderModeActive == true { return }
                     #endif
                     if let title = wv.title, !title.isEmpty {
-                        self?.navigationState.currentTitle = title
+                        self.navigationState.currentTitle = title
                     }
                 }
             }
             
             self.loadingObserver = webView.observe(\.isLoading, options: [.new]) { [weak self] wv, _ in
                 DispatchQueue.main.async {
+                    guard let self, self.isActiveInStack else { return }
                     #if os(macOS)
-                    if self?.navigationState.isReaderModeActive == true { return }
+                    if self.navigationState.isReaderModeActive == true { return }
                     #endif
-                    self?.navigationState.isLoading = wv.isLoading
+                    self.navigationState.isLoading = wv.isLoading
                     if !wv.isLoading {
-                        self?.navigationState.isProvisionalNavigation = false
+                        self.navigationState.isProvisionalNavigation = false
                     }
                 }
             }
@@ -148,7 +170,7 @@ class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScript
                     )
                     // Recompiling uBlock lists must never touch (or reload) an active YouTube ad-free session.
                     if desired == .youTubeAdFree && self.activeProtectionMode == .youTubeAdFree { return }
-                    self.applyContentProtection(isEnabled: self.appItem.isUBlockEnabled, targetURL: nil, reload: true)
+                    self.applyContentProtection(isEnabled: self.appItem.isUBlockEnabled, targetURL: nil, reload: self.isActiveInStack)
                 }
             }
             
@@ -166,9 +188,11 @@ class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScript
                           targetId == self.appItem.id else { return }
                     
                     let isEnabled = overrideEnabled ?? self.appItem.isUBlockEnabled
-                    self.navigationState.isUBlockEnabled = isEnabled
+                    if self.isActiveInStack {
+                        self.navigationState.isUBlockEnabled = isEnabled
+                    }
                     _ = webView
-                    self.applyContentProtection(isEnabled: isEnabled, targetURL: nil, reload: true)
+                    self.applyContentProtection(isEnabled: isEnabled, targetURL: nil, reload: self.isActiveInStack)
                 }
             }
         }
@@ -310,7 +334,9 @@ class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScript
         if flushCookies {
             flushCookiesNow()
         }
-        navigationState.clearWebViewCallbacks(matching: webViewToken)
+        if stackController == nil {
+            navigationState.clearWebViewCallbacks(matching: webViewToken)
+        }
         backForwardObserver?.invalidate()
         backForwardObserver = nil
         canGoForwardObserver?.invalidate()
@@ -340,6 +366,7 @@ class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScript
     // MARK: - WKNavigationDelegate
     
     func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
+        guard isActiveInStack else { return }
         #if os(macOS)
         navigationState.lastBackgroundLoadError = nil
         navigationState.currentBackgroundWebViewURL = webView.url
@@ -369,20 +396,6 @@ class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScript
             if !allowedSchemes.contains(scheme) {
                 decisionHandler(.cancel)
                 return
-            }
-            
-            if navigationAction.targetFrame?.isMainFrame == true, scheme == "http" || scheme == "https" {
-                IsolatedWebViewRepresentable.updateUserAgent(for: webView, targetURL: targetURL, capsuleUserAgent: capsuleUserAgent)
-                if YouTubeFreeSupport.isYouTubeURL(targetURL) {
-                    YouTubeFreeSupport.activateIOSPlaybackAudioSessionIfNeeded()
-                }
-                let request = navigationAction.request
-                if !ensureProtection(for: targetURL, webView: webView, onReady: { [weak webView] in
-                    webView?.load(request)
-                }) {
-                    decisionHandler(.cancel)
-                    return
-                }
             }
         }
         
@@ -423,6 +436,64 @@ class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScript
                 return
             }
         }
+
+        if let targetURL = navigationAction.request.url,
+           let scheme = targetURL.scheme?.lowercased(),
+           navigationAction.targetFrame?.isMainFrame == true,
+           scheme == "http" || scheme == "https" {
+            #if os(macOS)
+            let isCommandClick = navigationAction.modifierFlags.contains(.command)
+            #else
+            let isCommandClick = false
+            #endif
+
+            if isActiveInStack,
+               let stack = stackController,
+               NavigationBackCachePolicy.shouldStackLinkNavigation(
+                   isMainFrame: true,
+                   navigationType: navigationAction.navigationType,
+                   httpMethod: navigationAction.request.httpMethod,
+                   hasHTTPBody: navigationAction.request.httpBody != nil || navigationAction.request.httpBodyStream != nil,
+                   shouldPerformDownload: navigationAction.shouldPerformDownload,
+                   hasCommittedCurrentPage: hasCommittedAnyPage,
+                   currentURL: webView.url,
+                   targetURL: targetURL,
+                   opensInReaderMode: false,
+                   isCommandClick: isCommandClick
+               ) {
+                stack.pushNavigation(request: navigationAction.request)
+                decisionHandler(.cancel)
+                return
+            }
+
+            IsolatedWebViewRepresentable.updateUserAgent(for: webView, targetURL: targetURL, capsuleUserAgent: capsuleUserAgent)
+            if YouTubeFreeSupport.isYouTubeURL(targetURL) {
+                YouTubeFreeSupport.activateIOSPlaybackAudioSessionIfNeeded()
+            }
+            let request = navigationAction.request
+            let isBackForward = (navigationAction.navigationType == .backForward)
+            let targetHistoryItem: WKBackForwardListItem? = isBackForward
+                ? (webView.backForwardList.backList.last(where: { $0.url == targetURL })
+                    ?? webView.backForwardList.forwardList.first(where: { $0.url == targetURL }))
+                : nil
+            if !ensureProtection(for: targetURL, webView: webView, onReady: { [weak webView] in
+                if let targetHistoryItem {
+                    webView?.go(to: targetHistoryItem)
+                } else {
+                    webView?.load(request)
+                }
+            }) {
+                decisionHandler(.cancel)
+                return
+            }
+
+            if isActiveInStack,
+               navigationAction.navigationType != .backForward,
+               navigationAction.navigationType != .reload {
+                stackController?.clearForwardStack()
+            }
+        }
+
         decisionHandler(.allow)
     }
     
@@ -469,6 +540,8 @@ class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScript
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
         if let urlString = webView.url?.absoluteString, !urlString.isEmpty, urlString != "about:blank" {
             hasCommittedAnyPage = true
+            lastObservedURLString = urlString
+            guard isActiveInStack else { return }
             #if os(macOS)
             navigationState.currentBackgroundWebViewURL = webView.url
             navigationState.webViewCommitGeneration += 1
@@ -492,6 +565,7 @@ class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScript
     }
     
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        guard isActiveInStack else { return }
         #if os(macOS)
         let readerActive = navigationState.isReaderModeActive
         navigationState.currentBackgroundWebViewURL = webView.url
@@ -512,10 +586,12 @@ class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScript
                 navigationState.currentTitle = title
             }
         }
-        navigationState.canGoBack = webView.canGoBack
-        navigationState.canGoForward = webView.canGoForward
+        navigationState.activeWebViewCanGoBack = webView.canGoBack
+        navigationState.canGoBack = webView.canGoBack || (stackController?.hasBackEntries ?? false)
+        navigationState.canGoForward = webView.canGoForward || (stackController?.hasForwardEntries ?? false)
         let activeURLString: String?
         if let urlString = webView.url?.absoluteString, !urlString.isEmpty, urlString != "about:blank" {
+            lastObservedURLString = urlString
             if !readerActive {
                 navigationState.currentURLString = urlString
                 navigationState.hasCommittedAnyLoad = true
@@ -550,6 +626,7 @@ class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScript
     }
     
     private func handleLoadFailure(_ webView: WKWebView, error: Error) {
+        guard isActiveInStack else { return }
         #if os(macOS)
         if navigationState.isReaderModeActive {
             let nsErr = error as NSError
@@ -564,8 +641,9 @@ class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScript
         navigationState.isLoading = false
         navigationState.isProvisionalNavigation = false
         #endif
-        navigationState.canGoBack = webView.canGoBack
-        navigationState.canGoForward = webView.canGoForward
+        navigationState.activeWebViewCanGoBack = webView.canGoBack
+        navigationState.canGoBack = webView.canGoBack || (stackController?.hasBackEntries ?? false)
+        navigationState.canGoForward = webView.canGoForward || (stackController?.hasForwardEntries ?? false)
     }
     
     func webView(
@@ -584,6 +662,9 @@ class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScript
         
         if let httpResponse = navigationResponse.response as? HTTPURLResponse,
            (httpResponse.statusCode == 204 || httpResponse.statusCode == 205) {
+            if !hasCommittedAnyPage {
+                stackController?.restorePreviousIfUncommitted(for: webView, keepAliveForDownload: false)
+            }
             decisionHandler(.cancel)
             return
         }
@@ -605,14 +686,24 @@ class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScript
     }
     
     func webView(_ webView: WKWebView, navigationAction: WKNavigationAction, didBecome download: WKDownload) {
-        navigationState.isLoading = false
-        navigationState.isProvisionalNavigation = false
+        if isActiveInStack {
+            navigationState.isLoading = false
+            navigationState.isProvisionalNavigation = false
+        }
+        if !hasCommittedAnyPage {
+            stackController?.restorePreviousIfUncommitted(for: webView, keepAliveForDownload: true)
+        }
         CapsuleDownloadManager.shared.registerDownload(download, originatingWebView: webView)
     }
     
     func webView(_ webView: WKWebView, navigationResponse: WKNavigationResponse, didBecome download: WKDownload) {
-        navigationState.isLoading = false
-        navigationState.isProvisionalNavigation = false
+        if isActiveInStack {
+            navigationState.isLoading = false
+            navigationState.isProvisionalNavigation = false
+        }
+        if !hasCommittedAnyPage {
+            stackController?.restorePreviousIfUncommitted(for: webView, keepAliveForDownload: true)
+        }
         CapsuleDownloadManager.shared.registerDownload(download, originatingWebView: webView)
     }
     
@@ -646,6 +737,17 @@ class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScript
                 return nil
             }
             #endif
+
+            if isActiveInStack,
+               let stack = stackController,
+               NavigationBackCachePolicy.shouldStackProgrammaticLoad(
+                   hasCommittedCurrentPage: hasCommittedAnyPage,
+                   currentURL: webView.url,
+                   targetURL: url
+               ) {
+                stack.pushNavigation(request: navigationAction.request)
+                return nil
+            }
             
             IsolatedWebViewRepresentable.updateUserAgent(for: webView, targetURL: url, capsuleUserAgent: capsuleUserAgent)
             let request = navigationAction.request

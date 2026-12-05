@@ -354,6 +354,7 @@ struct WebAppContainerView: View {
                 !isGeneratingSummary && readerTask == nil && !isAwaitingRobotCheckVerification
             }
             lifecycleController.onBeforeDeepSleep = {
+                navigationState.onEvictBackCache?()
                 if !isReaderModeActive {
                     readerCache.removeAll()
                 }
@@ -499,8 +500,11 @@ struct WebAppContainerView: View {
         .simultaneousGesture(
             DragGesture(minimumDistance: 30, coordinateSpace: .global)
                 .onEnded { value in
-                    if !navigationState.canGoBack && value.startLocation.x < 30 && value.translation.width > 40 {
+                    guard value.startLocation.x < 30 && value.translation.width > 40 else { return }
+                    if !navigationState.canGoBack {
                         handleDismiss()
+                    } else if !navigationState.activeWebViewCanGoBack {
+                        navigationState.onGoBack?()
                     }
                 }
         )

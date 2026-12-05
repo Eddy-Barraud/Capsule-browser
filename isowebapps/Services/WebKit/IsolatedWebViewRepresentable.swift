@@ -42,12 +42,12 @@ struct IsolatedWebViewRepresentable: UIViewRepresentable {
         self.capsuleUserAgent = Self.userAgent(for: appItem.id)
     }
     
-    func makeUIView(context: Context) -> WKWebView {
-        createConfiguredWebView(context: context)
+    func makeUIView(context: Context) -> CapsuleWebViewHostView {
+        createConfiguredHostView(context: context)
     }
     
-    func updateUIView(_ uiView: WKWebView, context: Context) {
-        context.coordinator.onOpenNewWindowOrTab = onOpenNewWindowOrTab
+    func updateUIView(_ uiView: CapsuleWebViewHostView, context: Context) {
+        uiView.stackController.updateDynamicCallbacks(onOpenNewWindowOrTab: onOpenNewWindowOrTab)
     }
     
     func makeCoordinator() -> WebViewCoordinator {
@@ -61,12 +61,11 @@ struct IsolatedWebViewRepresentable: UIViewRepresentable {
         return coordinator
     }
     
-    static func dismantleUIView(_ uiView: WKWebView, coordinator: WebViewCoordinator) {
+    static func dismantleUIView(_ uiView: CapsuleWebViewHostView, coordinator: WebViewCoordinator) {
         #if DEBUG
-        print("[CapsuleClose] Dismantling UIView for capsule '\(coordinator.appItem.name)' and tearing down webView")
+        print("[CapsuleClose] Dismantling UIView for capsule '\(coordinator.appItem.name)' and tearing down webView stack")
         #endif
-        coordinator.cleanup()
-        WebKitMemoryManager.shared.teardownWebView(uiView)
+        uiView.stackController.teardownAll()
     }
 }
 #else
@@ -99,17 +98,15 @@ struct IsolatedWebViewRepresentable: NSViewRepresentable {
         self.capsuleUserAgent = Self.userAgent(for: appItem.id)
     }
     
-    func makeNSView(context: Context) -> WKWebView {
-        let webView = createConfiguredWebView(context: context)
-        webView.autoresizingMask = [.width, .height]
-        return webView
+    func makeNSView(context: Context) -> CapsuleWebViewHostView {
+        createConfiguredHostView(context: context)
     }
     
-    func updateNSView(_ nsView: WKWebView, context: Context) {
-        context.coordinator.onOpenNewWindowOrTab = onOpenNewWindowOrTab
-        if let isolatedWV = nsView as? IsolatedWKWebView {
-            isolatedWV.onSearchInNewEphemeralCapsule = onSearchInNewEphemeralCapsule
-        }
+    func updateNSView(_ nsView: CapsuleWebViewHostView, context: Context) {
+        nsView.stackController.updateDynamicCallbacks(
+            onOpenNewWindowOrTab: onOpenNewWindowOrTab,
+            onSearchInNewEphemeralCapsule: onSearchInNewEphemeralCapsule
+        )
     }
     
     func makeCoordinator() -> WebViewCoordinator {
@@ -123,12 +120,11 @@ struct IsolatedWebViewRepresentable: NSViewRepresentable {
         return coordinator
     }
     
-    static func dismantleNSView(_ nsView: WKWebView, coordinator: WebViewCoordinator) {
+    static func dismantleNSView(_ nsView: CapsuleWebViewHostView, coordinator: WebViewCoordinator) {
         #if DEBUG
-        print("[CapsuleClose] Dismantling NSView for capsule '\(coordinator.appItem.name)' and tearing down webView")
+        print("[CapsuleClose] Dismantling NSView for capsule '\(coordinator.appItem.name)' and tearing down webView stack")
         #endif
-        coordinator.cleanup()
-        WebKitMemoryManager.shared.teardownWebView(nsView)
+        nsView.stackController.teardownAll()
     }
 }
 #endif
@@ -328,9 +324,137 @@ extension IsolatedWebViewRepresentable {
     })();
     """#
     
-    func createConfiguredWebView(context: Context) -> WKWebView {
+    @MainActor
+    static func makeConfiguredWebView(
+        appItem: WebAppItem,
+        dataStore: WKWebsiteDataStore,
+        coordinator: WebViewCoordinator,
+        capsuleUserAgent: String,
+        initialProtectionMode: ContentProtectionMode,
+        initialTargetURL: URL?,
+        onSearchInNewEphemeralCapsule: ((URL) -> Void)? = nil,
+        onSwipeBack: (() -> Void)? = nil,
+        onSwipeForward: (() -> Void)? = nil
+    ) -> (webView: WKWebView, needsUBlockLoad: Bool, needsYouTubeLoad: Bool) {
         let configuration = WKWebViewConfiguration()
-        
+        configuration.websiteDataStore = dataStore
+
+        let preferences = WKPreferences()
+        preferences.isElementFullscreenEnabled = true
+        preferences.setValue(true, forKey: "fullScreenEnabled")
+        preferences.setValue(true, forKey: "usesPageCache")
+        #if os(macOS)
+        let sleepingTabsEnabled = UserDefaults.standard.object(forKey: "sleepingTabsEnabled") as? Bool ?? true
+        preferences.setValue(sleepingTabsEnabled, forKey: "hiddenPageDOMTimerThrottlingEnabled")
+        preferences.setValue(sleepingTabsEnabled, forKey: "hiddenPageDOMTimerThrottlingAutoIncreases")
+        #endif
+        configuration.preferences = preferences
+
+        let webpagePreferences = WKWebpagePreferences()
+        webpagePreferences.allowsContentJavaScript = true
+        #if os(macOS)
+        webpagePreferences.preferredContentMode = .desktop
+        #else
+        webpagePreferences.preferredContentMode = .mobile
+        #endif
+        configuration.defaultWebpagePreferences = webpagePreferences
+
+        configuration.allowsAirPlayForMediaPlayback = true
+        configuration.mediaTypesRequiringUserActionForPlayback = []
+        #if os(iOS)
+        configuration.allowsInlineMediaPlayback = true
+        configuration.allowsPictureInPictureMediaPlayback = true
+        #else
+        configuration.preferences.setValue(true, forKey: "allowsPictureInPictureMediaPlayback")
+        #endif
+
+        coordinator.activeProtectionMode = initialProtectionMode
+        let needsUBlockLoad = initialProtectionMode == .uBlock && !UBlockOriginExtensionManager.shared.isLoaded
+        let needsYouTubeLoad = initialProtectionMode == .youTubeAdFree && !YouTubeContentBlocker.shared.isLoaded
+        switch initialProtectionMode {
+        case .uBlock:
+            if !needsUBlockLoad {
+                UBlockOriginExtensionManager.shared.applyToConfiguration(configuration)
+            }
+        case .youTubeAdFree:
+            if !needsYouTubeLoad {
+                YouTubeContentBlocker.shared.applyToConfiguration(configuration)
+            }
+        case .none:
+            break
+        }
+        configuration.userContentController.add(WeakScriptMessageHandler(coordinator), name: "avkitVideoURL")
+
+        #if os(macOS)
+        let webView = IsolatedWKWebView(frame: .zero, configuration: configuration)
+        webView.capsuleName = appItem.name
+        webView.onSearchInNewEphemeralCapsule = onSearchInNewEphemeralCapsule
+        webView.onSwipeBack = onSwipeBack
+        webView.onSwipeForward = onSwipeForward
+        webView.autoresizingMask = [.width, .height]
+        #else
+        let webView = WKWebView(frame: .zero, configuration: configuration)
+        webView.scrollView.keyboardDismissMode = .interactive
+        webView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        #endif
+
+        webView.customUserAgent = capsuleUserAgent
+        if let initialTargetURL {
+            Self.updateUserAgent(for: webView, targetURL: initialTargetURL, capsuleUserAgent: capsuleUserAgent)
+        }
+
+        webView.navigationDelegate = coordinator
+        webView.uiDelegate = coordinator
+        webView.allowsBackForwardNavigationGestures = true
+        WebKitMemoryManager.shared.register(webView: webView)
+
+        return (webView, needsUBlockLoad, needsYouTubeLoad)
+    }
+
+    @MainActor
+    static func captureLiveHTML(from webView: WKWebView) async throws -> ReaderHTMLCapture {
+        let result = try await webView.evaluateJavaScript(Self.readerDOMExtractionScript)
+        if let dict = result as? [String: Any],
+           let extractedHTML = dict["html"] as? String {
+            let rawTitle = (dict["title"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
+            let resolvedTitle = (rawTitle?.isEmpty == false) ? rawTitle! : (webView.title ?? "")
+            let rawURL = (dict["url"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
+            let resolvedURL = (rawURL?.isEmpty == false) ? rawURL! : (webView.url?.absoluteString ?? "")
+            let rawSite = (dict["siteName"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
+            let rawAuthor = (dict["author"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
+            let readyState = (dict["readyState"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
+            let textLength = dict["textLength"] as? Int
+            let matchedPrimary = (dict["matchedPrimaryContainer"] as? Bool) ?? false
+            let hasRobotCheckWidget = (dict["hasRobotCheckWidget"] as? Bool) ?? false
+
+            return ReaderHTMLCapture(
+                title: resolvedTitle,
+                urlString: resolvedURL,
+                siteName: rawSite?.isEmpty == false ? rawSite : nil,
+                author: rawAuthor?.isEmpty == false ? rawAuthor : nil,
+                html: extractedHTML,
+                readyState: readyState?.isEmpty == false ? readyState : nil,
+                textLength: textLength,
+                matchedPrimaryContainer: matchedPrimary,
+                hasRobotCheckWidget: hasRobotCheckWidget
+            )
+        }
+
+        let fallbackHTML = try await webView.evaluateJavaScript("document.documentElement.outerHTML") as? String ?? ""
+        return ReaderHTMLCapture(
+            title: webView.title ?? "",
+            urlString: webView.url?.absoluteString ?? "",
+            siteName: nil,
+            author: nil,
+            html: fallbackHTML,
+            readyState: nil,
+            textLength: nil,
+            matchedPrimaryContainer: false,
+            hasRobotCheckWidget: false
+        )
+    }
+
+    func createConfiguredHostView(context: Context) -> CapsuleWebViewHostView {
         let dataStore: WKWebsiteDataStore
         let targetStoreId: UUID?
         if appItem.modelContext == nil {
@@ -345,36 +469,21 @@ extension IsolatedWebViewRepresentable {
             targetStoreId = storeId
             dataStore = WKWebsiteDataStore(forIdentifier: storeId)
         }
-        configuration.websiteDataStore = dataStore
-        
-        let preferences = WKPreferences()
-        preferences.isElementFullscreenEnabled = true
-        preferences.setValue(true, forKey: "fullScreenEnabled")
+
+        let stackController = CapsuleWebViewStackController(
+            appItem: appItem,
+            navigationState: navigationState,
+            modelContext: modelContext,
+            capsuleUserAgent: capsuleUserAgent,
+            sharedDataStore: dataStore
+        )
+        stackController.onOpenNewWindowOrTab = onOpenNewWindowOrTab
         #if os(macOS)
-        let sleepingTabsEnabled = UserDefaults.standard.object(forKey: "sleepingTabsEnabled") as? Bool ?? true
-        preferences.setValue(sleepingTabsEnabled, forKey: "hiddenPageDOMTimerThrottlingEnabled")
-        preferences.setValue(sleepingTabsEnabled, forKey: "hiddenPageDOMTimerThrottlingAutoIncreases")
+        stackController.lifecycleController = lifecycleController
+        stackController.onSearchInNewEphemeralCapsule = onSearchInNewEphemeralCapsule
         #endif
-        configuration.preferences = preferences
-        
-        let webpagePreferences = WKWebpagePreferences()
-        webpagePreferences.allowsContentJavaScript = true
-        #if os(macOS)
-        webpagePreferences.preferredContentMode = .desktop
-        #else
-        webpagePreferences.preferredContentMode = .mobile
-        #endif
-        configuration.defaultWebpagePreferences = webpagePreferences
-        
-        configuration.allowsAirPlayForMediaPlayback = true
-        configuration.mediaTypesRequiringUserActionForPlayback = []
-        #if os(iOS)
-        configuration.allowsInlineMediaPlayback = true
-        configuration.allowsPictureInPictureMediaPlayback = true
-        #else
-        configuration.preferences.setValue(true, forKey: "allowsPictureInPictureMediaPlayback")
-        #endif
-        
+        let hostView = CapsuleWebViewHostView(stackController: stackController)
+
         #if os(macOS)
         let savedURLForProtection = lifecycleController?.savedURLString
         #else
@@ -392,168 +501,43 @@ extension IsolatedWebViewRepresentable {
             targetURL: resolvedStartURL,
             fallbackURLString: appItem.urlString
         )
-        context.coordinator.activeProtectionMode = initialProtectionMode
-        let needsUBlockLoad = initialProtectionMode == .uBlock && !UBlockOriginExtensionManager.shared.isLoaded
-        let needsYouTubeLoad = initialProtectionMode == .youTubeAdFree && !YouTubeContentBlocker.shared.isLoaded
-        switch initialProtectionMode {
-        case .uBlock:
-            if !needsUBlockLoad {
-                UBlockOriginExtensionManager.shared.applyToConfiguration(configuration)
-            }
-        case .youTubeAdFree:
-            if !needsYouTubeLoad {
-                YouTubeContentBlocker.shared.applyToConfiguration(configuration)
-            }
-        case .none:
-            break
-        }
-        configuration.userContentController.add(WeakScriptMessageHandler(context.coordinator), name: "avkitVideoURL")
-        
+
         #if os(macOS)
-        let webView = IsolatedWKWebView(frame: .zero, configuration: configuration)
-        webView.capsuleName = appItem.name
-        webView.onSearchInNewEphemeralCapsule = onSearchInNewEphemeralCapsule
+        let searchHandler = onSearchInNewEphemeralCapsule
         #else
-        let webView = WKWebView(frame: .zero, configuration: configuration)
-        webView.scrollView.keyboardDismissMode = .interactive
+        let searchHandler: ((URL) -> Void)? = nil
         #endif
-        
-        let capsuleUserAgent = self.capsuleUserAgent
-        webView.customUserAgent = capsuleUserAgent
-        let targetURLString = initialURLString ?? appItem.lastOpenedURLString ?? appItem.urlString
-        if let targetURL = URL(string: targetURLString) {
-            Self.updateUserAgent(for: webView, targetURL: targetURL, capsuleUserAgent: capsuleUserAgent)
-        }
-        
-        webView.navigationDelegate = context.coordinator
-        webView.uiDelegate = context.coordinator
-        #if os(iOS)
-        webView.allowsBackForwardNavigationGestures = true
-        #endif
-        
+
+        let created = Self.makeConfiguredWebView(
+            appItem: appItem,
+            dataStore: dataStore,
+            coordinator: context.coordinator,
+            capsuleUserAgent: capsuleUserAgent,
+            initialProtectionMode: initialProtectionMode,
+            initialTargetURL: URL(string: initialURLString ?? appItem.lastOpenedURLString ?? appItem.urlString),
+            onSearchInNewEphemeralCapsule: searchHandler,
+            onSwipeBack: { [weak stackController] in stackController?.goBack() },
+            onSwipeForward: { [weak stackController] in stackController?.goForward() }
+        )
+        let webView = created.webView
+        let needsUBlockLoad = created.needsUBlockLoad
+        let needsYouTubeLoad = created.needsYouTubeLoad
+
         let webViewToken = UUID()
-        navigationState.activeWebViewToken = webViewToken
-        context.coordinator.webViewToken = webViewToken
         context.coordinator.setup(webView: webView)
-        WebKitMemoryManager.shared.register(webView: webView)
+        stackController.installInitialEntry(webView: webView, coordinator: context.coordinator, token: webViewToken)
+
         #if os(macOS)
-        lifecycleController?.attachWebView(webView, coordinator: context.coordinator)
+        if let isolatedWV = webView as? IsolatedWKWebView {
+            lifecycleController?.attachWebView(isolatedWV, coordinator: context.coordinator)
+        }
         let restoredInteractionState = lifecycleController?.consumeSavedInteractionState()
         let lifecycleSavedURL = lifecycleController?.savedURLString
         #else
         let restoredInteractionState: Any? = nil
         let lifecycleSavedURL: String? = nil
         #endif
-        
-        navigationState.onGoBack = { [weak webView] in
-            webView?.goBack()
-        }
-        navigationState.onGoForward = { [weak webView] in
-            webView?.goForward()
-        }
-        navigationState.onReload = { [weak webView] in
-            webView?.reload()
-        }
-        let coordinator = context.coordinator
-        navigationState.onLoadURL = { [weak webView, weak coordinator, weak navigationState] url in
-            navigationState?.avkitHLSURL = nil
-            Self.updateUserAgent(for: webView, targetURL: url, capsuleUserAgent: capsuleUserAgent)
-            guard let webView else { return }
-            let request = URLRequest(url: url)
-            let ready = coordinator?.ensureProtection(for: url, webView: webView, onReady: { [weak webView] in
-                webView?.load(request)
-            }) ?? true
-            if ready {
-                webView.load(request)
-            }
-        }
-        navigationState.onCloseAVKitOverlay = { [weak webView, weak navigationState] in
-            guard let navigationState else { return }
-            navigationState.avkitHLSURL = nil
-            if let last = navigationState.lastVideoPageURL {
-                navigationState.lastVideoPageURL = nil
-                webView?.load(URLRequest(url: last))
-            }
-        }
-        navigationState.onStopLoading = { [weak webView, weak coordinator] in
-            coordinator?.cleanup()
-            if let webView {
-                WebKitMemoryManager.shared.teardownWebView(webView)
-            }
-        }
-        navigationState.onToggleUBlock = { [weak coordinator] isEnabled in
-            coordinator?.applyContentProtection(isEnabled: isEnabled, targetURL: nil, reload: true)
-        }
-        #if os(macOS)
-        if navigationState.isReaderModeActive {
-            webView.setAllMediaPlaybackSuspended(true)
-        }
-        navigationState.onSetReaderMediaSuspended = { [weak webView, weak navigationState] suspended in
-            guard let webView else { return }
-            if suspended {
-                webView.pauseAllMediaPlayback(completionHandler: nil)
-                webView.setAllMediaPlaybackSuspended(true)
-            } else {
-                if !webView.isSleeping {
-                    webView.setAllMediaPlaybackSuspended(false)
-                }
-                if let navigationState {
-                    navigationState.isLoading = webView.isLoading
-                    navigationState.canGoBack = webView.canGoBack
-                    navigationState.canGoForward = webView.canGoForward
-                    if let liveURL = webView.url?.absoluteString, !liveURL.isEmpty, liveURL != "about:blank" {
-                        navigationState.currentURLString = liveURL
-                    }
-                }
-            }
-        }
-        #endif
-        navigationState.onCaptureLiveHTML = { [weak webView] in
-            guard let webView else {
-                throw WebPageSummaryError.webViewUnavailable
-            }
-            
-            let result = try await webView.evaluateJavaScript(Self.readerDOMExtractionScript)
-            if let dict = result as? [String: Any],
-               let extractedHTML = dict["html"] as? String {
-                let rawTitle = (dict["title"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
-                let resolvedTitle = (rawTitle?.isEmpty == false) ? rawTitle! : (webView.title ?? "")
-                let rawURL = (dict["url"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
-                let resolvedURL = (rawURL?.isEmpty == false) ? rawURL! : (webView.url?.absoluteString ?? "")
-                let rawSite = (dict["siteName"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
-                let rawAuthor = (dict["author"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
-                let readyState = (dict["readyState"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
-                let textLength = dict["textLength"] as? Int
-                let matchedPrimary = (dict["matchedPrimaryContainer"] as? Bool) ?? false
-                let hasRobotCheckWidget = (dict["hasRobotCheckWidget"] as? Bool) ?? false
-                
-                return ReaderHTMLCapture(
-                    title: resolvedTitle,
-                    urlString: resolvedURL,
-                    siteName: rawSite?.isEmpty == false ? rawSite : nil,
-                    author: rawAuthor?.isEmpty == false ? rawAuthor : nil,
-                    html: extractedHTML,
-                    readyState: readyState?.isEmpty == false ? readyState : nil,
-                    textLength: textLength,
-                    matchedPrimaryContainer: matchedPrimary,
-                    hasRobotCheckWidget: hasRobotCheckWidget
-                )
-            }
-            
-            let fallbackHTML = try await webView.evaluateJavaScript("document.documentElement.outerHTML") as? String ?? ""
-            return ReaderHTMLCapture(
-                title: webView.title ?? "",
-                urlString: webView.url?.absoluteString ?? "",
-                siteName: nil,
-                author: nil,
-                html: fallbackHTML,
-                readyState: nil,
-                textLength: nil,
-                matchedPrimaryContainer: false,
-                hasRobotCheckWidget: false
-            )
-        }
-        
+
         let groupedItems = appItem.group?.items ?? []
         let startURLString = initialURLString ?? lifecycleSavedURL ?? appItem.lastOpenedURLString ?? appItem.urlString
         let needsCookieRestore = IsolatedCookieManager.shared.needsRestore(for: appItem, groupedItems: groupedItems)
@@ -607,7 +591,7 @@ extension IsolatedWebViewRepresentable {
         } else {
             startOrRestoreLoad(webView)
         }
-        
-        return webView
+
+        return hostView
     }
 }

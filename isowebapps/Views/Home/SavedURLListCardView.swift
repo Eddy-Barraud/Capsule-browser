@@ -20,123 +20,169 @@ struct SavedURLListCardView: View {
     let entries: [SavedURLEntry]
     let capsuleInfoForID: (UUID?) -> (name: String?, iconData: Data?)
     var isReordering: Bool = false
+    var isCollapsed: Bool = false
+    var onToggleCollapse: () -> Void = {}
     let onSelectEntry: (SavedURLEntry) -> Void
     let onDeleteEntry: (SavedURLEntry) -> Void
     let onRequestClearAll: () -> Void
     var onHeaderLongPress: (() -> Void)? = nil
 
+    private var cardCornerRadius: CGFloat {
+        isCollapsed ? 20 : 32
+    }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 10) {
-                Image(systemName: kind.iconName)
-                    .font(.system(size: 18, weight: .semibold))
-                    .foregroundStyle(.secondary)
+        cardContainer
+            .background(
+                RoundedRectangle(cornerRadius: cardCornerRadius)
+                    .fill(.ultraThinMaterial)
+                    .shadow(color: .black.opacity(0.06), radius: 4, x: 0, y: 2)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: cardCornerRadius)
+                    .stroke(Color.white.opacity(0.2), lineWidth: 1)
+            )
+            .clipShape(RoundedRectangle(cornerRadius: cardCornerRadius))
+    }
 
-                Text(kind.title)
-                    .font(.title2.bold())
-                    .lineLimit(1)
+    @ViewBuilder
+    private var cardContainer: some View {
+        if isCollapsed {
+            cardContent
+                .frame(maxWidth: .infinity, alignment: .topLeading)
+        } else {
+            cardContent
+                .frame(maxWidth: .infinity, minHeight: 220, maxHeight: .infinity, alignment: .topLeading)
+        }
+    }
 
-                if !entries.isEmpty {
-                    Text("\(entries.count)")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.secondary)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 2)
-                        .background(Color.primary.opacity(0.08))
-                        .clipShape(Capsule())
-                }
+    private var cardContent: some View {
+        VStack(alignment: .leading, spacing: isCollapsed ? 0 : 12) {
+            headerView
 
-                Spacer()
-
-                Button(role: .destructive, action: onRequestClearAll) {
-                    HStack(spacing: 4) {
-                        Image(systemName: "trash")
-                            .font(.system(size: 14, weight: .medium))
-                        Text("Clear")
-                            .font(.system(size: 13, weight: .medium))
-                    }
-                    .foregroundColor(entries.isEmpty ? .secondary.opacity(0.4) : .red)
-                }
-                .buttonStyle(.plain)
-                .disabled(entries.isEmpty)
-                .help("Clear all \(kind.title.lowercased()) items")
-            }
-            .padding(.horizontal, 16)
-            .padding(.top, 16)
-            .contentShape(Rectangle())
-            #if os(iOS)
-            .onLongPressGesture {
-                onHeaderLongPress?()
-            }
-            #endif
-
-            Group {
-                if entries.isEmpty {
-                    VStack(spacing: 8) {
-                        Image(systemName: kind.emptyStateIcon)
-                            .font(.system(size: 24))
-                            .foregroundStyle(.secondary)
-                        Text(kind.emptyStateTitle)
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                        Text(kind.emptyStateSubtitle)
-                            .font(.caption)
-                            .foregroundStyle(.tertiary)
-                            .multilineTextAlignment(.center)
-                            .lineLimit(2)
-                            .padding(.horizontal, 16)
-                    }
+            if !isCollapsed {
+                cardBody
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .padding(.bottom, 12)
-                } else {
-                    List {
-                        ForEach(entries) { entry in
-                            let info = capsuleInfoForID(entry.capsuleId)
-                            SavedURLEntryRowView(
-                                entry: entry,
-                                showsTimestamp: kind.showsTimestamp,
-                                removeActionTitle: kind.removeSingleActionTitle,
-                                resolvedCapsuleName: info.name ?? entry.capsuleName,
-                                fallbackCapsuleIconData: info.iconData,
-                                onOpen: {
-                                    onSelectEntry(entry)
-                                },
-                                onDelete: {
-                                    onDeleteEntry(entry)
-                                }
-                            )
-                            .listRowSeparator(.hidden)
-                            .listRowBackground(Color.clear)
-                            .listRowInsets(EdgeInsets(top: 4, leading: 12, bottom: 4, trailing: 12))
-                            .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                                Button(role: .destructive) {
-                                    onDeleteEntry(entry)
-                                } label: {
-                                    Label("Delete", systemImage: "trash")
-                                }
-                            }
-                        }
+            }
+        }
+    }
+
+    private var headerView: some View {
+        HStack(spacing: 10) {
+            Button(action: onToggleCollapse) {
+                HStack(spacing: 10) {
+                    Image(systemName: "chevron.down")
+                        .font(.system(size: 12, weight: .bold))
+                        .foregroundStyle(.secondary)
+                        .rotationEffect(.degrees(isCollapsed ? -90 : 0))
+                        .frame(width: 28, height: 28)
+                        .background(Color.primary.opacity(0.08))
+                        .clipShape(Circle())
+
+                    Image(systemName: kind.iconName)
+                        .font(.system(size: 18, weight: .semibold))
+                        .foregroundStyle(.secondary)
+
+                    Text(kind.title)
+                        .font(.title2.bold())
+                        .lineLimit(1)
+
+                    if !entries.isEmpty {
+                        Text("\(entries.count)")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 2)
+                            .background(Color.primary.opacity(0.08))
+                            .clipShape(Capsule())
                     }
-                    .listStyle(.plain)
-                    .scrollContentBackground(.hidden)
-                    .environment(\.defaultMinListRowHeight, 10)
-                    .padding(.bottom, 8)
-                    .allowsHitTesting(!isReordering)
                 }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .help(isCollapsed ? "Expand \(kind.title)" : "Collapse \(kind.title)")
+            .accessibilityLabel(isCollapsed ? "Expand \(kind.title)" : "Collapse \(kind.title)")
+
+            Spacer()
+
+            Button(role: .destructive, action: onRequestClearAll) {
+                HStack(spacing: 4) {
+                    Image(systemName: "trash")
+                        .font(.system(size: 14, weight: .medium))
+                    Text("Clear")
+                        .font(.system(size: 13, weight: .medium))
+                }
+                .foregroundColor(entries.isEmpty ? .secondary.opacity(0.4) : .red)
+            }
+            .buttonStyle(.plain)
+            .disabled(entries.isEmpty)
+            .help("Clear all \(kind.title.lowercased()) items")
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, isCollapsed ? 12 : 16)
+        .padding(.bottom, isCollapsed ? 12 : 0)
+        .contentShape(Rectangle())
+        #if os(iOS)
+        .onLongPressGesture {
+            onHeaderLongPress?()
+        }
+        #endif
+    }
+
+    @ViewBuilder
+    private var cardBody: some View {
+        if entries.isEmpty {
+            VStack(spacing: 8) {
+                Image(systemName: kind.emptyStateIcon)
+                    .font(.system(size: 24))
+                    .foregroundStyle(.secondary)
+                Text(kind.emptyStateTitle)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                Text(kind.emptyStateSubtitle)
+                    .font(.caption)
+                    .foregroundStyle(.tertiary)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+                    .padding(.horizontal, 16)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .padding(.bottom, 12)
+        } else {
+            List {
+                ForEach(entries) { entry in
+                    let info = capsuleInfoForID(entry.capsuleId)
+                    SavedURLEntryRowView(
+                        entry: entry,
+                        showsTimestamp: kind.showsTimestamp,
+                        removeActionTitle: kind.removeSingleActionTitle,
+                        resolvedCapsuleName: info.name ?? entry.capsuleName,
+                        fallbackCapsuleIconData: info.iconData,
+                        onOpen: {
+                            onSelectEntry(entry)
+                        },
+                        onDelete: {
+                            onDeleteEntry(entry)
+                        }
+                    )
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets(top: 4, leading: 12, bottom: 4, trailing: 12))
+                    .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                        Button(role: .destructive) {
+                            onDeleteEntry(entry)
+                        } label: {
+                            Label("Delete", systemImage: "trash")
+                        }
+                    }
+                }
+            }
+            .listStyle(.plain)
+            .scrollContentBackground(.hidden)
+            .environment(\.defaultMinListRowHeight, 10)
+            .padding(.bottom, 8)
+            .allowsHitTesting(!isReordering)
         }
-        .frame(maxWidth: .infinity, minHeight: 220, maxHeight: .infinity, alignment: .topLeading)
-        .background(
-            RoundedRectangle(cornerRadius: 32)
-                .fill(.ultraThinMaterial)
-                .shadow(color: .black.opacity(0.06), radius: 4, x: 0, y: 2)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 32)
-                .stroke(Color.white.opacity(0.2), lineWidth: 1)
-        )
-        .clipShape(RoundedRectangle(cornerRadius: 32))
     }
 }
 

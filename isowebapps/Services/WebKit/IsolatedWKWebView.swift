@@ -17,6 +17,8 @@ class IsolatedWKWebView: WKWebView {
     private(set) var isSleeping: Bool = false
     private(set) var isClosedOrDismantled: Bool = false
     var onSearchInNewEphemeralCapsule: ((URL) -> Void)?
+    var onSwipeBack: (() -> Void)?
+    var onSwipeForward: (() -> Void)?
     private var cachedContextMenuSelection: String?
     
     static func isSearchWebMenuItem(_ item: NSMenuItem) -> Bool {
@@ -63,6 +65,21 @@ class IsolatedWKWebView: WKWebView {
             return true
         }
         return super.validateUserInterfaceItem(item)
+    }
+
+    override func swipe(with event: NSEvent) {
+        if event.deltaX > 0 {
+            if !canGoBack, let onSwipeBack {
+                onSwipeBack()
+                return
+            }
+        } else if event.deltaX < 0 {
+            if !canGoForward, let onSwipeForward {
+                onSwipeForward()
+                return
+            }
+        }
+        super.swipe(with: event)
     }
     
     @objc private func searchSelectionInNewEphemeralCapsule(_ sender: Any?) {
@@ -199,6 +216,8 @@ class IsolatedWKWebView: WKWebView {
     func cleanup() {
         isClosedOrDismantled = true
         onSearchInNewEphemeralCapsule = nil
+        onSwipeBack = nil
+        onSwipeForward = nil
         cachedContextMenuSelection = nil
     }
     

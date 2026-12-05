@@ -21,10 +21,19 @@ private struct BentoGridRowSpanKey: nonisolated LayoutValueKey {
     static let defaultValue: Int = 1
 }
 
+private struct BentoGridCollapsedKey: nonisolated LayoutValueKey {
+    static let defaultValue: Bool = false
+}
+
 extension View {
     /// Marks how many grid rows this item should span inside `HomeBentoGridLayout`.
     func bentoGridRowSpan(_ span: Int) -> some View {
         layoutValue(key: BentoGridRowSpanKey.self, value: max(1, span))
+    }
+
+    /// Marks whether this item is collapsed into a compact ribbon inside `HomeBentoGridLayout`.
+    func bentoGridCollapsed(_ isCollapsed: Bool) -> some View {
+        layoutValue(key: BentoGridCollapsedKey.self, value: isCollapsed)
     }
 }
 
@@ -37,6 +46,11 @@ struct HomeBentoGridLayout: Layout {
         var unitRowHeight: CGFloat = 118
         var placements: [BentoCellPlacement] = []
         var totalRows: Int = 0
+        var rowHeights: [CGFloat] = []
+        var rowOrigins: [CGFloat] = []
+        var totalHeight: CGFloat = 0
+        var collapsedFlags: [Bool] = []
+        var collapsedHeights: [CGFloat?] = []
     }
 
     var minColumnWidth: CGFloat?
@@ -51,28 +65,34 @@ struct HomeBentoGridLayout: Layout {
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout CacheData) -> CGSize {
         let availableWidth = proposal.width ?? minColumnWidth ?? 360
         updateCache(&cache, availableWidth: availableWidth, subviews: subviews)
-        let totalHeight: CGFloat = cache.totalRows > 0
-            ? CGFloat(cache.totalRows) * cache.unitRowHeight + CGFloat(max(0, cache.totalRows - 1)) * verticalSpacing
-            : 0
-        return CGSize(width: availableWidth, height: totalHeight)
+        return CGSize(width: availableWidth, height: cache.totalHeight)
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout CacheData) {
-        if cache.placements.count != subviews.count || abs(cache.measuredWidth - bounds.width) > 0.5 {
+        if cache.placements.count != subviews.count || abs(cache.measuredWidth - bounds.width) > 0.5 || cache.rowOrigins.count != cache.totalRows {
             updateCache(&cache, availableWidth: bounds.width, subviews: subviews)
         }
 
         for (index, subview) in subviews.enumerated() where index < cache.placements.count {
             let cell = cache.placements[index]
             let x = bounds.minX + CGFloat(cell.col) * (cache.columnWidth + horizontalSpacing)
-            let y = bounds.minY + CGFloat(cell.row) * (cache.unitRowHeight + verticalSpacing)
-            let cellHeight = CGFloat(cell.rowSpan) * cache.unitRowHeight
-                + CGFloat(max(0, cell.rowSpan - 1)) * verticalSpacing
-            subview.place(
-                at: CGPoint(x: x, y: y),
-                anchor: .topLeading,
-                proposal: ProposedViewSize(width: cache.columnWidth, height: cellHeight)
-            )
+            let y = bounds.minY + cache.rowOrigins[cell.row]
+            if index < cache.collapsedFlags.count && cache.collapsedFlags[index] {
+                let ribbonHeight = cache.collapsedHeights[index] ?? cache.rowHeights[cell.row]
+                subview.place(
+                    at: CGPoint(x: x, y: y),
+                    anchor: .topLeading,
+                    proposal: ProposedViewSize(width: cache.columnWidth, height: ribbonHeight)
+                )
+            } else {
+                let endRow = min(cache.rowHeights.count - 1, cell.row + cell.rowSpan - 1)
+                let cellHeight = (cache.rowOrigins[endRow] + cache.rowHeights[endRow]) - cache.rowOrigins[cell.row]
+                subview.place(
+                    at: CGPoint(x: x, y: y),
+                    anchor: .topLeading,
+                    proposal: ProposedViewSize(width: cache.columnWidth, height: cellHeight)
+                )
+            }
         }
     }
 
@@ -85,14 +105,29 @@ struct HomeBentoGridLayout: Layout {
         }
         let colWidth = max(1, (availableWidth - CGFloat(max(0, colCount - 1)) * horizontalSpacing) / CGFloat(colCount))
         let rowSpans = subviews.map { max(1, $0[BentoGridRowSpanKey.self]) }
+        let collapsedFlags = subviews.map { $0[BentoGridCollapsedKey.self] }
 
         var measuredMaxUnitHeight: CGFloat = 0
-        for (index, subview) in subviews.enumerated() where rowSpans[index] == 1 {
-            let size = subview.sizeThatFits(ProposedViewSize(width: colWidth, height: nil))
-            measuredMaxUnitHeight = max(measuredMaxUnitHeight, size.height)
+        var collapsedHeights: [CGFloat?] = Array(repeating: nil, count: subviews.count)
+        for (index, subview) in subviews.enumerated() {
+            if collapsedFlags[index] {
+                let size = subview.sizeThatFits(ProposedViewSize(width: colWidth, height: nil))
+                collapsedHeights[index] = size.height
+            } else if rowSpans[index] == 1 {
+                let size = subview.sizeThatFits(ProposedViewSize(width: colWidth, height: nil))
+                measuredMaxUnitHeight = max(measuredMaxUnitHeight, size.height)
+            }
         }
         let unitRowHeight = measuredMaxUnitHeight > 0 ? measuredMaxUnitHeight : fallbackUnitRowHeight
         let (placements, totalRows) = Self.computePlacements(rowSpans: rowSpans, columnCount: colCount)
+        let rowMetrics = Self.computeRowMetrics(
+            placements: placements,
+            totalRows: totalRows,
+            collapsedFlags: collapsedFlags,
+            collapsedHeights: collapsedHeights,
+            unitRowHeight: unitRowHeight,
+            verticalSpacing: verticalSpacing
+        )
 
         cache.measuredWidth = availableWidth
         cache.columnCount = colCount
@@ -100,6 +135,56 @@ struct HomeBentoGridLayout: Layout {
         cache.unitRowHeight = unitRowHeight
         cache.placements = placements
         cache.totalRows = totalRows
+        cache.rowHeights = rowMetrics.rowHeights
+        cache.rowOrigins = rowMetrics.rowOrigins
+        cache.totalHeight = rowMetrics.totalHeight
+        cache.collapsedFlags = collapsedFlags
+        cache.collapsedHeights = collapsedHeights
+    }
+
+    /// Computes per-row heights and origins so rows containing only collapsed ribbon items shrink
+    /// cleanly to ribbon height while rows containing expanded items keep `unitRowHeight`.
+    nonisolated static func computeRowMetrics(
+        placements: [BentoCellPlacement],
+        totalRows: Int,
+        collapsedFlags: [Bool],
+        collapsedHeights: [CGFloat?],
+        unitRowHeight: CGFloat,
+        verticalSpacing: CGFloat
+    ) -> (rowHeights: [CGFloat], rowOrigins: [CGFloat], totalHeight: CGFloat) {
+        guard totalRows > 0 else {
+            return ([], [], 0)
+        }
+        var rowHeights: [CGFloat] = Array(repeating: unitRowHeight, count: totalRows)
+        for row in 0..<totalRows {
+            var indicesInRow: [Int] = []
+            for (index, placement) in placements.enumerated() {
+                if row >= placement.row && row < placement.row + placement.rowSpan {
+                    indicesInRow.append(index)
+                }
+            }
+            if !indicesInRow.isEmpty && indicesInRow.allSatisfy({ idx in
+                idx < collapsedFlags.count && collapsedFlags[idx]
+            }) {
+                let maxRibbonHeight = indicesInRow.reduce(CGFloat(0)) { currentMax, idx in
+                    let candidate = (idx < collapsedHeights.count ? collapsedHeights[idx] : nil) ?? 54
+                    return max(currentMax, candidate)
+                }
+                rowHeights[row] = max(44, maxRibbonHeight)
+            } else {
+                rowHeights[row] = unitRowHeight
+            }
+        }
+
+        var rowOrigins: [CGFloat] = []
+        rowOrigins.reserveCapacity(totalRows)
+        var currentY: CGFloat = 0
+        for row in 0..<totalRows {
+            rowOrigins.append(currentY)
+            currentY += rowHeights[row] + (row + 1 < totalRows ? verticalSpacing : 0)
+        }
+        let totalHeight = rowHeights.reduce(0, +) + CGFloat(max(0, totalRows - 1)) * verticalSpacing
+        return (rowHeights, rowOrigins, totalHeight)
     }
 
     /// Computes compact 2D top-to-bottom, left-to-right grid placements where `rowSpan > 1` items

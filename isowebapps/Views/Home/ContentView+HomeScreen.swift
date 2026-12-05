@@ -39,6 +39,32 @@ extension ContentView {
         HomeBentoGridLayout(minColumnWidth: nil, horizontalSpacing: 20, verticalSpacing: 20)
         #endif
     }
+
+    private var collapsedGroupIDs: Set<UUID> {
+        HomeCardCollapseStore.decodeIDs(collapsedGroupIDsRaw)
+    }
+
+    private func toggleGroupCollapsed(_ groupID: UUID) {
+        withAnimation(.spring(response: 0.3, dampingFraction: 0.82)) {
+            collapsedGroupIDsRaw = HomeCardCollapseStore.toggle(id: groupID, in: collapsedGroupIDsRaw)
+        }
+    }
+
+    private func isURLListCollapsed(_ kind: SavedURLListKind) -> Bool {
+        switch kind {
+        case .readingList: return isReadingListCollapsed
+        case .history: return isHistoryCollapsed
+        }
+    }
+
+    private func toggleURLListCollapsed(_ kind: SavedURLListKind) {
+        withAnimation(.spring(response: 0.3, dampingFraction: 0.82)) {
+            switch kind {
+            case .readingList: isReadingListCollapsed.toggle()
+            case .history: isHistoryCollapsed.toggle()
+            }
+        }
+    }
     
     /// Computes deduplicated groups, per-group items, and standalone apps in a single linear pass.
     func computeHomeLayoutSnapshot() -> HomeScreenLayoutSnapshot {
@@ -200,6 +226,10 @@ extension ContentView {
                                             WebAppGroupTileView(
                                                 group: group,
                                                 resolvedItems: snapshot.itemsByGroupID[group.id] ?? [],
+                                                isCollapsed: collapsedGroupIDs.contains(group.id),
+                                                onToggleCollapse: {
+                                                    toggleGroupCollapsed(group.id)
+                                                },
                                                 onStartApp: { app in
                                                     openCapsule(app, clearLastOpenedURL: true)
                                                 },
@@ -245,8 +275,12 @@ extension ContentView {
                                 if !standaloneGridItems.isEmpty {
                                     standaloneBentoLayout {
                                         ForEach(standaloneGridItems) { item in
+                                            let isItemCollapsed: Bool = switch item {
+                                            case .urlList(let kind): isURLListCollapsed(kind)
+                                            case .app, .group: false
+                                            }
                                             let rowSpan: Int = switch item {
-                                            case .urlList: 2
+                                            case .urlList: isItemCollapsed ? 1 : 2
                                             case .app, .group: 1
                                             }
                                             Group {
@@ -289,6 +323,10 @@ extension ContentView {
                                                             return (capsule.name, capsule.iconData)
                                                         },
                                                         isReordering: isReordering,
+                                                        isCollapsed: isItemCollapsed,
+                                                        onToggleCollapse: {
+                                                            toggleURLListCollapsed(kind)
+                                                        },
                                                         onSelectEntry: { entry in
                                                             openSavedURLEntry(entry)
                                                         },
@@ -316,6 +354,7 @@ extension ContentView {
                                                 }
                                             }
                                             .bentoGridRowSpan(rowSpan)
+                                            .bentoGridCollapsed(isItemCollapsed)
                                             .reorderable(
                                                 item: item,
                                                 items: standaloneGridItems,

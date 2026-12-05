@@ -93,6 +93,7 @@ extension ContentView {
             modelContext.delete(group)
             try? modelContext.save()
         }
+        collapsedGroupIDsRaw = HomeCardCollapseStore.remove(id: groupId, from: collapsedGroupIDsRaw)
         Task {
             try? await WKWebsiteDataStore.remove(forIdentifier: groupId)
         }

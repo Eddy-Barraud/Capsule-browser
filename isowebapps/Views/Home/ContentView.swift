@@ -82,6 +82,9 @@ struct ContentView: View {
     @AppStorage(SavedURLListKind.history.enabledStorageKey) var isHistoryEnabled = SavedURLListKind.history.defaultEnabled
     @AppStorage(SavedURLListKind.readingList.displayOrderStorageKey) var readingListDisplayOrder = SavedURLListKind.readingList.defaultDisplayOrder
     @AppStorage(SavedURLListKind.history.displayOrderStorageKey) var historyDisplayOrder = SavedURLListKind.history.defaultDisplayOrder
+    @AppStorage(HomeCardCollapseStore.collapsedGroupIDsKey) var collapsedGroupIDsRaw: String = ""
+    @AppStorage(SavedURLListKind.readingList.collapsedStorageKey) var isReadingListCollapsed: Bool = false
+    @AppStorage(SavedURLListKind.history.collapsedStorageKey) var isHistoryCollapsed: Bool = false
     #if os(macOS)
     @AppStorage("windowPresentationMode") var windowPresentationMode: WindowPresentationMode = .singleWindow
     @Environment(\.openWindow) var openWindow
