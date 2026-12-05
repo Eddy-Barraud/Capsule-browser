@@ -97,16 +97,6 @@ struct ContentView: View {
     @State var lastLoggedContainerSize: CGSize = .zero
     #endif
     
-    #if os(iOS)
-    let columns = [
-        GridItem(.flexible(), spacing: 20, alignment: .top)
-    ]
-    #else
-    let columns = [
-        GridItem(.adaptive(minimum: 360), spacing: 24, alignment: .top)
-    ]
-    #endif
-    
     var body: some View {
         applyGroupAndListConfirmationDialogs(
             to: applyCapsuleConfirmationDialogs(
@@ -166,6 +156,7 @@ struct ContentView: View {
         let base = content
             .onAppear {
                 _ = CloudSyncManager.shared.deduplicateStore(in: modelContext)
+                migrateUnifiedHomeOrderIfNeeded()
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
                     withAnimation {
                         isInitializing = false
@@ -196,6 +187,7 @@ struct ContentView: View {
                 if webAppGroups.count > uniqueGroupIDs.count {
                     _ = CloudSyncManager.shared.deduplicateStore(in: modelContext)
                 }
+                migrateUnifiedHomeOrderIfNeeded()
                 #if DEBUG
                 if lastLoggedContainerSize != .zero {
                     logHomeLayoutMetrics(containerSize: lastLoggedContainerSize, reason: "webAppGroups.count changed")
@@ -207,6 +199,7 @@ struct ContentView: View {
                 if webApps.count > uniqueTotal {
                     _ = CloudSyncManager.shared.deduplicateStore(in: modelContext)
                 }
+                migrateUnifiedHomeOrderIfNeeded()
                 if selectedWebApp != nil {
                     reconcileSelectedWebAppAfterSync()
                 }

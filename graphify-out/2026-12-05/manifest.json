@@ -18,195 +18,195 @@
     "semantic_hash": "9deb2ada1cc834bbebf8bbad9c8978a1"
   },
   "isowebapps/rulesets/main/adguard-mobile.json": {
-    "mtime": 1795617882.2229252,
-    "seen": 1795966074.862397,
-    "ast_hash": "829194f15f0679b3ffe2e0a76b8218f1",
+    "mtime": 1796494336.6386375,
+    "seen": 1796495702.6383,
+    "ast_hash": "bf7ddaacfd9f0495718f24a4bc604320",
     "semantic_hash": ""
   },
   "isowebapps/rulesets/main/annoyances-cookies.json": {
-    "mtime": 1795617882.216939,
-    "seen": 1795966074.862398,
-    "ast_hash": "80720479b463797ee675d1cdf9c358cb",
+    "mtime": 1796494336.6327133,
+    "seen": 1796495702.6383,
+    "ast_hash": "e5c02d71df7f51a0b9308f17ace499a7",
     "semantic_hash": ""
   },
   "isowebapps/rulesets/main/annoyances-overlays.json": {
-    "mtime": 1795617882.2192316,
-    "seen": 1795966074.8623989,
-    "ast_hash": "a8447f47202e5e172d8ac59884ce64b3",
+    "mtime": 1796494336.6348448,
+    "seen": 1796495702.638301,
+    "ast_hash": "4371c223e365612eb822db27172e9343",
     "semantic_hash": ""
   },
   "isowebapps/rulesets/main/block-lan.json": {
-    "mtime": 1795617882.2196562,
-    "seen": 1795966074.8623989,
+    "mtime": 1796494336.6354086,
+    "seen": 1796495702.6383018,
     "ast_hash": "35f2d6521a35fbc32bdf2a3ef137a366",
     "semantic_hash": "35f2d6521a35fbc32bdf2a3ef137a366"
   },
   "isowebapps/rulesets/main/easylist.json": {
     "mtime": 1795617882.1446085,
     "seen": 1795966255.899421,
-    "ast_hash": "d79f7ccce3b86b454d9873fe6239bd28",
+    "ast_hash": "",
     "semantic_hash": ""
   },
   "isowebapps/rulesets/main/easyprivacy.json": {
     "mtime": 1795617882.204788,
     "seen": 1795966255.899422,
-    "ast_hash": "f8e5c34d494e884a5f3ab443de0b3be1",
+    "ast_hash": "",
     "semantic_hash": ""
   },
   "isowebapps/rulesets/main/fra-0.json": {
-    "mtime": 1795617882.243526,
-    "seen": 1795966074.8624,
-    "ast_hash": "1ee479176f999cad5ab442bfc225de94",
+    "mtime": 1796494336.662404,
+    "seen": 1796495702.638303,
+    "ast_hash": "32b44c5ae4ed7e727a79dcb3cd833b24",
     "semantic_hash": ""
   },
   "isowebapps/rulesets/main/ublock-badware.json": {
-    "mtime": 1795617882.1111937,
-    "seen": 1795966074.862401,
-    "ast_hash": "d901fd75d58a08c1c7893628e351a416",
+    "mtime": 1796494336.5220287,
+    "seen": 1796495702.638303,
+    "ast_hash": "424dc5efbbec6ba63d7d11b929211c1d",
     "semantic_hash": ""
   },
   "isowebapps/rulesets/main/ublock-filters.json": {
     "mtime": 1795617882.1079817,
     "seen": 1795966255.899425,
-    "ast_hash": "a038bb04547a8cef029e09affcc7e873",
+    "ast_hash": "",
     "semantic_hash": ""
   },
   "isowebapps/rulesets/main/urlhaus-full.json": {
-    "mtime": 1795617882.2071965,
-    "seen": 1795966074.86241,
-    "ast_hash": "8c468ac56924f2cf564816a41b24d58c",
+    "mtime": 1796494336.6226785,
+    "seen": 1796495702.638304,
+    "ast_hash": "3ebf27397751302c2ae38b8dee5fb96c",
     "semantic_hash": ""
   },
   "isowebapps/rulesets/scripting/cosmetic-specific-adguard-mobile.js": {
-    "mtime": 1795617882.2992172,
-    "seen": 1795966074.862411,
-    "ast_hash": "12d0311550359c69000240f12b3b6d1f",
+    "mtime": 1796494336.7193022,
+    "seen": 1796495702.638305,
+    "ast_hash": "a1d2532ba7c1d2579d1f08b22b8b9723",
     "semantic_hash": ""
   },
   "isowebapps/rulesets/scripting/cosmetic-specific-annoyances-cookies.js": {
-    "mtime": 1795617882.2904053,
-    "seen": 1795966074.862412,
-    "ast_hash": "f92354849e32f32d1f1c6f75fa1f2bda",
+    "mtime": 1796494336.7100956,
+    "seen": 1796495702.6383061,
+    "ast_hash": "e309f1f16c7ab9daa0c201f6238a262a",
     "semantic_hash": ""
   },
   "isowebapps/rulesets/scripting/cosmetic-specific-annoyances-overlays.js": {
-    "mtime": 1795617882.2945309,
-    "seen": 1795966074.862412,
-    "ast_hash": "4f0e4c28414daf415ba0d052f5751e9d",
+    "mtime": 1796494336.714148,
+    "seen": 1796495702.6383061,
+    "ast_hash": "1e32241454c4361e5a7083d680214d1e",
     "semantic_hash": ""
   },
   "isowebapps/rulesets/scripting/cosmetic-specific-easylist.js": {
-    "mtime": 1795617882.2815127,
-    "seen": 1795966074.8624132,
-    "ast_hash": "6ae3e425979f0ea3758d6a4ceeff438f",
+    "mtime": 1796494336.699641,
+    "seen": 1796495702.638307,
+    "ast_hash": "2b277afad95febcd26817d466a21afb6",
     "semantic_hash": ""
   },
   "isowebapps/rulesets/scripting/cosmetic-specific-easyprivacy.js": {
-    "mtime": 1795617882.2820406,
-    "seen": 1795966074.8624141,
+    "mtime": 1796494336.7012527,
+    "seen": 1796495702.638307,
     "ast_hash": "9f13ac488f6fd8a6ca7c567dcfc16d7c",
     "semantic_hash": "9f13ac488f6fd8a6ca7c567dcfc16d7c"
   },
   "isowebapps/rulesets/scripting/cosmetic-specific-fra-0.js": {
-    "mtime": 1795617882.300964,
-    "seen": 1795966074.8624141,
-    "ast_hash": "b4de3d8cd749eeae5be80e62a0706013",
+    "mtime": 1796494336.7209845,
+    "seen": 1796495702.638308,
+    "ast_hash": "2f3702d2a0513cbf5f5d0bb541df8de6",
     "semantic_hash": ""
   },
   "isowebapps/rulesets/scripting/cosmetic-specific-ublock-badware.js": {
-    "mtime": 1795617882.2757397,
-    "seen": 1795966074.862415,
-    "ast_hash": "56a250780a03aa7685f16b2075a3093a",
+    "mtime": 1796494336.6934953,
+    "seen": 1796495702.638309,
+    "ast_hash": "ad4f228786c5b5d7cdd847d442465d0f",
     "semantic_hash": ""
   },
   "isowebapps/rulesets/scripting/cosmetic-specific-ublock-filters.js": {
-    "mtime": 1795617882.2752585,
-    "seen": 1795966074.8624158,
-    "ast_hash": "46abcaf5dd71d6dcc0eb4b9b398d9418",
+    "mtime": 1796494336.6928856,
+    "seen": 1796495702.638309,
+    "ast_hash": "e4a7df6002541162508cc143e645d0b1",
     "semantic_hash": ""
   },
   "isowebapps/rulesets/scripting/scriptlet-isolated-adguard-mobile.js": {
-    "mtime": 1795617882.2696419,
-    "seen": 1795966074.8624158,
-    "ast_hash": "0fb03428e13bf5ca51465db96dd4fd37",
+    "mtime": 1796494336.6868877,
+    "seen": 1796495702.63831,
+    "ast_hash": "6271869e4cae3d75b9bc27e788d3bfcd",
     "semantic_hash": ""
   },
   "isowebapps/rulesets/scripting/scriptlet-isolated-annoyances-cookies.js": {
-    "mtime": 1795617882.2687435,
-    "seen": 1795966074.862417,
-    "ast_hash": "d8da9834a011282bc638fc11bcb7af0a",
+    "mtime": 1796494336.6861994,
+    "seen": 1796495702.638311,
+    "ast_hash": "f0f805a01d83f77c12dbd11838031488",
     "semantic_hash": ""
   },
   "isowebapps/rulesets/scripting/scriptlet-isolated-annoyances-overlays.js": {
-    "mtime": 1795617882.2692564,
-    "seen": 1795966074.862418,
-    "ast_hash": "cd48d869a49e3d770c2dd68de3a57aed",
+    "mtime": 1796494336.6866028,
+    "seen": 1796495702.638311,
+    "ast_hash": "890f6d95e15f5e62e8b9a6a5baf63c70",
     "semantic_hash": ""
   },
   "isowebapps/rulesets/scripting/scriptlet-isolated-easyprivacy.js": {
-    "mtime": 1795617882.2648723,
-    "seen": 1795966074.862419,
-    "ast_hash": "f258d5d60942a2258417e946dcd07a83",
+    "mtime": 1796494336.6823788,
+    "seen": 1796495702.638313,
+    "ast_hash": "d064289f1e9bad3b3eac505770365971",
     "semantic_hash": ""
   },
   "isowebapps/rulesets/scripting/scriptlet-isolated-fra-0.js": {
-    "mtime": 1795617882.2699478,
-    "seen": 1795966074.86242,
-    "ast_hash": "107c626bceb3068bb76befcae660f6c4",
+    "mtime": 1796494336.6870346,
+    "seen": 1796495702.638314,
+    "ast_hash": "7133f8c301271ea4e1533bb3d0198915",
     "semantic_hash": ""
   },
   "isowebapps/rulesets/scripting/scriptlet-isolated-ublock-badware.js": {
-    "mtime": 1795617882.2646413,
-    "seen": 1795966074.862421,
-    "ast_hash": "8986186141f8398088395955ee32d5a5",
+    "mtime": 1796494336.6821716,
+    "seen": 1796495702.638315,
+    "ast_hash": "2116dc604e692f112d64677007c457d1",
     "semantic_hash": ""
   },
   "isowebapps/rulesets/scripting/scriptlet-isolated-ublock-filters.js": {
-    "mtime": 1795617882.264241,
-    "seen": 1795966074.862422,
-    "ast_hash": "f68562336525c788789906def182d07d",
+    "mtime": 1796494336.6817777,
+    "seen": 1796495702.638315,
+    "ast_hash": "bd024d76f68751cb5bd96c6c841acb39",
     "semantic_hash": ""
   },
   "isowebapps/rulesets/scripting/scriptlet-main-adguard-mobile.js": {
-    "mtime": 1795617882.2561936,
-    "seen": 1795966074.862422,
-    "ast_hash": "a7d13a4608fbeb70e8b07df6e90f520c",
+    "mtime": 1796494336.6734655,
+    "seen": 1796495702.638316,
+    "ast_hash": "0f98a42fc49c87caca981ccadef1a08d",
     "semantic_hash": ""
   },
   "isowebapps/rulesets/scripting/scriptlet-main-annoyances-cookies.js": {
-    "mtime": 1795617882.254165,
-    "seen": 1795966074.862423,
-    "ast_hash": "7fc32ca07b3d34306c6653441455ad0a",
+    "mtime": 1796494336.671861,
+    "seen": 1796495702.638316,
+    "ast_hash": "511d5a129b1c441f3609192874155095",
     "semantic_hash": ""
   },
   "isowebapps/rulesets/scripting/scriptlet-main-annoyances-overlays.js": {
-    "mtime": 1795617882.255604,
-    "seen": 1795966074.8624241,
-    "ast_hash": "68e2b7cc3507fe042d224b2e67c259ac",
+    "mtime": 1796494336.6732643,
+    "seen": 1796495702.638317,
+    "ast_hash": "ce46304060ebb32d7e6ac526f3956ae1",
     "semantic_hash": ""
   },
   "isowebapps/rulesets/scripting/scriptlet-main-easyprivacy.js": {
-    "mtime": 1795617882.253751,
-    "seen": 1795966074.862425,
-    "ast_hash": "a3b7477087552a1e08a7bde8f5e5ed23",
+    "mtime": 1796494336.67151,
+    "seen": 1796495702.638318,
+    "ast_hash": "0350b180ac6561d85ba2fac571013c4f",
     "semantic_hash": ""
   },
   "isowebapps/rulesets/scripting/scriptlet-main-fra-0.js": {
-    "mtime": 1795617882.2565296,
-    "seen": 1795966074.862426,
-    "ast_hash": "c5b50c1a1a914932b59d2335be83c6e2",
+    "mtime": 1796494336.6736424,
+    "seen": 1796495702.6383202,
+    "ast_hash": "0a9e8709b8b5ae51ae6a4cd7d5547ef9",
     "semantic_hash": ""
   },
   "isowebapps/rulesets/scripting/scriptlet-main-ublock-badware.js": {
-    "mtime": 1795617882.2534451,
-    "seen": 1795966074.862427,
-    "ast_hash": "67505f1f5230d992c94bebd658c9957d",
+    "mtime": 1796494336.6712394,
+    "seen": 1796495702.638321,
+    "ast_hash": "a2cf54fe515a17ab98602faa5d0b38c8",
     "semantic_hash": ""
   },
   "isowebapps/rulesets/scripting/scriptlet-main-ublock-filters.js": {
-    "mtime": 1795617882.2529998,
-    "seen": 1795966074.862428,
-    "ast_hash": "0091baed6f452c229a552b72b32cc937",
+    "mtime": 1796494336.670822,
+    "seen": 1796495702.638321,
+    "ast_hash": "34f75ea2592675bedc386432f6d46d9a",
     "semantic_hash": ""
   },
   "isowebapps/Prompts/instructions_en.txt": {
@@ -342,9 +342,9 @@
     "semantic_hash": ""
   },
   "Tests/main.swift": {
-    "mtime": 1796468887.8483944,
-    "seen": 1796469341.54976,
-    "ast_hash": "f1277c37675630255953f08a82c5e443",
+    "mtime": 1796495405.1057625,
+    "seen": 1796495702.636079,
+    "ast_hash": "7f71fc92657a15f1668879f35f1e8bf4",
     "semantic_hash": ""
   },
   "icons/app_icon.icon/icon.json": {
@@ -366,9 +366,9 @@
     "semantic_hash": ""
   },
   "isowebapps/App/isowebappsApp.swift": {
-    "mtime": 1795965682.6643422,
-    "seen": 1795966074.862207,
-    "ast_hash": "121636e47f0a34c254952e19974923d7",
+    "mtime": 1796495006.030251,
+    "seen": 1796495702.636178,
+    "ast_hash": "81187dcf365fb36dda47bb756ece0d6c",
     "semantic_hash": ""
   },
   "isowebapps/Models/CapsuleLifecyclePolicy.swift": {
@@ -426,9 +426,9 @@
     "semantic_hash": ""
   },
   "isowebapps/Services/BrowsingLists/BrowsingListsManager.swift": {
-    "mtime": 1795889837.9457757,
-    "seen": 1795966074.8623528,
-    "ast_hash": "99044f5aee06aea21d055933232c2d4b",
+    "mtime": 1796494901.8133001,
+    "seen": 1796495702.636555,
+    "ast_hash": "0a7403178b6a407e552dd9e49577d6de",
     "semantic_hash": ""
   },
   "isowebapps/Services/CloudSync/CloudSyncManager+Deduplication.swift": {
@@ -456,9 +456,9 @@
     "semantic_hash": ""
   },
   "isowebapps/Services/CloudSync/CloudSyncManager.swift": {
-    "mtime": 1795869085.1927226,
-    "seen": 1795966074.862357,
-    "ast_hash": "5a6d778c056808b46f1cceefcd387a57",
+    "mtime": 1796494901.818402,
+    "seen": 1796495702.63668,
+    "ast_hash": "c3b4dfc21af80c237056f0e9100378ab",
     "semantic_hash": ""
   },
   "isowebapps/Services/CloudSync/CloudSyncModels.swift": {
@@ -468,9 +468,9 @@
     "semantic_hash": ""
   },
   "isowebapps/Services/ContentBlocker/UBlockOriginExtensionManager+Compilation.swift": {
-    "mtime": 1795617133.433336,
-    "seen": 1795966074.862358,
-    "ast_hash": "ea83a31b5626bff3cf48a4632249e2a4",
+    "mtime": 1796495006.014526,
+    "seen": 1796495702.6367118,
+    "ast_hash": "e798736759ad7056e7397aaad90ea908",
     "semantic_hash": ""
   },
   "isowebapps/Services/ContentBlocker/UBlockOriginExtensionManager.swift": {
@@ -504,9 +504,9 @@
     "semantic_hash": ""
   },
   "isowebapps/Services/Downloads/CapsuleDownloadManager.swift": {
-    "mtime": 1795613713.6387753,
-    "seen": 1795966074.8623621,
-    "ast_hash": "5cd2956c10181349c1302d423e1d19a2",
+    "mtime": 1796494901.8232572,
+    "seen": 1796495702.6368692,
+    "ast_hash": "8eca1a0397766c464118206762030ca6",
     "semantic_hash": ""
   },
   "isowebapps/Services/Downloads/CapsuleDownloadModels.swift": {
@@ -552,9 +552,9 @@
     "semantic_hash": ""
   },
   "isowebapps/Services/WebKit/CapsuleLifecycleController.swift": {
-    "mtime": 1795619469.63894,
-    "seen": 1795966074.862368,
-    "ast_hash": "5f786d46af85baf29a12b373b9333956",
+    "mtime": 1796494985.6941025,
+    "seen": 1796495702.637082,
+    "ast_hash": "f2ecc42c5945608540562c5a82c653cd",
     "semantic_hash": ""
   },
   "isowebapps/Services/WebKit/IsolatedWKWebView.swift": {
@@ -570,9 +570,9 @@
     "semantic_hash": ""
   },
   "isowebapps/Services/WebKit/WebKitMemoryManager.swift": {
-    "mtime": 1796468715.75631,
-    "seen": 1796469341.5497978,
-    "ast_hash": "d7e0e320be34249684cc4ef2b92c0c3c",
+    "mtime": 1796495367.4423182,
+    "seen": 1796495702.637148,
+    "ast_hash": "e525b31447917efd58c53ac18aafd446",
     "semantic_hash": ""
   },
   "isowebapps/Services/WebKit/WebViewCoordinator.swift": {
@@ -582,15 +582,15 @@
     "semantic_hash": ""
   },
   "isowebapps/Services/Windowing/MainWindowTracker+CloseAndSizing.swift": {
-    "mtime": 1795613586.4104385,
-    "seen": 1795966074.862371,
-    "ast_hash": "d834d8a80308fbaf47aac92255a0e4b3",
+    "mtime": 1796495006.0255167,
+    "seen": 1796495702.637179,
+    "ast_hash": "2230b071c5c57d6ad4e3e6fbfd2c2181",
     "semantic_hash": ""
   },
   "isowebapps/Services/Windowing/MainWindowTracker.swift": {
-    "mtime": 1795613756.8217754,
-    "seen": 1795966074.8623722,
-    "ast_hash": "1c732ac304be97e413022d0dc792082a",
+    "mtime": 1796494985.6835108,
+    "seen": 1796495702.637179,
+    "ast_hash": "189ccaa30b4743f31f0189f46a1fca02",
     "semantic_hash": ""
   },
   "isowebapps/Services/Windowing/NSWindowTabbingExtensions.swift": {
@@ -630,9 +630,9 @@
     "semantic_hash": ""
   },
   "isowebapps/Views/Capsule/CapsuleWindowHostView.swift": {
-    "mtime": 1795611869.7941337,
-    "seen": 1795966074.862376,
-    "ast_hash": "3447dd2c4593bb2c029d5a98a924158e",
+    "mtime": 1796494985.699449,
+    "seen": 1796495702.637354,
+    "ast_hash": "5e4d85f2d279c3bc0804bd527806d408",
     "semantic_hash": ""
   },
   "isowebapps/Views/Capsule/PlatformShareAndSafariViews.swift": {
@@ -672,9 +672,9 @@
     "semantic_hash": ""
   },
   "isowebapps/Views/Capsule/WebAppContainerView.swift": {
-    "mtime": 1796468836.5126114,
-    "seen": 1796469341.54981,
-    "ast_hash": "b84da8500afa4c71da31ce1828fc8627",
+    "mtime": 1796494985.7040422,
+    "seen": 1796495702.637536,
+    "ast_hash": "912ac5fa63adef42e9592bb38229a9db",
     "semantic_hash": ""
   },
   "isowebapps/Views/Capsule/WebViewNavigationState.swift": {
@@ -726,9 +726,9 @@
     "semantic_hash": ""
   },
   "isowebapps/Views/Home/ContentView.swift": {
-    "mtime": 1796468681.2961125,
-    "seen": 1796469341.5498161,
-    "ast_hash": "e41e109e867536eb846e42d529649a59",
+    "mtime": 1796495006.0201724,
+    "seen": 1796495702.637779,
+    "ast_hash": "49501f7ac2729b0477213145d6390c52",
     "semantic_hash": ""
   },
   "isowebapps/Views/Home/HomeBentoGridLayout.swift": {
@@ -834,27 +834,27 @@
     "semantic_hash": ""
   },
   "isowebapps/rulesets/scripting/scriptlet-isolated-begin.js": {
-    "mtime": 1795617882.2568765,
-    "seen": 1795966074.862418,
-    "ast_hash": "cf059150674439d75597a3de0c328c74",
+    "mtime": 1796494336.673784,
+    "seen": 1796495702.6383119,
+    "ast_hash": "5f930e70a4c4375963970bd26db5becc",
     "semantic_hash": ""
   },
   "isowebapps/rulesets/scripting/scriptlet-isolated-end.js": {
-    "mtime": 1795617882.2571788,
-    "seen": 1795966074.86242,
-    "ast_hash": "24585fe5ac16069dded7c374782b0938",
+    "mtime": 1796494336.673927,
+    "seen": 1796495702.638313,
+    "ast_hash": "9811cc424afb1db657dfe458b48fb68e",
     "semantic_hash": ""
   },
   "isowebapps/rulesets/scripting/scriptlet-main-begin.js": {
-    "mtime": 1795617882.2456884,
-    "seen": 1795966074.8624241,
-    "ast_hash": "506ff19d18c56a1dd745339c94208752",
+    "mtime": 1796494336.6634839,
+    "seen": 1796495702.638318,
+    "ast_hash": "9adb0c75b9e363ba148157299813be11",
     "semantic_hash": ""
   },
   "isowebapps/rulesets/scripting/scriptlet-main-end.js": {
-    "mtime": 1795617882.2459397,
-    "seen": 1795966074.862426,
-    "ast_hash": "24585fe5ac16069dded7c374782b0938",
+    "mtime": 1796494336.6636004,
+    "seen": 1796495702.638319,
+    "ast_hash": "9811cc424afb1db657dfe458b48fb68e",
     "semantic_hash": ""
   },
   "scripts/update_rulesets.py": {
@@ -1470,9 +1470,9 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/js/filter-manager.js": {
-    "mtime": 1791355005.318799,
-    "seen": 1795966074.862491,
-    "ast_hash": "e0cb8f6ef12559a14aa5af104e0ca2c6",
+    "mtime": 1796494335.945728,
+    "seen": 1796495702.6418822,
+    "ast_hash": "6c2f02cb7798df19d96a304b409411f2",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/js/i18n.js": {
@@ -1608,9 +1608,9 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/js/redirect-resources.js": {
-    "mtime": 1795617004.9211566,
-    "seen": 1795966074.862505,
-    "ast_hash": "1f9ad4066c797bdead4711fc7c5b0efb",
+    "mtime": 1796494335.9460454,
+    "seen": 1796495702.6426408,
+    "ast_hash": "a014ad948bcff69ccf1ddc1af9393a25",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/js/report.js": {
@@ -2022,21 +2022,21 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/manifest.json": {
-    "mtime": 1795617004.9241493,
-    "seen": 1795966074.862547,
-    "ast_hash": "d4743253f3a17a5cdef165b1faaecca1",
+    "mtime": 1796494335.9466379,
+    "seen": 1796495702.645184,
+    "ast_hash": "5ca6b6fe71774b03e7ac7811f8d56a2e",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/generic-details.json": {
-    "mtime": 1795617004.9248958,
-    "seen": 1795966074.8625479,
-    "ast_hash": "8dd3de54cb1731e7dcab9e20432b57a7",
+    "mtime": 1796494335.9468043,
+    "seen": 1796495702.645184,
+    "ast_hash": "fc1a09ed7acf3dbec1be133421245dd6",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/main/adguard-mobile.json": {
-    "mtime": 1795617004.9252372,
-    "seen": 1795966074.8625479,
-    "ast_hash": "8f35773b93e525e170f35b03e27fac0e",
+    "mtime": 1796494335.9471657,
+    "seen": 1796495702.645185,
+    "ast_hash": "040980f35ad8a3571e9cefe26aeed52c",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/main/adguard-spyware-url.json": {
@@ -2058,9 +2058,9 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/main/annoyances-cookies.json": {
-    "mtime": 1795617004.927391,
-    "seen": 1795966074.8625531,
-    "ast_hash": "a5441b7632bf17a48c1e82495feaa039",
+    "mtime": 1796494335.9477308,
+    "seen": 1796495702.645296,
+    "ast_hash": "c1998ff406088c8e2d7cc169627baf49",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/main/annoyances-notifications.json": {
@@ -2070,15 +2070,15 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/main/annoyances-others.json": {
-    "mtime": 1795617004.928705,
-    "seen": 1795966074.862554,
-    "ast_hash": "255be64c1ab85d7aff217c535baf2638",
+    "mtime": 1796494335.947883,
+    "seen": 1796495702.645333,
+    "ast_hash": "0c7bb5bbd06a8e56f46aa5fd5e0778fa",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/main/annoyances-overlays.json": {
-    "mtime": 1795617004.9318974,
-    "seen": 1795966074.8625548,
-    "ast_hash": "645e0c72a66f611883ec8fc7800ae176",
+    "mtime": 1796494335.9480228,
+    "seen": 1796495702.645334,
+    "ast_hash": "39bb72da9e348166dc30fb01b1662139",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/main/annoyances-social.json": {
@@ -2094,9 +2094,9 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/main/ara-0.json": {
-    "mtime": 1795617004.9334426,
-    "seen": 1795966074.862557,
-    "ast_hash": "7fcc013d2e3132662decf579b46579ca",
+    "mtime": 1796494335.9483733,
+    "seen": 1796495702.645407,
+    "ast_hash": "c06ca472b68e067f26443811dbb79128",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/main/bgr-0.json": {
@@ -2112,9 +2112,9 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/main/chn-0.json": {
-    "mtime": 1795617004.9345326,
-    "seen": 1795966074.862558,
-    "ast_hash": "48a4f70c4bbdf8cf0dec72acd80dc176",
+    "mtime": 1796494335.9497023,
+    "seen": 1796495702.645479,
+    "ast_hash": "11a8fd2e8223b05c6228dbd95650d2a5",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/main/cze-0.json": {
@@ -2124,9 +2124,9 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/main/deu-0.json": {
-    "mtime": 1795617004.9375927,
-    "seen": 1795966074.862559,
-    "ast_hash": "d391ebe570002a5ba63c0b597604c1b5",
+    "mtime": 1796494335.9500365,
+    "seen": 1796495702.645515,
+    "ast_hash": "106085e3d04b752f3d331954ce966d63",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/main/est-0.json": {
@@ -2142,15 +2142,15 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/main/fra-0.json": {
-    "mtime": 1795617004.946718,
-    "seen": 1795966074.862561,
-    "ast_hash": "09377242007e1d5e4f073a67b8ca0183",
+    "mtime": 1796494335.9589202,
+    "seen": 1796495702.645586,
+    "ast_hash": "00ed598176563516be00a9e05585890d",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/main/grc-0.json": {
-    "mtime": 1795617004.9494913,
-    "seen": 1795966074.862562,
-    "ast_hash": "6341b23326d1ce7c2329c378ac794ff6",
+    "mtime": 1796494335.960346,
+    "seen": 1796495702.645587,
+    "ast_hash": "c9c62c55b3037f9f7c10d62a470c5ae4",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/main/hrv-0.json": {
@@ -2166,15 +2166,15 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/main/idn-0.json": {
-    "mtime": 1795617004.9511654,
-    "seen": 1795966074.862564,
-    "ast_hash": "24eb77031b955686bc42ebf71d07f578",
+    "mtime": 1796494335.9611373,
+    "seen": 1796495702.645659,
+    "ast_hash": "f7da4cf6d17c0846216861293aab6805",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/main/ind-0.json": {
-    "mtime": 1795617004.9536474,
-    "seen": 1795966074.862564,
-    "ast_hash": "2566f3c0626b02b6972831c004bf134d",
+    "mtime": 1796494335.9620233,
+    "seen": 1796495702.645659,
+    "ast_hash": "646c5db511ba370f23d5d70aaf14fc9c",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/main/irn-0.json": {
@@ -2202,15 +2202,15 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/main/jpn-1.json": {
-    "mtime": 1795617004.956481,
-    "seen": 1795966074.862567,
-    "ast_hash": "503d4fc9b01ced2712d4c5250d93aee1",
+    "mtime": 1796494335.962612,
+    "seen": 1796495702.645801,
+    "ast_hash": "bff94c3035d67452e158c85122831a6b",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/main/kor-1.json": {
-    "mtime": 1795617004.9573686,
-    "seen": 1795966074.862568,
-    "ast_hash": "48ff3d4caf120facb286a1c7724ce51a",
+    "mtime": 1796494335.962847,
+    "seen": 1796495702.645802,
+    "ast_hash": "b63bd68186d951cdf17faa5b4dfad10a",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/main/ltu-0.json": {
@@ -2232,33 +2232,33 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/main/nld-0.json": {
-    "mtime": 1795617004.9586353,
-    "seen": 1795966074.86257,
-    "ast_hash": "5beebf6d120ab78757744065e8dee900",
+    "mtime": 1796494335.9630134,
+    "seen": 1796495702.6459079,
+    "ast_hash": "2b7e78099dfd91f768d5d6776b8843c5",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/main/nor-0.json": {
-    "mtime": 1795617004.9605844,
-    "seen": 1795966074.862571,
-    "ast_hash": "6c8e427a6a3d96c486110c6cc01c691f",
+    "mtime": 1796494335.9640396,
+    "seen": 1796495702.645909,
+    "ast_hash": "cbc2e8163cbb03c307fc7bd890a7646f",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/main/pgl.json": {
-    "mtime": 1795617004.9607716,
-    "seen": 1795966074.862571,
-    "ast_hash": "6be6cde40fb69f0772496afa55960be6",
+    "mtime": 1796494335.964249,
+    "seen": 1796495702.64591,
+    "ast_hash": "259c1fbe25d594ad430c53cc02d19228",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/main/pol-0.json": {
-    "mtime": 1795617004.960904,
-    "seen": 1795966074.862572,
-    "ast_hash": "9b1026b4bfb3a3a19f42ea7a35544451",
+    "mtime": 1796494335.964713,
+    "seen": 1796495702.645911,
+    "ast_hash": "1254377a95a444c956dd7594747b3bee",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/main/pol-3.json": {
-    "mtime": 1795617004.9619927,
-    "seen": 1795966074.8625731,
-    "ast_hash": "8c9d832a001a792ebc2bdf5be20fc29c",
+    "mtime": 1796494335.9660203,
+    "seen": 1796495702.645911,
+    "ast_hash": "5456c30087d31dcdc3a7b146a5537649",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/main/rou-1.json": {
@@ -2268,15 +2268,15 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/main/rus-0.json": {
-    "mtime": 1795617004.9640083,
-    "seen": 1795966074.862574,
-    "ast_hash": "511011570b0d82d6af0936a893425674",
+    "mtime": 1796494335.967333,
+    "seen": 1796495702.645948,
+    "ast_hash": "544178bc1f27bca0d22b91c574651359",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/main/rus-1.json": {
-    "mtime": 1795617004.9642751,
-    "seen": 1795966074.862574,
-    "ast_hash": "3632962213fca5af40f92cde92bdd001",
+    "mtime": 1796494335.9675996,
+    "seen": 1796495702.645949,
+    "ast_hash": "3a44a377e6a79a8c31069d3c5df864f7",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/main/spa-0.json": {
@@ -2286,9 +2286,9 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/main/spa-1.json": {
-    "mtime": 1795617004.966301,
-    "seen": 1795966074.8625762,
-    "ast_hash": "dcd96ad2adc2f95f96e2ce46cfce60f3",
+    "mtime": 1796494335.9678307,
+    "seen": 1796495702.645986,
+    "ast_hash": "a2f882cac07a8a7bb39a49a45cb7a4d6",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/main/svn-0.json": {
@@ -2298,9 +2298,9 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/main/swe-1.json": {
-    "mtime": 1795617004.9668548,
-    "seen": 1795966074.862577,
-    "ast_hash": "67ed7a80d3941f531266b95bf5fcd18c",
+    "mtime": 1796494335.9681444,
+    "seen": 1796495702.6460218,
+    "ast_hash": "10d23ab6c7c5f392bb88a63a2703c2ab",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/main/tha-0.json": {
@@ -2310,15 +2310,15 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/main/tur-0.json": {
-    "mtime": 1795617004.9688287,
-    "seen": 1795966074.862578,
-    "ast_hash": "035c97362a2d02b575a99fcd25f7d9dd",
+    "mtime": 1796494335.9690185,
+    "seen": 1796495702.646059,
+    "ast_hash": "9dbe0cbd82a7d0e3ed45520c1868c26c",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/main/ublock-badware.json": {
-    "mtime": 1795617004.969179,
-    "seen": 1795966074.862578,
-    "ast_hash": "a41fc3d5ea4dfb53fe53082f4231dfbb",
+    "mtime": 1796494335.9692233,
+    "seen": 1796495702.64606,
+    "ast_hash": "f73b6dd7bce4fb6c545d8d1b3298f276",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/main/ublock-experimental.json": {
@@ -2328,27 +2328,27 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/main/ubol-tests.json": {
-    "mtime": 1787504196.7428827,
-    "seen": 1795966074.86258,
-    "ast_hash": "cd039a8021b7dd60bc780c902ae52482",
+    "mtime": 1796494335.971307,
+    "seen": 1796495702.646097,
+    "ast_hash": "faf91a4a7a3cb93deead8494d9bb1090",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/main/ukr-0.json": {
-    "mtime": 1795617004.97144,
-    "seen": 1795966074.86258,
-    "ast_hash": "4d247bf12c9073c7977e02f641849ec1",
+    "mtime": 1796494335.9719367,
+    "seen": 1796495702.646097,
+    "ast_hash": "afa3e6a60efe98854842a703f20d946e",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/main/urlhaus-full.json": {
-    "mtime": 1795617004.9716558,
-    "seen": 1795966074.862581,
-    "ast_hash": "f46aee44bab7207d2cc519e7a30c6bfe",
+    "mtime": 1796494335.9721434,
+    "seen": 1796495702.646098,
+    "ast_hash": "8e9fd3e1e12944497112e14d7db6504d",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/main/vie-1.json": {
-    "mtime": 1795617004.971816,
-    "seen": 1795966074.862582,
-    "ast_hash": "9c6cca1c3dc7979b00de841bdc19d6a0",
+    "mtime": 1796494335.9723115,
+    "seen": 1796495702.6461,
+    "ast_hash": "f2d94896053f1ac87e3ef6199c25d608",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/regex/adguard-mobile.json": {
@@ -2496,9 +2496,9 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/regex/rus-0.json": {
-    "mtime": 1795617004.973315,
-    "seen": 1795966074.862596,
-    "ast_hash": "09e5b93d4b5874076ca5e07c4c77c453",
+    "mtime": 1796494335.972482,
+    "seen": 1796495702.64697,
+    "ast_hash": "5bdaae480203f04c1c0e2b9b4b28e52b",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/regex/rus-1.json": {
@@ -2520,9 +2520,9 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/regex/swe-1.json": {
-    "mtime": 1795617004.9733949,
-    "seen": 1795966074.862599,
-    "ast_hash": "f96585ced4a6ff8d422bc9c9bd4a00f8",
+    "mtime": 1796494335.972571,
+    "seen": 1796495702.647081,
+    "ast_hash": "8bf99e04f0676f4498df37532a7c435e",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/regex/tha-0.json": {
@@ -2544,9 +2544,9 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/regex/ublock-filters.json": {
-    "mtime": 1795617004.9737172,
-    "seen": 1795966074.862601,
-    "ast_hash": "2d9f6483bacbdee540ca108e12ff6fda",
+    "mtime": 1796494335.972726,
+    "seen": 1796495702.647188,
+    "ast_hash": "69fc643013ec1231f2ed55b5dfb70616",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/regex/ubol-tests.json": {
@@ -2556,9 +2556,9 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/regex/ukr-0.json": {
-    "mtime": 1795617004.9739802,
-    "seen": 1795966074.862603,
-    "ast_hash": "54c457a62d59321ca2c1fef5458147e4",
+    "mtime": 1796494335.9728417,
+    "seen": 1796495702.6472251,
+    "ast_hash": "de52f3b841014f5a3684ac79103a97f3",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/regex/vie-1.json": {
@@ -2568,15 +2568,15 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/ruleset-details.json": {
-    "mtime": 1795617004.9741108,
-    "seen": 1795966074.8626041,
-    "ast_hash": "d0e2db33d9001501a5fc10c83c92ef6f",
+    "mtime": 1796494335.9732666,
+    "seen": 1796495702.647261,
+    "ast_hash": "94a3eac646ad999e8014dac7242fb472",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/generic/adguard-mobile.js": {
-    "mtime": 1787504196.7469046,
-    "seen": 1795966074.8626041,
-    "ast_hash": "88ea24802125b469cbe40151a7870592",
+    "mtime": 1796494335.9733965,
+    "seen": 1796495702.6472619,
+    "ast_hash": "159a296e8f8ca437677f89aa4f3e2a17",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/generic/alb-0.js": {
@@ -2616,9 +2616,9 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/generic/annoyances-social.js": {
-    "mtime": 1795617004.977285,
-    "seen": 1795966074.862609,
-    "ast_hash": "1e8d3f9f6b52e11c61d0a69eff10149a",
+    "mtime": 1796494335.9739397,
+    "seen": 1796495702.647501,
+    "ast_hash": "0725f0439a2285f49f71f517317b3f46",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/generic/annoyances-widgets.js": {
@@ -2658,9 +2658,9 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/generic/easylist.js": {
-    "mtime": 1795617004.9782615,
-    "seen": 1795966074.862613,
-    "ast_hash": "cb10b1e0c6dae03cdf2eb73e0dd51419",
+    "mtime": 1796494335.9745245,
+    "seen": 1796495702.647732,
+    "ast_hash": "d21410600a099a18ab54441a2176369d",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/generic/easyprivacy.js": {
@@ -2682,9 +2682,9 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/generic/fra-0.js": {
-    "mtime": 1795617004.979874,
-    "seen": 1795966074.862615,
-    "ast_hash": "4bbf5aa6fd604b2cee4fd3164bf6a04f",
+    "mtime": 1796494335.9746823,
+    "seen": 1796495702.6478488,
+    "ast_hash": "adf94006cd76e6410219dadd0d103d47",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/generic/grc-0.js": {
@@ -2706,9 +2706,9 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/generic/idn-0.js": {
-    "mtime": 1795617004.9801445,
-    "seen": 1795966074.862617,
-    "ast_hash": "770c06c0841d488021e649a5e85c207d",
+    "mtime": 1796494335.9751627,
+    "seen": 1796495702.647966,
+    "ast_hash": "80f1f5879bb7241c3f117b26181793ea",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/generic/ind-0.js": {
@@ -2808,9 +2808,9 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/generic/spa-1.js": {
-    "mtime": 1795617004.9825778,
-    "seen": 1795966074.862627,
-    "ast_hash": "c78176246e8db3202ef8cdbc02f0aab7",
+    "mtime": 1796494335.9753041,
+    "seen": 1796495702.6485791,
+    "ast_hash": "f344db48cf1a3997471789c1f83e810e",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/generic/svn-0.js": {
@@ -2832,9 +2832,9 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/generic/tur-0.js": {
-    "mtime": 1795617004.9831922,
-    "seen": 1795966074.86263,
-    "ast_hash": "ea16ebf99e3a44ef7d0f805fae4be3cb",
+    "mtime": 1796494335.9757214,
+    "seen": 1796495702.648696,
+    "ast_hash": "a68c110db981ca33ca8300f473e040c9",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/generic/ublock-badware.js": {
@@ -2844,9 +2844,9 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/generic/ublock-filters.js": {
-    "mtime": 1795617004.983567,
-    "seen": 1795966074.8626308,
-    "ast_hash": "c6e0588e8af3da0dab5456dff008c67c",
+    "mtime": 1796494335.9758492,
+    "seen": 1796495702.648736,
+    "ast_hash": "941831ae979a30326f8bb5f6a20d1b4d",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/generic/ubol-tests.js": {
@@ -2898,9 +2898,9 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/popup/easylist.js": {
-    "mtime": 1795617004.9844983,
-    "seen": 1795966074.862636,
-    "ast_hash": "c4ff77f437c727f6e93eb53da6fdc9c3",
+    "mtime": 1796494335.9763007,
+    "seen": 1796495702.6490471,
+    "ast_hash": "b9b7e077622913efd857586c0d5f1405",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/popup/fra-0.js": {
@@ -2940,9 +2940,9 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/popup/jpn-1.js": {
-    "mtime": 1795617004.984932,
-    "seen": 1795966074.8626409,
-    "ast_hash": "dca11ce13f7ef49b0694b30079b1128c",
+    "mtime": 1796494335.9763992,
+    "seen": 1796495702.649276,
+    "ast_hash": "3ee359244c22a6d1b0ab3e3a7315b694",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/popup/ltu-0.js": {
@@ -3024,15 +3024,15 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/popup/ublock-badware.js": {
-    "mtime": 1795617004.98551,
-    "seen": 1795966074.8626492,
-    "ast_hash": "ab4903c61bcd7706a6370d132f3d182b",
+    "mtime": 1796494335.9765494,
+    "seen": 1796495702.649774,
+    "ast_hash": "36ff7e395fc3e26a78239565c56324ac",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/popup/ublock-filters.js": {
-    "mtime": 1795617004.98568,
-    "seen": 1795966074.8626492,
-    "ast_hash": "3edd719f0bdf7c26a754cd3c0fcdefc7",
+    "mtime": 1796494335.976918,
+    "seen": 1796495702.649775,
+    "ast_hash": "ac53d73643df0c38a64355b691488a29",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/popup/ukr-0.js": {
@@ -3048,435 +3048,435 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/scriptlet/isolated/adguard-mobile.js": {
-    "mtime": 1795617004.9858575,
-    "seen": 1795966074.8626509,
-    "ast_hash": "0fb03428e13bf5ca51465db96dd4fd37",
+    "mtime": 1796494335.977299,
+    "seen": 1796495702.649853,
+    "ast_hash": "6271869e4cae3d75b9bc27e788d3bfcd",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/scriptlet/isolated/annoyances-cookies.js": {
-    "mtime": 1795617004.9873703,
-    "seen": 1795966074.8626518,
-    "ast_hash": "d8da9834a011282bc638fc11bcb7af0a",
+    "mtime": 1796494335.9785042,
+    "seen": 1796495702.649853,
+    "ast_hash": "f0f805a01d83f77c12dbd11838031488",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/scriptlet/isolated/annoyances-notifications.js": {
-    "mtime": 1795617004.9875085,
-    "seen": 1795966074.8626518,
-    "ast_hash": "33d6635c58087410e70576ff7fb93e43",
+    "mtime": 1796494335.9786117,
+    "seen": 1796495702.649854,
+    "ast_hash": "c2980b9369b3d853ee2178509d9fb223",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/scriptlet/isolated/annoyances-others.js": {
-    "mtime": 1795617004.9876382,
-    "seen": 1795966074.862653,
-    "ast_hash": "3eed9c13c3994e77cc25b510c5d0b396",
+    "mtime": 1796494335.9787238,
+    "seen": 1796495702.649855,
+    "ast_hash": "1b1f8d2c509a99c86543d2efa48bc038",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/scriptlet/isolated/annoyances-overlays.js": {
-    "mtime": 1795617004.9877756,
-    "seen": 1795966074.862654,
-    "ast_hash": "cd48d869a49e3d770c2dd68de3a57aed",
+    "mtime": 1796494335.978856,
+    "seen": 1796495702.649856,
+    "ast_hash": "890f6d95e15f5e62e8b9a6a5baf63c70",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/scriptlet/isolated/annoyances-social.js": {
-    "mtime": 1795617004.987895,
-    "seen": 1795966074.862654,
-    "ast_hash": "db26b1f59bf904263b3fbc6a6601b2be",
+    "mtime": 1796494335.9791143,
+    "seen": 1796495702.649856,
+    "ast_hash": "fb0c76d9ecc804fdcbba70167d30f6a5",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/scriptlet/isolated/chn-0.js": {
-    "mtime": 1795617004.9880042,
-    "seen": 1795966074.862655,
-    "ast_hash": "1ac86780770ef45d7800dd0a928b7249",
+    "mtime": 1796494335.9792025,
+    "seen": 1796495702.649857,
+    "ast_hash": "bbc2f522efbe65c79e3209ae450bd522",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/scriptlet/isolated/cze-0.js": {
-    "mtime": 1795617004.9881065,
-    "seen": 1795966074.862656,
-    "ast_hash": "9fa690462fb6538712cc47a312f1c654",
+    "mtime": 1796494335.9793012,
+    "seen": 1796495702.649858,
+    "ast_hash": "189d1ac67fec81a18f00adbb17c0e614",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/scriptlet/isolated/easyprivacy.js": {
-    "mtime": 1795617004.9882138,
-    "seen": 1795966074.862656,
-    "ast_hash": "f258d5d60942a2258417e946dcd07a83",
+    "mtime": 1796494335.9794016,
+    "seen": 1796495702.6498592,
+    "ast_hash": "d064289f1e9bad3b3eac505770365971",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/scriptlet/isolated/fin-0.js": {
-    "mtime": 1795617004.988316,
-    "seen": 1795966074.862657,
-    "ast_hash": "0b32cf779f44062bef3aa9ddf0a555a7",
+    "mtime": 1796494335.979491,
+    "seen": 1796495702.6498592,
+    "ast_hash": "d3368424dc734d905c4c313d0ba287be",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/scriptlet/isolated/fra-0.js": {
-    "mtime": 1795617004.9887822,
-    "seen": 1795966074.862657,
-    "ast_hash": "107c626bceb3068bb76befcae660f6c4",
+    "mtime": 1796494335.97958,
+    "seen": 1796495702.6498601,
+    "ast_hash": "7133f8c301271ea4e1533bb3d0198915",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/scriptlet/isolated/hun-0.js": {
-    "mtime": 1795617004.98892,
-    "seen": 1795966074.862658,
-    "ast_hash": "48bddeadd3db5d716832545eea7ff528",
+    "mtime": 1796494335.9796734,
+    "seen": 1796495702.6498601,
+    "ast_hash": "3a8a694ef261c393aad2026750e0fda1",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/scriptlet/isolated/idn-0.js": {
-    "mtime": 1795617004.9890358,
-    "seen": 1795966074.862659,
-    "ast_hash": "ad0c68bdb39ee66379c37433324a0ed4",
+    "mtime": 1796494335.9797995,
+    "seen": 1796495702.649861,
+    "ast_hash": "ddcf44dfcd6e43cc98b42a1f8b014e4c",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/scriptlet/isolated/irn-0.js": {
-    "mtime": 1795617004.9891553,
-    "seen": 1795966074.862659,
-    "ast_hash": "059c358ba27a2a591a1cef3147e03789",
+    "mtime": 1796494335.9798985,
+    "seen": 1796495702.6498618,
+    "ast_hash": "1510638a83c9dc8d72dfa91c44f05507",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/scriptlet/isolated/jpn-1.js": {
-    "mtime": 1795617004.9892778,
-    "seen": 1795966074.8626602,
-    "ast_hash": "05ea5a7c4005492b6a92664e2c747642",
+    "mtime": 1796494335.9800053,
+    "seen": 1796495702.6498618,
+    "ast_hash": "f51b1579cdb16d456ced8963875e7f0c",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/scriptlet/isolated/kor-1.js": {
-    "mtime": 1795617004.9894018,
-    "seen": 1795966074.8626602,
-    "ast_hash": "9d6c00f54986c3ee134ad1a23e68d567",
+    "mtime": 1796494335.9802032,
+    "seen": 1796495702.649863,
+    "ast_hash": "9633e65672602d09f5960930dc5ec705",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/scriptlet/isolated/nld-0.js": {
-    "mtime": 1795617004.9895117,
-    "seen": 1795966074.8626611,
-    "ast_hash": "ed71bfbdb3b36ee2ac81a39587fdc0a0",
+    "mtime": 1796494335.980299,
+    "seen": 1796495702.649864,
+    "ast_hash": "063f8d434a1000a2f5c37977fca6da15",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/scriptlet/isolated/pol-0.js": {
-    "mtime": 1795617004.9896266,
-    "seen": 1795966074.8626618,
-    "ast_hash": "60b7494713c257de84140eb719f20dba",
+    "mtime": 1796494335.9803903,
+    "seen": 1796495702.649864,
+    "ast_hash": "6994f6229d92212a176b11d968705f8e",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/scriptlet/isolated/rou-1.js": {
-    "mtime": 1795617004.9897544,
-    "seen": 1795966074.8626618,
-    "ast_hash": "a132e20cc756ce3d74764ae3b1dda8fb",
+    "mtime": 1796494335.9804802,
+    "seen": 1796495702.649865,
+    "ast_hash": "e44af9c6589b1b6c106853d9b0fb2b64",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/scriptlet/isolated/rus-0.js": {
-    "mtime": 1795617004.9898858,
-    "seen": 1795966074.862663,
-    "ast_hash": "5556f84448b2594319a6747debcccd37",
+    "mtime": 1796494335.9806302,
+    "seen": 1796495702.6498659,
+    "ast_hash": "a71805541607d32829b4c28a63b44fd5",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/scriptlet/isolated/rus-1.js": {
-    "mtime": 1795617004.9900045,
-    "seen": 1795966074.862663,
-    "ast_hash": "369663d83ce34955d6e5c45dd4e81881",
+    "mtime": 1796494335.980732,
+    "seen": 1796495702.6498659,
+    "ast_hash": "77ad5f90abcd5d072055ed1a462780a1",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/scriptlet/isolated/scriptlet-begin.js": {
-    "mtime": 1795617004.9901626,
-    "seen": 1795966074.862664,
-    "ast_hash": "cf059150674439d75597a3de0c328c74",
+    "mtime": 1796494335.980914,
+    "seen": 1796495702.649867,
+    "ast_hash": "5f930e70a4c4375963970bd26db5becc",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/scriptlet/isolated/scriptlet-end.js": {
-    "mtime": 1795617004.9902427,
-    "seen": 1795966074.862665,
-    "ast_hash": "24585fe5ac16069dded7c374782b0938",
+    "mtime": 1796494335.9810143,
+    "seen": 1796495702.649868,
+    "ast_hash": "9811cc424afb1db657dfe458b48fb68e",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/scriptlet/isolated/spa-1.js": {
-    "mtime": 1795617004.9903631,
-    "seen": 1795966074.862665,
-    "ast_hash": "8a64363426293d12420e5f2041a3f6aa",
+    "mtime": 1796494335.981122,
+    "seen": 1796495702.649868,
+    "ast_hash": "43246442223a5a265e5875ecf4c6e0de",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/scriptlet/isolated/swe-1.js": {
-    "mtime": 1795617004.9904766,
-    "seen": 1795966074.862666,
-    "ast_hash": "3f9eb3caba9b8b0c212a98133ff81784",
+    "mtime": 1796494335.981226,
+    "seen": 1796495702.649869,
+    "ast_hash": "deb0a30c001a9a9cc6dd06a09096b134",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/scriptlet/isolated/tha-0.js": {
-    "mtime": 1795617004.990589,
-    "seen": 1795966074.862667,
-    "ast_hash": "dd68bead09ed38da83d4c08d67bd8f51",
+    "mtime": 1796494335.9813225,
+    "seen": 1796495702.649869,
+    "ast_hash": "41c3346586accedd0be615919de60b8b",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/scriptlet/isolated/tur-0.js": {
-    "mtime": 1795617004.9906943,
-    "seen": 1795966074.862667,
-    "ast_hash": "8dd2435037622ca9cbf9a0f02bd7c513",
+    "mtime": 1796494335.9814458,
+    "seen": 1796495702.6498702,
+    "ast_hash": "999e16e10f0f04b6d533c56481a136f9",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/scriptlet/isolated/ublock-badware.js": {
-    "mtime": 1795617004.9908025,
-    "seen": 1795966074.862668,
-    "ast_hash": "8986186141f8398088395955ee32d5a5",
+    "mtime": 1796494335.981567,
+    "seen": 1796495702.649871,
+    "ast_hash": "2116dc604e692f112d64677007c457d1",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/scriptlet/isolated/ublock-experimental.js": {
-    "mtime": 1795617004.9909627,
-    "seen": 1795966074.862668,
-    "ast_hash": "d26c231bf887d4aec291f54ff3499c8d",
+    "mtime": 1796494335.9816813,
+    "seen": 1796495702.649871,
+    "ast_hash": "dbee5c994ada7639d19aabfad50d24e5",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/scriptlet/isolated/ublock-filters.js": {
-    "mtime": 1795617004.9919026,
-    "seen": 1795966074.862669,
-    "ast_hash": "5783b47aac517dd8b1020f3ee11f85c5",
+    "mtime": 1796494335.9825354,
+    "seen": 1796495702.6498718,
+    "ast_hash": "2b7b3d092a1070ca2d03cf71c4c44895",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/scriptlet/isolated/ubol-tests.js": {
-    "mtime": 1795617004.9921575,
-    "seen": 1795966074.8626702,
-    "ast_hash": "0f84ecce2f81c2e4e356273e054f3ae0",
+    "mtime": 1796494335.982637,
+    "seen": 1796495702.6498728,
+    "ast_hash": "194b919527ea47e0882844fd42e2faf9",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/scriptlet/isolated/ukr-0.js": {
-    "mtime": 1795617004.99258,
-    "seen": 1795966074.8626702,
-    "ast_hash": "b9f424a10f8971cb2ae735ff8259446f",
+    "mtime": 1796494335.9828556,
+    "seen": 1796495702.6498728,
+    "ast_hash": "53cd9f4d632f2c5512277f3980fef423",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/scriptlet/isolated/vie-1.js": {
-    "mtime": 1795617004.9926906,
-    "seen": 1795966074.8626711,
-    "ast_hash": "a1802c69c3c62b3b4086a86431cc9ef5",
+    "mtime": 1796494335.982948,
+    "seen": 1796495702.649874,
+    "ast_hash": "c4dd27a51259b22c4938e6a183316214",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/scriptlet/main/adguard-mobile.js": {
-    "mtime": 1795617004.9928222,
-    "seen": 1795966074.8626711,
-    "ast_hash": "a7d13a4608fbeb70e8b07df6e90f520c",
+    "mtime": 1796494335.9830546,
+    "seen": 1796495702.649874,
+    "ast_hash": "0f98a42fc49c87caca981ccadef1a08d",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/scriptlet/main/annoyances-cookies.js": {
-    "mtime": 1795617004.9929433,
-    "seen": 1795966074.8626719,
-    "ast_hash": "7fc32ca07b3d34306c6653441455ad0a",
+    "mtime": 1796494335.9831731,
+    "seen": 1796495702.649875,
+    "ast_hash": "511d5a129b1c441f3609192874155095",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/scriptlet/main/annoyances-notifications.js": {
-    "mtime": 1795617004.9933417,
-    "seen": 1795966074.8626728,
-    "ast_hash": "776fd782d3b25fe3ad5bccb54cc9d1fb",
+    "mtime": 1796494335.9832888,
+    "seen": 1796495702.6498759,
+    "ast_hash": "6a3f8278730525c42d5f80cda10cb492",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/scriptlet/main/annoyances-others.js": {
-    "mtime": 1795617004.9934523,
-    "seen": 1795966074.8626728,
-    "ast_hash": "735d61a43f2ef302732cde9d440d8c21",
+    "mtime": 1796494335.9833763,
+    "seen": 1796495702.6498759,
+    "ast_hash": "85c553d3aa126529794d26a646371e56",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/scriptlet/main/annoyances-overlays.js": {
-    "mtime": 1795617004.9936779,
-    "seen": 1795966074.862674,
-    "ast_hash": "79e4dd3a75526b2c9a22521640923340",
+    "mtime": 1796494335.9836142,
+    "seen": 1796495702.649877,
+    "ast_hash": "2ffd0952d4c5291b6ce4bfa5e2088160",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/scriptlet/main/chn-0.js": {
-    "mtime": 1795617004.9938145,
-    "seen": 1795966074.862675,
-    "ast_hash": "506b8b0a5c27c7e773c0e59a932197b7",
+    "mtime": 1796494335.983772,
+    "seen": 1796495702.649878,
+    "ast_hash": "c818ae727248bd3f0b20a92ef28e9810",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/scriptlet/main/cze-0.js": {
-    "mtime": 1795617004.9939513,
-    "seen": 1795966074.862675,
-    "ast_hash": "2eb4104655ddd1ec441ac7559e3b8d13",
+    "mtime": 1796494335.983903,
+    "seen": 1796495702.649879,
+    "ast_hash": "936704c13501edc65e4d488e532ea292",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/scriptlet/main/easyprivacy.js": {
-    "mtime": 1795617004.9940796,
-    "seen": 1795966074.862676,
-    "ast_hash": "a3b7477087552a1e08a7bde8f5e5ed23",
+    "mtime": 1796494335.9840353,
+    "seen": 1796495702.6498802,
+    "ast_hash": "0350b180ac6561d85ba2fac571013c4f",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/scriptlet/main/est-0.js": {
-    "mtime": 1795617004.9941866,
-    "seen": 1795966074.862676,
-    "ast_hash": "3c802d39a36740c2de45a7b0bccb085e",
+    "mtime": 1796494335.9841378,
+    "seen": 1796495702.6498811,
+    "ast_hash": "e93d7b38f1ef9c26d48ecbc00ac8590e",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/scriptlet/main/fin-0.js": {
-    "mtime": 1795617004.9942942,
-    "seen": 1795966074.862677,
-    "ast_hash": "4a6f14c7a24d16a0adae9a435f6da214",
+    "mtime": 1796494335.984242,
+    "seen": 1796495702.6498811,
+    "ast_hash": "29fe18c0e836d7c3dbfd722cbf5d09b9",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/scriptlet/main/fra-0.js": {
-    "mtime": 1795617004.9944932,
-    "seen": 1795966074.862678,
-    "ast_hash": "c5b50c1a1a914932b59d2335be83c6e2",
+    "mtime": 1796494335.9843724,
+    "seen": 1796495702.649882,
+    "ast_hash": "0a9e8709b8b5ae51ae6a4cd7d5547ef9",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/scriptlet/main/grc-0.js": {
-    "mtime": 1795617004.9945955,
-    "seen": 1795966074.862678,
-    "ast_hash": "157a0b5efb67797fa481bd1edb88b49e",
+    "mtime": 1796494335.9844737,
+    "seen": 1796495702.6498828,
+    "ast_hash": "ecaa9fe48c13776c50429ac67725bca8",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/scriptlet/main/hrv-0.js": {
-    "mtime": 1795617004.9947047,
-    "seen": 1795966074.862679,
-    "ast_hash": "1f6fd10d84563ec614fa20144b689e81",
+    "mtime": 1796494335.9845767,
+    "seen": 1796495702.6498828,
+    "ast_hash": "301296f4412fb639883a4cd878da4553",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/scriptlet/main/hun-0.js": {
-    "mtime": 1795617004.9948134,
-    "seen": 1795966074.862679,
-    "ast_hash": "633e586e38c96afcf187beb9c8ef2356",
+    "mtime": 1796494335.9846823,
+    "seen": 1796495702.649884,
+    "ast_hash": "2e2275d8a1d1406cf218cd49ffb75d8b",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/scriptlet/main/idn-0.js": {
-    "mtime": 1795617004.9949205,
-    "seen": 1795966074.86268,
-    "ast_hash": "7279f699bdda76ca229f94dbbe37b011",
+    "mtime": 1796494335.9848979,
+    "seen": 1796495702.649884,
+    "ast_hash": "786c4bb2e1994a5855c4f313c06cf1aa",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/scriptlet/main/irn-0.js": {
-    "mtime": 1795617004.9950342,
-    "seen": 1795966074.8626812,
-    "ast_hash": "894e14473a6f9dbfc584c3773c29bf9a",
+    "mtime": 1796494335.9850202,
+    "seen": 1796495702.649885,
+    "ast_hash": "50e961e22eb0ea4ce1e4d7abe194d974",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/scriptlet/main/isr-0.js": {
-    "mtime": 1795617004.995307,
-    "seen": 1795966074.8626812,
-    "ast_hash": "7061a244d94f53b74b790e5ac80020a4",
+    "mtime": 1796494335.9852219,
+    "seen": 1796495702.649885,
+    "ast_hash": "43d0c531cd729276d4b09060670d6193",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/scriptlet/main/jpn-1.js": {
-    "mtime": 1795617004.9954455,
-    "seen": 1795966074.862682,
-    "ast_hash": "9ba15898935de2ae656eb282d9f636fb",
+    "mtime": 1796494335.9853761,
+    "seen": 1796495702.649886,
+    "ast_hash": "6cdd7080169f82da6646813ba1ba14e8",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/scriptlet/main/kor-1.js": {
-    "mtime": 1795617004.9955776,
-    "seen": 1795966074.862682,
-    "ast_hash": "2befe3870d73def0eaaa5892960c4b7d",
+    "mtime": 1796494335.9854946,
+    "seen": 1796495702.649887,
+    "ast_hash": "4c62936df1eb99ce5afb5ecb41dcf504",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/scriptlet/main/ltu-0.js": {
-    "mtime": 1795617004.9956713,
-    "seen": 1795966074.8626828,
-    "ast_hash": "728211ef472d32e5384087ca5464d5f2",
+    "mtime": 1796494335.985591,
+    "seen": 1796495702.649887,
+    "ast_hash": "a4e60c95f5b9c2fcc31357d2dca60792",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/scriptlet/main/lva-0.js": {
-    "mtime": 1795617004.9958477,
-    "seen": 1795966074.862684,
-    "ast_hash": "34009d85c091d2cfa3e91e8789e66214",
+    "mtime": 1796494335.9856865,
+    "seen": 1796495702.649888,
+    "ast_hash": "60e7292b3ff0b7fa68dae12684cc922e",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/scriptlet/main/nld-0.js": {
-    "mtime": 1795617004.9959557,
-    "seen": 1795966074.862684,
-    "ast_hash": "560e74ae21cbe312464307e5baffc778",
+    "mtime": 1796494335.9858024,
+    "seen": 1796495702.649888,
+    "ast_hash": "c7fe39778b9503088a3a862189ca214b",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/scriptlet/main/nor-0.js": {
-    "mtime": 1795617004.9960485,
-    "seen": 1795966074.862685,
-    "ast_hash": "6e681243767d61fa0d4811f8b0395bdf",
+    "mtime": 1796494335.9858987,
+    "seen": 1796495702.649889,
+    "ast_hash": "59c6d6a9335b7fccc9f1ac20e5f823fd",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/scriptlet/main/pol-0.js": {
-    "mtime": 1795617004.9961717,
-    "seen": 1795966074.862685,
-    "ast_hash": "93c54bc2a86e8ac9eb5f1fa32ef8a054",
+    "mtime": 1796494335.9860158,
+    "seen": 1796495702.649889,
+    "ast_hash": "8b5e13f09151a860adbf2ce1cb3fb727",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/scriptlet/main/rou-1.js": {
-    "mtime": 1795617004.9963372,
-    "seen": 1795966074.862686,
-    "ast_hash": "ff39cee900b00f0b457a65a1e5701b87",
+    "mtime": 1796494335.98612,
+    "seen": 1796495702.64989,
+    "ast_hash": "23529c01e69279083be190717361f303",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/scriptlet/main/rus-0.js": {
-    "mtime": 1795617004.9964762,
-    "seen": 1795966074.8626869,
-    "ast_hash": "b8d1c97ea9bb020f232b37f41ca50405",
+    "mtime": 1796494335.9863203,
+    "seen": 1796495702.6498911,
+    "ast_hash": "b12dc90448eb08985085d4a1e475e1e8",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/scriptlet/main/rus-1.js": {
-    "mtime": 1795617004.9966,
-    "seen": 1795966074.8626869,
-    "ast_hash": "15405164cfab91172ae97b87e05e9307",
+    "mtime": 1796494335.9864378,
+    "seen": 1796495702.6498911,
+    "ast_hash": "b414a40ddd2eeb77bb2ccd8bea3d3841",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/scriptlet/main/scriptlet-begin.js": {
-    "mtime": 1795617004.9970937,
-    "seen": 1795966074.862688,
-    "ast_hash": "506ff19d18c56a1dd745339c94208752",
+    "mtime": 1796494335.986758,
+    "seen": 1796495702.649892,
+    "ast_hash": "9adb0c75b9e363ba148157299813be11",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/scriptlet/main/scriptlet-end.js": {
-    "mtime": 1795617004.997152,
-    "seen": 1795966074.862688,
-    "ast_hash": "24585fe5ac16069dded7c374782b0938",
+    "mtime": 1796494335.986852,
+    "seen": 1796495702.649892,
+    "ast_hash": "9811cc424afb1db657dfe458b48fb68e",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/scriptlet/main/spa-1.js": {
-    "mtime": 1795617004.9972887,
-    "seen": 1795966074.862689,
-    "ast_hash": "9d117ebd113e8bbd5d65c06313ea48d6",
+    "mtime": 1796494335.9870245,
+    "seen": 1796495702.649893,
+    "ast_hash": "31a65d7ae56cca72edaae00d16d45805",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/scriptlet/main/swe-1.js": {
-    "mtime": 1795617004.9974046,
-    "seen": 1795966074.86269,
-    "ast_hash": "6104ab81c002bd3ebb23b70626d81274",
+    "mtime": 1796494335.9872584,
+    "seen": 1796495702.649894,
+    "ast_hash": "6a652b16510c1054ed5cc6765b5a96a1",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/scriptlet/main/tha-0.js": {
-    "mtime": 1795617004.9974961,
-    "seen": 1795966074.86269,
-    "ast_hash": "fce8f93cc50f43a4ef954bc6a21bfa36",
+    "mtime": 1796494335.9873936,
+    "seen": 1796495702.649894,
+    "ast_hash": "b9a8af8835ee8b374015a317cdfe916d",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/scriptlet/main/tur-0.js": {
-    "mtime": 1795617004.9976494,
-    "seen": 1795966074.8626912,
-    "ast_hash": "a671e86e236ae42dac81e79d2f6cfc5d",
+    "mtime": 1796494335.9875479,
+    "seen": 1796495702.649895,
+    "ast_hash": "56a82f7f66acae89146a50799832ace5",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/scriptlet/main/ublock-badware.js": {
-    "mtime": 1795617004.9979095,
-    "seen": 1795966074.862692,
-    "ast_hash": "67505f1f5230d992c94bebd658c9957d",
+    "mtime": 1796494335.9876513,
+    "seen": 1796495702.649895,
+    "ast_hash": "a2cf54fe515a17ab98602faa5d0b38c8",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/scriptlet/main/ublock-experimental.js": {
-    "mtime": 1795617004.9980013,
-    "seen": 1795966074.862692,
-    "ast_hash": "b08aff005a63d14f96283931847b77fd",
+    "mtime": 1796494335.987754,
+    "seen": 1796495702.649896,
+    "ast_hash": "7dfacf3ef9fc26e8eb46a127d478a766",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/scriptlet/main/ublock-filters.js": {
-    "mtime": 1795617005.0002754,
-    "seen": 1795966074.862693,
-    "ast_hash": "ea42267a4bd5da0ce206e8aab73249f9",
+    "mtime": 1796494335.9893675,
+    "seen": 1796495702.6498969,
+    "ast_hash": "d511ba2b0588a6c52ab732017c4f7ce4",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/scriptlet/main/ubol-tests.js": {
-    "mtime": 1795617005.000436,
-    "seen": 1795966074.862693,
-    "ast_hash": "bb4971252475b35e594b335c3aebbce7",
+    "mtime": 1796494335.9895957,
+    "seen": 1796495702.6498969,
+    "ast_hash": "cbf43cb35afb7969fb21abb8eb3ad22c",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/scriptlet/main/ukr-0.js": {
-    "mtime": 1795617005.0007122,
-    "seen": 1795966074.8626938,
-    "ast_hash": "3eb72c21861e66f5ef47d49b081732de",
+    "mtime": 1796494335.9897163,
+    "seen": 1796495702.649898,
+    "ast_hash": "4fce7b06f2efcd7fcf985f6b172846b8",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/scriptlet/main/vie-1.js": {
-    "mtime": 1795617005.0008507,
-    "seen": 1795966074.862695,
-    "ast_hash": "0bb42eb97e1d36ff0d54e9e1f71f0982",
+    "mtime": 1796494335.9898522,
+    "seen": 1796495702.649898,
+    "ast_hash": "e728be16f7067050a28dc64ffad726d7",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/specific/adguard-mobile.js": {
@@ -3486,9 +3486,9 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/specific/adguard-mobile.json": {
-    "mtime": 1795617005.0025485,
-    "seen": 1795966074.862696,
-    "ast_hash": "14b8ec1a435690c91bd7de81d3dd7dbb",
+    "mtime": 1796494335.9907546,
+    "seen": 1796495702.649942,
+    "ast_hash": "e2f9cb22348b0afb1e09d7333d7298d2",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/specific/adguard-spyware-url.js": {
@@ -3534,9 +3534,9 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/specific/annoyances-cookies.json": {
-    "mtime": 1795617005.004481,
-    "seen": 1795966074.862701,
-    "ast_hash": "dfe6e34afd0efdbad901a1472795a177",
+    "mtime": 1796494335.9928856,
+    "seen": 1796495702.650215,
+    "ast_hash": "41106b70243ed6f34f064b1d0bca0c4e",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/specific/annoyances-notifications.js": {
@@ -3546,9 +3546,9 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/specific/annoyances-notifications.json": {
-    "mtime": 1795617005.005741,
-    "seen": 1795966074.8627021,
-    "ast_hash": "71cbd102752052997460c564924435cb",
+    "mtime": 1796494335.9931545,
+    "seen": 1796495702.650254,
+    "ast_hash": "9ba02c04c0cb98fbfe28923aa75e52f9",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/specific/annoyances-others.js": {
@@ -3558,9 +3558,9 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/specific/annoyances-others.json": {
-    "mtime": 1795617005.0060573,
-    "seen": 1795966074.862703,
-    "ast_hash": "28ebd5d100594e0d52a752e196c6a5e4",
+    "mtime": 1796494335.9934916,
+    "seen": 1796495702.650294,
+    "ast_hash": "50ac4704437a0b776378c685067960ae",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/specific/annoyances-overlays.js": {
@@ -3570,9 +3570,9 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/specific/annoyances-overlays.json": {
-    "mtime": 1795617005.007585,
-    "seen": 1795966074.862704,
-    "ast_hash": "874d6ec17f870ca5a5299958d0d1b6ea",
+    "mtime": 1796494335.9942143,
+    "seen": 1796495702.650334,
+    "ast_hash": "6f3b1abb6fc0501bb085feebdda06c8c",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/specific/annoyances-social.js": {
@@ -3582,9 +3582,9 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/specific/annoyances-social.json": {
-    "mtime": 1795617005.0081525,
-    "seen": 1795966074.862706,
-    "ast_hash": "de734c3301e0a412a5ee2376b5acb60b",
+    "mtime": 1796494335.9954808,
+    "seen": 1796495702.6503732,
+    "ast_hash": "0aa65556ce55f33e9ac91f8988fcbd65",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/specific/annoyances-widgets.js": {
@@ -3630,9 +3630,9 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/specific/chn-0.json": {
-    "mtime": 1795617005.0103445,
-    "seen": 1795966074.862711,
-    "ast_hash": "fe134c8326bfb01f283f27b645f4e736",
+    "mtime": 1796494335.996338,
+    "seen": 1796495702.650646,
+    "ast_hash": "89f73eff3fc47d9809bc7e0ae1192bd2",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/specific/cze-0.js": {
@@ -3654,9 +3654,9 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/specific/deu-0.json": {
-    "mtime": 1795617005.0115778,
-    "seen": 1795966074.862713,
-    "ast_hash": "5bd544ddff65f160ea6aca156b7d1c16",
+    "mtime": 1796494335.997072,
+    "seen": 1796495702.650761,
+    "ast_hash": "278f224bc4411b2bdc3b38cd2f994c53",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/specific/easylist.js": {
@@ -3666,9 +3666,9 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/specific/easylist.json": {
-    "mtime": 1795617005.0137408,
-    "seen": 1795966074.862714,
-    "ast_hash": "0e202357f54b7be85c5a31feca90732b",
+    "mtime": 1796494335.9983068,
+    "seen": 1796495702.650801,
+    "ast_hash": "bd7f2934e39da64c04873af910d542be",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/specific/easyprivacy.js": {
@@ -3714,9 +3714,9 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/specific/fra-0.json": {
-    "mtime": 1795617005.0157492,
-    "seen": 1795966074.862719,
-    "ast_hash": "1d112086967dfe5c0151957212b9b657",
+    "mtime": 1796494335.998738,
+    "seen": 1796495702.6510699,
+    "ast_hash": "92b33813fd40897455d34c2e54574db1",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/specific/grc-0.js": {
@@ -3726,9 +3726,9 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/specific/grc-0.json": {
-    "mtime": 1795617005.0160847,
-    "seen": 1795966074.862721,
-    "ast_hash": "69cf60f6caae567e1702e2fdeb6d765a",
+    "mtime": 1796494335.9989235,
+    "seen": 1796495702.6511092,
+    "ast_hash": "78e1cd0d2b0515b25a247b21918a37b3",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/specific/hrv-0.js": {
@@ -3750,9 +3750,9 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/specific/hun-0.json": {
-    "mtime": 1795617005.0168376,
-    "seen": 1795966074.862723,
-    "ast_hash": "96db28b07c6e5e2d20148723e0770952",
+    "mtime": 1796494336.0001276,
+    "seen": 1796495702.6512241,
+    "ast_hash": "94065603e007aff8756b80195a162b0f",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/specific/idn-0.js": {
@@ -3762,9 +3762,9 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/specific/idn-0.json": {
-    "mtime": 1795617005.0172155,
-    "seen": 1795966074.862725,
-    "ast_hash": "62c4bd289408e0c61ceb7e37d426f5ea",
+    "mtime": 1796494336.0003834,
+    "seen": 1796495702.651263,
+    "ast_hash": "c9c482fda8eeafdc1536e2c89139c0a5",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/specific/ind-0.js": {
@@ -3774,9 +3774,9 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/specific/ind-0.json": {
-    "mtime": 1795617005.0187387,
-    "seen": 1795966074.862726,
-    "ast_hash": "d117112d237c04a27c1bff7eb9054ace",
+    "mtime": 1796494336.0012188,
+    "seen": 1796495702.6513019,
+    "ast_hash": "ff43dc85a8295d24bb52748bb8af0080",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/specific/irn-0.js": {
@@ -3786,9 +3786,9 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/specific/irn-0.json": {
-    "mtime": 1795617005.019096,
-    "seen": 1795966074.862727,
-    "ast_hash": "a0d7cf6a81a0126507746a0632b03d40",
+    "mtime": 1796494336.0016615,
+    "seen": 1796495702.651341,
+    "ast_hash": "905d4086f25c00e29241a646af47d18d",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/specific/isl-0.js": {
@@ -3810,9 +3810,9 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/specific/isr-0.json": {
-    "mtime": 1795617005.0197399,
-    "seen": 1795966074.862729,
-    "ast_hash": "d928a74d4657d31bf0753e11272c9448",
+    "mtime": 1796494336.0022514,
+    "seen": 1796495702.651456,
+    "ast_hash": "38ca2b6f1f0dd7d0de8890e345c3da94",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/specific/ita-0.js": {
@@ -3834,9 +3834,9 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/specific/jpn-1.json": {
-    "mtime": 1795617005.0214894,
-    "seen": 1795966074.862732,
-    "ast_hash": "a5e7ef1a57552589f2cf7ef54f6b2f65",
+    "mtime": 1796494336.0042806,
+    "seen": 1796495702.651571,
+    "ast_hash": "2f0aa4853d99c673c0656b22f986e4ec",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/specific/kor-1.js": {
@@ -3846,9 +3846,9 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/specific/kor-1.json": {
-    "mtime": 1795617005.0230033,
-    "seen": 1795966074.8627331,
-    "ast_hash": "566a92673397d3ed6e56694250055135",
+    "mtime": 1796494336.0045855,
+    "seen": 1796495702.6516101,
+    "ast_hash": "2b7219f8b9e1ade0b30a743feaf5305a",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/specific/ltu-0.js": {
@@ -3858,9 +3858,9 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/specific/ltu-0.json": {
-    "mtime": 1795617005.0234683,
-    "seen": 1795966074.862734,
-    "ast_hash": "5fa0002bbf57edbb7eba5e2f1bf325a7",
+    "mtime": 1796494336.0047278,
+    "seen": 1796495702.651649,
+    "ast_hash": "7f7142a360121303510ad7a231ad8dbf",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/specific/lva-0.js": {
@@ -3906,9 +3906,9 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/specific/nor-0.json": {
-    "mtime": 1795617005.025178,
-    "seen": 1795966074.8627388,
-    "ast_hash": "98ddc0c02033a210ec1194c911a31beb",
+    "mtime": 1796494336.0049908,
+    "seen": 1796495702.651915,
+    "ast_hash": "d6fcce55da4dda6b3e0836dc603f9e70",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/specific/pol-0.js": {
@@ -3930,9 +3930,9 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/specific/rou-1.json": {
-    "mtime": 1795617005.0262425,
-    "seen": 1795966074.862742,
-    "ast_hash": "138c0bd7e1dcdbc2890b5c901b93cc57",
+    "mtime": 1796494336.0051777,
+    "seen": 1796495702.652031,
+    "ast_hash": "ba28e8f5f6296115bc13848a32b0ff47",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/specific/rus-0.js": {
@@ -3942,9 +3942,9 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/specific/rus-0.json": {
-    "mtime": 1795617005.0285313,
-    "seen": 1795966074.8627431,
-    "ast_hash": "11a798e1061e3a49b10d4d6838fc9349",
+    "mtime": 1796494336.0067637,
+    "seen": 1796495702.6520698,
+    "ast_hash": "9ef922d03bd2cf06c8d9564941a8f71e",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/specific/rus-1.js": {
@@ -3978,9 +3978,9 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/specific/spa-1.json": {
-    "mtime": 1795617005.0303555,
-    "seen": 1795966074.862747,
-    "ast_hash": "5e69f057f273ba8e982888d7bca842cc",
+    "mtime": 1796494336.0077968,
+    "seen": 1796495702.65226,
+    "ast_hash": "0c717f0faf2cb24d72f00309a6da9da4",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/specific/svn-0.js": {
@@ -4002,9 +4002,9 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/specific/swe-1.json": {
-    "mtime": 1795617005.031343,
-    "seen": 1795966074.8627489,
-    "ast_hash": "99bd79824639f6b947942aadbcb66fad",
+    "mtime": 1796494336.008455,
+    "seen": 1796495702.652375,
+    "ast_hash": "f1d843b34f3d78a7d73e0a6de929bc1e",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/specific/tha-0.js": {
@@ -4026,9 +4026,9 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/specific/tur-0.json": {
-    "mtime": 1795617005.0322256,
-    "seen": 1795966074.862751,
-    "ast_hash": "28c43f8f9d18e11e699e619a699088b6",
+    "mtime": 1796494336.00924,
+    "seen": 1796495702.65249,
+    "ast_hash": "3b847d936f169df1b696b64162f566ae",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/specific/ublock-badware.js": {
@@ -4038,9 +4038,9 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/specific/ublock-badware.json": {
-    "mtime": 1795617005.0326164,
-    "seen": 1795966074.862753,
-    "ast_hash": "ed708e388024199ed6d56d019d352963",
+    "mtime": 1796494336.0093567,
+    "seen": 1796495702.652529,
+    "ast_hash": "7acb0465cf42d269757a46a80b9ce214",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/specific/ublock-experimental.js": {
@@ -4062,9 +4062,9 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/specific/ublock-filters.json": {
-    "mtime": 1795617005.0340822,
-    "seen": 1795966074.862755,
-    "ast_hash": "60e0b087fdad33b1d51eafa12a2dc537",
+    "mtime": 1796494336.010233,
+    "seen": 1796495702.652647,
+    "ast_hash": "48e4bb2a7eb1d327aa5dfff447f0cfbf",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/specific/ubol-tests.js": {
@@ -4074,9 +4074,9 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/specific/ubol-tests.json": {
-    "mtime": 1791355005.4385972,
-    "seen": 1795966074.862756,
-    "ast_hash": "dbbe362fda1b7f5038da40c5df8ba532",
+    "mtime": 1796494336.0118575,
+    "seen": 1796495702.652687,
+    "ast_hash": "c3648b3172a111e875f9afe0f42a6ba1",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/specific/ukr-0.js": {
@@ -4098,21 +4098,21 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scripting/specific/vie-1.json": {
-    "mtime": 1795617005.0344741,
-    "seen": 1795966074.862762,
-    "ast_hash": "b07164fb1ba2b36947452361dc676555",
+    "mtime": 1796494336.0119984,
+    "seen": 1796495702.652802,
+    "ast_hash": "2467509a185f1a72ec98c8fabc314409",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/scriptlet-details.json": {
-    "mtime": 1795617005.0346506,
-    "seen": 1795966074.862762,
-    "ast_hash": "3f7fb6c4e9ec0ce060ee8030fe29732c",
+    "mtime": 1796494336.0121644,
+    "seen": 1796495702.6528032,
+    "ast_hash": "7658808907a76734a070b3fdadaf7519",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/strictblock/adguard-mobile.json": {
-    "mtime": 1795617005.0347977,
-    "seen": 1795966074.862763,
-    "ast_hash": "4fc37d12df17f1383ea52b7bf864e39d",
+    "mtime": 1796494336.0123892,
+    "seen": 1796495702.6528041,
+    "ast_hash": "8e8883b3e9bc3d06dbc3883dddc30ae3",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/strictblock/alb-0.json": {
@@ -4128,9 +4128,9 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/strictblock/annoyances-cookies.json": {
-    "mtime": 1795617005.0349107,
-    "seen": 1795966074.862765,
-    "ast_hash": "8495ac412e36689a3e23a012d8eb434c",
+    "mtime": 1796494336.012576,
+    "seen": 1796495702.652877,
+    "ast_hash": "619f6485d87c8d0d26ef67863ab2147f",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/strictblock/annoyances-notifications.json": {
@@ -4170,9 +4170,9 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/strictblock/chn-0.json": {
-    "mtime": 1795617005.036021,
-    "seen": 1795966074.862769,
-    "ast_hash": "48a6f682d8b1b0f3b9cc6f18968afb6e",
+    "mtime": 1796494336.012864,
+    "seen": 1796495702.6530921,
+    "ast_hash": "9a58608c145a54e0f6b0d82ea168ef7f",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/strictblock/cze-0.json": {
@@ -4188,9 +4188,9 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/strictblock/easylist.json": {
-    "mtime": 1795617005.0368605,
-    "seen": 1795966074.862771,
-    "ast_hash": "8d3237a119fb098ae7403ec51dd1c33f",
+    "mtime": 1796494336.0136344,
+    "seen": 1796495702.653163,
+    "ast_hash": "6d55c198d4a778e04f70c8e6344ee8b1",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/strictblock/est-0.json": {
@@ -4200,9 +4200,9 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/strictblock/fra-0.json": {
-    "mtime": 1795617005.0402265,
-    "seen": 1795966074.862772,
-    "ast_hash": "9f809fe1115c00a498b9be7f12c7cbb4",
+    "mtime": 1796494336.0169501,
+    "seen": 1796495702.6531992,
+    "ast_hash": "9d4f8b02adfe7d3a42e6512ab750344b",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/strictblock/grc-0.json": {
@@ -4224,9 +4224,9 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/strictblock/idn-0.json": {
-    "mtime": 1795617005.0403576,
-    "seen": 1795966074.8627741,
-    "ast_hash": "f3e810986feeb9348a3f59c9bf064801",
+    "mtime": 1796494336.0170417,
+    "seen": 1796495702.653305,
+    "ast_hash": "9c3b6338bb2a6794a7ef1d3572ffd4ac",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/strictblock/irn-0.json": {
@@ -4254,9 +4254,9 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/strictblock/jpn-1.json": {
-    "mtime": 1795617005.0412996,
-    "seen": 1795966074.8627782,
-    "ast_hash": "f098ae2065f28167e916ae231f2a1120",
+    "mtime": 1796494336.0173793,
+    "seen": 1796495702.653447,
+    "ast_hash": "15788451600362da860b20552068914d",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/strictblock/kor-1.json": {
@@ -4284,9 +4284,9 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/strictblock/nld-0.json": {
-    "mtime": 1787504196.7870357,
-    "seen": 1795966074.8627799,
-    "ast_hash": "1a15dfde7140e49c9560a375967beed6",
+    "mtime": 1796494336.0174704,
+    "seen": 1796495702.6535869,
+    "ast_hash": "75265e505bb740057dff97e45da39f13",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/strictblock/nor-0.json": {
@@ -4296,21 +4296,21 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/strictblock/pgl.json": {
-    "mtime": 1795617005.041906,
-    "seen": 1795966074.862782,
-    "ast_hash": "3eb4899be7112d3ca5265d45e8390900",
+    "mtime": 1796494336.0176392,
+    "seen": 1796495702.653623,
+    "ast_hash": "349240d06055c6e3b69a71f0dd0b27fa",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/strictblock/pol-0.json": {
-    "mtime": 1795617005.042032,
-    "seen": 1795966074.862782,
-    "ast_hash": "cb5020e3b22d2bf94d9af2479d1018af",
+    "mtime": 1796494336.0177395,
+    "seen": 1796495702.653623,
+    "ast_hash": "be181aca1d18d80aeae896dd5c866b27",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/strictblock/pol-3.json": {
-    "mtime": 1795617005.0450096,
-    "seen": 1795966074.862783,
-    "ast_hash": "63ef15338119bc190b53114c9d187aa0",
+    "mtime": 1796494336.0198684,
+    "seen": 1796495702.653624,
+    "ast_hash": "2ce6b310077c970f2bf3a4c8b28392b9",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/strictblock/rou-1.json": {
@@ -4338,9 +4338,9 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/strictblock/spa-1.json": {
-    "mtime": 1795617005.045455,
-    "seen": 1795966074.862786,
-    "ast_hash": "315869b313222751f39eb734d3d29b6f",
+    "mtime": 1796494336.0199695,
+    "seen": 1796495702.6537678,
+    "ast_hash": "49d050d7abc09bc6326783ad71c78221",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/strictblock/svn-0.json": {
@@ -4350,9 +4350,9 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/strictblock/swe-1.json": {
-    "mtime": 1795617005.0456235,
-    "seen": 1795966074.862787,
-    "ast_hash": "08063506a78fe8ef8e442fd9529eeff4",
+    "mtime": 1796494336.0200665,
+    "seen": 1796495702.653804,
+    "ast_hash": "04bfa7eea6f249a1d14ceae652d0b9db",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/strictblock/tha-0.json": {
@@ -4362,39 +4362,39 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/strictblock/tur-0.json": {
-    "mtime": 1795617005.045761,
-    "seen": 1795966074.8627882,
-    "ast_hash": "1e1951cf031b7347c36c078a3dc2b9ca",
+    "mtime": 1796494336.0201433,
+    "seen": 1796495702.6538398,
+    "ast_hash": "6a5ae5057275dcc4c959d634bcf9337a",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/strictblock/ublock-badware.json": {
-    "mtime": 1795617005.0463445,
-    "seen": 1795966074.8627892,
-    "ast_hash": "58c52dd05f39aa459744be1ab686c7be",
+    "mtime": 1796494336.0205235,
+    "seen": 1796495702.6538408,
+    "ast_hash": "692ab0cff593c70d88ad7bfd87bed5d0",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/strictblock/ublock-filters.json": {
-    "mtime": 1795617005.0464828,
-    "seen": 1795966074.8627892,
-    "ast_hash": "4968d09d06401cf21fdf486514110b1c",
+    "mtime": 1796494336.0206378,
+    "seen": 1796495702.6538408,
+    "ast_hash": "8f891e4747f732945380c2b65844262a",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/strictblock/ukr-0.json": {
-    "mtime": 1795617005.0466263,
-    "seen": 1795966074.8627899,
-    "ast_hash": "e174f00ac545924798a37133a92a3a78",
+    "mtime": 1796494336.0207658,
+    "seen": 1796495702.653842,
+    "ast_hash": "6ef4283c178784ce861418ee6b8ba0e1",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/strictblock/urlhaus-full.json": {
-    "mtime": 1795617005.046745,
-    "seen": 1795966074.8627908,
-    "ast_hash": "d1ffa10bd9529221a8b23135ebb718c4",
+    "mtime": 1796494336.020857,
+    "seen": 1796495702.653843,
+    "ast_hash": "3afd5ef217cc52dfa14849d5150bca64",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/strictblock/vie-1.json": {
-    "mtime": 1795617005.046855,
-    "seen": 1795966074.8627908,
-    "ast_hash": "729aa994305204557a32a702a5aabd5d",
+    "mtime": 1796494336.0209434,
+    "seen": 1796495702.653843,
+    "ast_hash": "ace71405aa3b3a2f5d9547d15e27012e",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/urlskip/annoyances-overlays.json": {
@@ -4614,9 +4614,9 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/docs/tests/test-filters.js": {
-    "mtime": 1787504196.8026092,
-    "seen": 1795966074.862813,
-    "ast_hash": "bc8f96f8f573ef3b72811d3ac347e38f",
+    "mtime": 1796494336.0212495,
+    "seen": 1796495702.6550348,
+    "ast_hash": "8718838d7b169210f5e6e1ab483a7a74",
     "semantic_hash": ""
   },
   "shared/uBOL-home/eslint.config.mjs": {
@@ -9240,15 +9240,15 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/uBlock/platform/chromium/manifest.json": {
-    "mtime": 1795617005.251359,
-    "seen": 1795966074.86337,
-    "ast_hash": "842f1c6533e5756720de3f217d29f78b",
+    "mtime": 1796494336.1211731,
+    "seen": 1796495702.6867242,
+    "ast_hash": "24a1fc9a4d684df190471d8fa6b15512",
     "semantic_hash": ""
   },
   "shared/uBOL-home/uBlock/platform/chromium/vapi-background-ext.js": {
-    "mtime": 1795617005.251723,
-    "seen": 1795966074.863371,
-    "ast_hash": "bec6a2d5c9e3c60fd9d8f838f6f6d3c5",
+    "mtime": 1796494336.1213884,
+    "seen": 1796495702.6867251,
+    "ast_hash": "3c417a28696b2aa41973b9855dd6d1c8",
     "semantic_hash": ""
   },
   "shared/uBOL-home/uBlock/platform/chromium/vapi-scripting.js": {
@@ -9270,27 +9270,27 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/uBlock/platform/common/vapi-background.js": {
-    "mtime": 1795617005.2522428,
-    "seen": 1795966074.863373,
-    "ast_hash": "78c9fb7792d34bb42f212276fe665f22",
+    "mtime": 1796494336.121573,
+    "seen": 1796495702.686854,
+    "ast_hash": "3a7ff1d91108ead1fecfa4bb91a589cc",
     "semantic_hash": ""
   },
   "shared/uBOL-home/uBlock/platform/common/vapi-client.js": {
-    "mtime": 1795617005.2524083,
-    "seen": 1795966074.863374,
-    "ast_hash": "22cccf48487531ac19856df7611d23f3",
+    "mtime": 1796494336.1218164,
+    "seen": 1796495702.6868548,
+    "ast_hash": "70fa176816194c37b61ee72fe0c92c14",
     "semantic_hash": ""
   },
   "shared/uBOL-home/uBlock/platform/common/vapi-common.js": {
-    "mtime": 1795617005.2525249,
-    "seen": 1795966074.8633752,
-    "ast_hash": "2fd37db849fb04cf2ecf0b2368231a4a",
+    "mtime": 1796494336.1220934,
+    "seen": 1796495702.686856,
+    "ast_hash": "5b289cb84de839bb4001dd38bf8b7190",
     "semantic_hash": ""
   },
   "shared/uBOL-home/uBlock/platform/common/vapi-contexts.js": {
-    "mtime": 1795617005.2526104,
-    "seen": 1795966074.8633752,
-    "ast_hash": "ff4a2bc9dbf8834dd054eb4b1f2fcb7e",
+    "mtime": 1796494336.1222215,
+    "seen": 1796495702.686856,
+    "ast_hash": "129a7867532039e4e15cf7caea862150",
     "semantic_hash": ""
   },
   "shared/uBOL-home/uBlock/platform/common/vapi.js": {
@@ -9318,9 +9318,9 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/uBlock/platform/firefox/vapi-background-ext.js": {
-    "mtime": 1795617005.2528255,
-    "seen": 1795966074.8633778,
-    "ast_hash": "af805cbd860def49422f06d28fa00a9d",
+    "mtime": 1796494336.1224434,
+    "seen": 1796495702.687016,
+    "ast_hash": "e9dccb18843bc4eb407b638ce5494045",
     "semantic_hash": ""
   },
   "shared/uBOL-home/uBlock/platform/firefox/vapi-scripting.js": {
@@ -9906,9 +9906,9 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/uBlock/platform/mv3/extension/js/filter-manager.js": {
-    "mtime": 1791355005.6566484,
-    "seen": 1795966074.863441,
-    "ast_hash": "e0cb8f6ef12559a14aa5af104e0ca2c6",
+    "mtime": 1796494336.1226997,
+    "seen": 1796495702.6916869,
+    "ast_hash": "6c2f02cb7798df19d96a304b409411f2",
     "semantic_hash": ""
   },
   "shared/uBOL-home/uBlock/platform/mv3/extension/js/imported-lists.js": {
@@ -10386,9 +10386,9 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/uBlock/platform/opera/manifest.json": {
-    "mtime": 1787504224.9081674,
-    "seen": 1795966074.863491,
-    "ast_hash": "a1bcac043cc1ebe18cde6a05448cafa3",
+    "mtime": 1796494336.2952018,
+    "seen": 1796495702.6954749,
+    "ast_hash": "200d5c31b43de800c45e91a8b8c72aae",
     "semantic_hash": ""
   },
   "shared/uBOL-home/uBlock/platform/thunderbird/manifest.json": {
@@ -11172,9 +11172,9 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/uBlock/src/js/messaging.js": {
-    "mtime": 1795617005.4831877,
-    "seen": 1795966074.863573,
-    "ast_hash": "eff6c2896815d1b3ec10a38ddc3d2668",
+    "mtime": 1796494336.3692293,
+    "seen": 1796495702.70079,
+    "ast_hash": "c321c5ebfc945ce0a63f8fa1c28e3bd3",
     "semantic_hash": ""
   },
   "shared/uBOL-home/uBlock/src/js/mrucache.js": {
@@ -11184,9 +11184,9 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/uBlock/src/js/pagestore.js": {
-    "mtime": 1795617005.4833586,
-    "seen": 1795966074.863574,
-    "ast_hash": "4089e1319344cdabcf9ccd548dfbd89e",
+    "mtime": 1796494336.3694158,
+    "seen": 1796495702.7008262,
+    "ast_hash": "7704c9b4aecb9bd331cb36f352bb52b6",
     "semantic_hash": ""
   },
   "shared/uBOL-home/uBlock/src/js/popup-fenix.js": {
@@ -11202,15 +11202,15 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/uBlock/src/js/redirect-engine.js": {
-    "mtime": 1795617005.4838595,
-    "seen": 1795966074.8635762,
-    "ast_hash": "be2fd58300c0a65ef21d218fe698ead1",
+    "mtime": 1796494336.3695714,
+    "seen": 1796495702.700898,
+    "ast_hash": "23186cae2d377b381808b96a25cb8b88",
     "semantic_hash": ""
   },
   "shared/uBOL-home/uBlock/src/js/redirect-resources.js": {
-    "mtime": 1795617005.4839816,
-    "seen": 1795966074.8635762,
-    "ast_hash": "1f9ad4066c797bdead4711fc7c5b0efb",
+    "mtime": 1796494336.3698037,
+    "seen": 1796495702.700898,
+    "ast_hash": "a014ad948bcff69ccf1ddc1af9393a25",
     "semantic_hash": ""
   },
   "shared/uBOL-home/uBlock/src/js/regex-analyzer.js": {
@@ -11454,9 +11454,9 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/uBlock/src/js/scriptlet-filtering.js": {
-    "mtime": 1795617005.4857998,
-    "seen": 1795966074.863601,
-    "ast_hash": "f9e5ab286585d9f9c47d4022d6564e0d",
+    "mtime": 1796494336.3700242,
+    "seen": 1796495702.702402,
+    "ast_hash": "7777498aa6dfb04a80952c5e23d3e8f9",
     "semantic_hash": ""
   },
   "shared/uBOL-home/uBlock/src/js/scriptlet.template.js": {
@@ -11490,9 +11490,9 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/uBlock/src/js/scriptlets/dom-inspector.js": {
-    "mtime": 1787504224.948121,
-    "seen": 1795966074.863605,
-    "ast_hash": "d9c779e48132f3ad3ec3ad297173d12d",
+    "mtime": 1796494336.3701944,
+    "seen": 1796495702.70259,
+    "ast_hash": "aeba7ad24976b18279e9e83cb49724f9",
     "semantic_hash": ""
   },
   "shared/uBOL-home/uBlock/src/js/scriptlets/dom-survey-elements.js": {
@@ -11508,9 +11508,9 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/uBlock/src/js/scriptlets/epicker.js": {
-    "mtime": 1795617005.4863195,
-    "seen": 1795966074.863607,
-    "ast_hash": "2ea9eff26cbee85d0be299e882654b53",
+    "mtime": 1796494336.3703523,
+    "seen": 1796495702.702668,
+    "ast_hash": "4c7209507c8a7aa3b4ca95cb90884440",
     "semantic_hash": ""
   },
   "shared/uBOL-home/uBlock/src/js/scriptlets/load-3p-css.js": {
@@ -11574,9 +11574,9 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/uBlock/src/js/start.js": {
-    "mtime": 1795617005.486562,
-    "seen": 1795966074.863613,
-    "ast_hash": "851d2025159d3f671b0a2b7c48c0a723",
+    "mtime": 1796494336.3706007,
+    "seen": 1796495702.703048,
+    "ast_hash": "37b314e65601a4d93e426d31570161a6",
     "semantic_hash": ""
   },
   "shared/uBOL-home/uBlock/src/js/static-dnr-filtering.js": {
@@ -11616,9 +11616,9 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/uBlock/src/js/storage.js": {
-    "mtime": 1795617005.4874086,
-    "seen": 1795966074.8636181,
-    "ast_hash": "dd0d57bb20caeca9eb268c3a4e330573",
+    "mtime": 1796494336.3707664,
+    "seen": 1796495702.703258,
+    "ast_hash": "f58981c981e64df7b27a72bd97f46d54",
     "semantic_hash": ""
   },
   "shared/uBOL-home/uBlock/src/js/support.js": {
@@ -11628,9 +11628,9 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/uBlock/src/js/tab.js": {
-    "mtime": 1795617005.4878812,
-    "seen": 1795966074.863619,
-    "ast_hash": "9313d26ac3f779504db1c612775594c9",
+    "mtime": 1796494336.3708925,
+    "seen": 1796495702.7032928,
+    "ast_hash": "7935821762213cc941b03d1678491981",
     "semantic_hash": ""
   },
   "shared/uBOL-home/uBlock/src/js/tasks.js": {
@@ -11658,9 +11658,9 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/uBlock/src/js/traffic.js": {
-    "mtime": 1795617005.4882932,
-    "seen": 1795966074.863622,
-    "ast_hash": "c897a867248b871ac7e94e1d1b32479c",
+    "mtime": 1796494336.3710403,
+    "seen": 1796495702.703435,
+    "ast_hash": "0ec4ff7c1e9d96dac7b72d3f4ed398d9",
     "semantic_hash": ""
   },
   "shared/uBOL-home/uBlock/src/js/trusted-sites.js": {
@@ -11676,9 +11676,9 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/uBlock/src/js/ublock.js": {
-    "mtime": 1795617005.4887338,
-    "seen": 1795966074.8636239,
-    "ast_hash": "9603395ee22e4407b70e7c189e7fab91",
+    "mtime": 1796494336.3711836,
+    "seen": 1796495702.7035048,
+    "ast_hash": "c6ffea7d7a6f9ad4edab97e78df0b9b2",
     "semantic_hash": ""
   },
   "shared/uBOL-home/uBlock/src/js/uri-utils.js": {
@@ -12276,9 +12276,9 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/log.txt": {
-    "mtime": 1795617004.9240189,
-    "seen": 1795966074.863774,
-    "ast_hash": "ab5689edb818b5f8920b9b01c1215a55",
+    "mtime": 1796494335.9464912,
+    "seen": 1796495702.707208,
+    "ast_hash": "089c6082113fa4df65c8e30a68b29439",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/matched-rules.html": {
@@ -12372,15 +12372,15 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/docs/tests/test-filters.html": {
-    "mtime": 1787504196.8025568,
-    "seen": 1795966074.8637838,
-    "ast_hash": "390b7c1be18f898f7552ce882c990631",
+    "mtime": 1796494336.0211473,
+    "seen": 1796495702.707672,
+    "ast_hash": "26b72f13c8aab5578c0e30094041ba2d",
     "semantic_hash": ""
   },
   "shared/uBOL-home/docs/tests/test-filters.txt": {
-    "mtime": 1787504196.802685,
-    "seen": 1795966074.8637838,
-    "ast_hash": "d96a848923f5634414de23b96ed69fe4",
+    "mtime": 1796494336.021346,
+    "seen": 1796495702.707673,
+    "ast_hash": "68187ee556ee088d3d9aff425037bb81",
     "semantic_hash": ""
   },
   "shared/uBOL-home/firefox/LICENSE.txt": {
@@ -12462,9 +12462,9 @@
     "semantic_hash": ""
   },
   "shared/uBOL-home/uBlock/CHANGELOG.md": {
-    "mtime": 1795617005.2483737,
-    "seen": 1795966074.863795,
-    "ast_hash": "467db43ff600c6fcf2ebea0bd117fbed",
+    "mtime": 1796494336.12022,
+    "seen": 1796495702.708089,
+    "ast_hash": "e10426255f63ccf3f4b42f432fb65708",
     "semantic_hash": ""
   },
   "shared/uBOL-home/uBlock/CONTRIBUTING.md": {
@@ -20840,25 +20840,25 @@
   "shared/uBOL-home/chromium/rulesets/main/easylist.json": {
     "mtime": 1795617004.9411974,
     "seen": 1795966255.899595,
-    "ast_hash": "c2fb6a71da1da8d94088af2aa1d654d6",
+    "ast_hash": "",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/main/easyprivacy.json": {
     "mtime": 1795617004.9454775,
     "seen": 1795966255.899596,
-    "ast_hash": "8ae66da83fc9d3ecf149f37329c50fc3",
+    "ast_hash": "",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/main/ublock-filters.json": {
     "mtime": 1795617004.9709318,
     "seen": 1795966255.899619,
-    "ast_hash": "cbab7069734db6e9ea8416200e9b25fd",
+    "ast_hash": "",
     "semantic_hash": ""
   },
   "shared/uBOL-home/chromium/rulesets/strictblock/easyprivacy.json": {
     "mtime": 1795617005.039711,
     "seen": 1795966255.899843,
-    "ast_hash": "b630224eae01ea8fd13eb82a75402884",
+    "ast_hash": "",
     "semantic_hash": ""
   },
   "shared/uBOL-home/firefox/rulesets/main/default.json": {
@@ -20880,15 +20880,33 @@
     "semantic_hash": ""
   },
   "isowebapps/Services/WebKit/CapsuleWebViewHostView.swift": {
-    "mtime": 1796468967.4077237,
-    "seen": 1796469341.549794,
-    "ast_hash": "5c7b24e47c5fb1c89c79bfcd7c11d5b5",
+    "mtime": 1796494901.8298085,
+    "seen": 1796495702.6370828,
+    "ast_hash": "8b99fd3359f8a62274ed1df0c96319cf",
     "semantic_hash": ""
   },
   "isowebapps/Services/WebKit/NavigationBackCachePolicy.swift": {
-    "mtime": 1796468715.701802,
-    "seen": 1796469341.549797,
-    "ast_hash": "b7ceefbb99825c19ef2c0284e058b1cc",
+    "mtime": 1796494901.8265722,
+    "seen": 1796495702.637147,
+    "ast_hash": "b55c0b3adfee9ccbe8ffd49977d43a75",
+    "semantic_hash": ""
+  },
+  "shared/uBOL-home/uBlock/platform/common/vapi-network.js": {
+    "mtime": 1796494336.122296,
+    "seen": 1796495702.686857,
+    "ast_hash": "e9e7913df22b4382691e2544b99b2a08",
+    "semantic_hash": ""
+  },
+  "shared/uBOL-home/uBlock/src/web_accessible_resources/fundingchoices-reject.js": {
+    "mtime": 1796494336.3712633,
+    "seen": 1796495702.705101,
+    "ast_hash": "e851a3be1f289658292814fe842cc605",
+    "semantic_hash": ""
+  },
+  "shared/uBOL-home/uBlock/src/web_accessible_resources/transcend-reject.js": {
+    "mtime": 1796494336.3714437,
+    "seen": 1796495702.705984,
+    "ast_hash": "d263e31040973ff9e51d25ca1798f399",
     "semantic_hash": ""
   },
   "shared/uBOL-home/package-lock.json": {

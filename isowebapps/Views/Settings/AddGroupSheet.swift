@@ -6,6 +6,7 @@ struct AddGroupSheet: View {
     @Environment(\.modelContext) private var modelContext
     
     @Query(sort: \WebAppItem.displayOrder) private var allApps: [WebAppItem]
+    @Query(sort: \WebAppGroup.displayOrder) private var allGroups: [WebAppGroup]
     
     @State private var groupName: String = ""
     @State private var selectedAppIDs: Set<UUID> = []
@@ -76,10 +77,18 @@ struct AddGroupSheet: View {
     }
     
     private func createGroup() {
-        let newGroup = WebAppGroup(name: groupName.trimmingCharacters(in: .whitespaces))
+        let appsToGroup = allApps.filter { selectedAppIDs.contains($0.id) }
+        let fallbackOrder = (allGroups.map(\.displayOrder) + allApps.filter { $0.group == nil }.map(\.displayOrder))
+            .max()
+            .map { $0 + 1 } ?? 0
+        let targetOrder = appsToGroup.map(\.displayOrder).min() ?? fallbackOrder
+
+        let newGroup = WebAppGroup(
+            name: groupName.trimmingCharacters(in: .whitespaces),
+            displayOrder: targetOrder
+        )
         modelContext.insert(newGroup)
         
-        let appsToGroup = allApps.filter { selectedAppIDs.contains($0.id) }
         for app in appsToGroup {
             app.group = newGroup
         }

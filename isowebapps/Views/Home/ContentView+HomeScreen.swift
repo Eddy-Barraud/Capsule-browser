@@ -17,7 +17,7 @@ struct HomeScreenLayoutSnapshot {
     let uniqueGroups: [WebAppGroup]
     let itemsByGroupID: [UUID: [WebAppItem]]
     let standaloneApps: [WebAppItem]
-    let standaloneGridItems: [HomeGridItem]
+    let homeGridItems: [HomeGridItem]
     let readingListEntries: [SavedURLEntry]
     let historyEntries: [SavedURLEntry]
     let capsulesByID: [UUID: WebAppItem]
@@ -32,11 +32,11 @@ extension ContentView {
         #endif
     }
     
-    private var standaloneBentoLayout: HomeBentoGridLayout {
+    private var homeBentoLayout: HomeBentoGridLayout {
         #if os(macOS)
-        HomeBentoGridLayout(minColumnWidth: 360, horizontalSpacing: 24, verticalSpacing: 24)
+        HomeBentoGridLayout(minColumnWidth: 360, horizontalSpacing: 20, verticalSpacing: 16)
         #else
-        HomeBentoGridLayout(minColumnWidth: nil, horizontalSpacing: 20, verticalSpacing: 20)
+        HomeBentoGridLayout(minColumnWidth: nil, horizontalSpacing: 16, verticalSpacing: 14)
         #endif
     }
 
@@ -161,38 +161,43 @@ extension ContentView {
             }
         }
         
-        var rawGridItems = standaloneApps.map { HomeGridItem.app($0) }
+        var rawGridItems: [HomeGridItem] = uniqueGroups.map { HomeGridItem.group($0) } + standaloneApps.map { HomeGridItem.app($0) }
         if isReadingListEnabled {
             rawGridItems.append(.urlList(.readingList))
         }
         if isHistoryEnabled {
             rawGridItems.append(.urlList(.history))
         }
-        let standaloneGridItems = rawGridItems.sorted { lhs, rhs in
-            let orderLHS: Int = switch lhs {
-            case .app(let a): a.displayOrder
-            case .group(let g): g.displayOrder
-            case .urlList(.readingList): readingListDisplayOrder
-            case .urlList(.history): historyDisplayOrder
-            }
-            let orderRHS: Int = switch rhs {
-            case .app(let a): a.displayOrder
-            case .group(let g): g.displayOrder
-            case .urlList(.readingList): readingListDisplayOrder
-            case .urlList(.history): historyDisplayOrder
-            }
-            return orderLHS < orderRHS
-        }
+        let homeGridItems = HomeGridItem.sortUnified(
+            rawGridItems,
+            readingListOrder: readingListDisplayOrder,
+            historyOrder: historyDisplayOrder
+        )
         
         return HomeScreenLayoutSnapshot(
             uniqueGroups: uniqueGroups,
             itemsByGroupID: itemsByGroupID,
             standaloneApps: standaloneApps,
-            standaloneGridItems: standaloneGridItems,
+            homeGridItems: homeGridItems,
             readingListEntries: readingListEntries,
             historyEntries: historyEntries,
             capsulesByID: capsulesByID
         )
+    }
+
+    func migrateUnifiedHomeOrderIfNeeded() {
+        let snapshot = computeHomeLayoutSnapshot()
+        let didMigrate = HomeGridItem.migrateLegacyOrderIfNeeded(
+            groups: snapshot.uniqueGroups,
+            standaloneApps: snapshot.standaloneApps,
+            isReadingListEnabled: isReadingListEnabled,
+            isHistoryEnabled: isHistoryEnabled,
+            readingListOrder: readingListDisplayOrder,
+            historyOrder: historyDisplayOrder
+        )
+        if didMigrate {
+            try? modelContext.save()
+        }
     }
     
     var homeScreenView: some View {
@@ -200,9 +205,8 @@ extension ContentView {
             ZStack(alignment: .bottom) {
                 ScrollView {
                     let snapshot = computeHomeLayoutSnapshot()
-                    let uniqueGroups = snapshot.uniqueGroups
-                    let standaloneGridItems = snapshot.standaloneGridItems
-                    VStack(alignment: .leading, spacing: 24) {
+                    let homeGridItems = snapshot.homeGridItems
+                    VStack(alignment: .leading, spacing: 16) {
                         if isInitializing && webApps.isEmpty && webAppGroups.isEmpty {
                             VStack(spacing: 24) {
                                 Spacer(minLength: 120)
@@ -214,19 +218,31 @@ extension ContentView {
                                 Spacer()
                             }
                             .frame(maxWidth: .infinity)
-                        } else if uniqueGroups.isEmpty && standaloneGridItems.isEmpty {
+                        } else if homeGridItems.isEmpty {
                             emptyStateView
                         } else {
-                            VStack(alignment: .leading, spacing: 24) {
-                                if !uniqueGroups.isEmpty {
-                                    let groupItems = uniqueGroups.map { HomeGridItem.group($0) }
-                                    LazyVGrid(columns: columns, spacing: 24) {
-                                        ForEach(uniqueGroups) { group in
-                                            let item = HomeGridItem.group(group)
+                            homeBentoLayout {
+                                ForEach(homeGridItems) { item in
+                                    let isItemCollapsed: Bool = switch item {
+                                    case .group(let group): collapsedGroupIDs.contains(group.id)
+                                    case .urlList(let kind): isURLListCollapsed(kind)
+                                    case .app: false
+                                    }
+                                    let usesNaturalHeight: Bool = switch item {
+                                    case .group: !isItemCollapsed
+                                    case .app, .urlList: false
+                                    }
+                                    let rowSpan: Int = switch item {
+                                    case .urlList: isItemCollapsed ? 1 : 2
+                                    case .app, .group: 1
+                                    }
+                                    Group {
+                                        switch item {
+                                        case .group(let group):
                                             WebAppGroupTileView(
                                                 group: group,
                                                 resolvedItems: snapshot.itemsByGroupID[group.id] ?? [],
-                                                isCollapsed: collapsedGroupIDs.contains(group.id),
+                                                isCollapsed: isItemCollapsed,
                                                 onToggleCollapse: {
                                                     toggleGroupCollapsed(group.id)
                                                 },
@@ -252,12 +268,32 @@ extension ContentView {
                                                     isShowingDeleteGroupConfirmation = true
                                                 }
                                             )
-                                            .reorderable(
-                                                item: item,
-                                                items: groupItems,
-                                                isEnabled: isDragDropEnabled,
-                                                draggingItem: $draggingItem,
-                                                modelContext: modelContext
+                                            #if os(iOS)
+                                            .onLongPressGesture {
+                                                let impact = UIImpactFeedbackGenerator(style: .medium)
+                                                impact.impactOccurred()
+                                                withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
+                                                    isReordering = true
+                                                }
+                                            }
+                                            #endif
+                                        case .app(let app):
+                                            WebAppTileView(
+                                                app: app,
+                                                onStart: {
+                                                    openCapsule(app, clearLastOpenedURL: true)
+                                                },
+                                                onResume: {
+                                                    openCapsule(app, clearLastOpenedURL: false)
+                                                },
+                                                onClearData: {
+                                                    itemToClearData = app
+                                                    isShowingClearConfirmation = true
+                                                },
+                                                onDelete: {
+                                                    itemToDelete = app
+                                                    isShowingDeleteConfirmation = true
+                                                }
                                             )
                                             #if os(iOS)
                                             .onLongPressGesture {
@@ -268,102 +304,55 @@ extension ContentView {
                                                 }
                                             }
                                             #endif
-                                        }
-                                    }
-                                }
-                                
-                                if !standaloneGridItems.isEmpty {
-                                    standaloneBentoLayout {
-                                        ForEach(standaloneGridItems) { item in
-                                            let isItemCollapsed: Bool = switch item {
-                                            case .urlList(let kind): isURLListCollapsed(kind)
-                                            case .app, .group: false
-                                            }
-                                            let rowSpan: Int = switch item {
-                                            case .urlList: isItemCollapsed ? 1 : 2
-                                            case .app, .group: 1
-                                            }
-                                            Group {
-                                                switch item {
-                                                case .app(let app):
-                                                    WebAppTileView(
-                                                        app: app,
-                                                        onStart: {
-                                                            openCapsule(app, clearLastOpenedURL: true)
-                                                        },
-                                                        onResume: {
-                                                            openCapsule(app, clearLastOpenedURL: false)
-                                                        },
-                                                        onClearData: {
-                                                            itemToClearData = app
-                                                            isShowingClearConfirmation = true
-                                                        },
-                                                        onDelete: {
-                                                            itemToDelete = app
-                                                            isShowingDeleteConfirmation = true
-                                                        }
-                                                    )
+                                        case .urlList(let kind):
+                                            SavedURLListCardView(
+                                                kind: kind,
+                                                entries: kind == .readingList ? snapshot.readingListEntries : snapshot.historyEntries,
+                                                capsuleInfoForID: { capsuleID in
+                                                    guard let capsuleID, let capsule = snapshot.capsulesByID[capsuleID] else {
+                                                        return (nil, nil)
+                                                    }
+                                                    return (capsule.name, capsule.iconData)
+                                                },
+                                                isReordering: isReordering,
+                                                isCollapsed: isItemCollapsed,
+                                                onToggleCollapse: {
+                                                    toggleURLListCollapsed(kind)
+                                                },
+                                                onSelectEntry: { entry in
+                                                    openSavedURLEntry(entry)
+                                                },
+                                                onDeleteEntry: { entry in
+                                                    withAnimation {
+                                                        BrowsingListsManager.shared.removeEntry(entry, in: modelContext)
+                                                    }
+                                                },
+                                                onRequestClearAll: {
+                                                    urlListKindToClear = kind
+                                                    isShowingClearURLListConfirmation = true
+                                                },
+                                                onHeaderLongPress: {
                                                     #if os(iOS)
-                                                    .onLongPressGesture {
-                                                        let impact = UIImpactFeedbackGenerator(style: .medium)
-                                                        impact.impactOccurred()
-                                                        withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
-                                                            isReordering = true
-                                                        }
+                                                    let impact = UIImpactFeedbackGenerator(style: .medium)
+                                                    impact.impactOccurred()
+                                                    withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
+                                                        isReordering = true
                                                     }
                                                     #endif
-                                                case .urlList(let kind):
-                                                    SavedURLListCardView(
-                                                        kind: kind,
-                                                        entries: kind == .readingList ? snapshot.readingListEntries : snapshot.historyEntries,
-                                                        capsuleInfoForID: { capsuleID in
-                                                            guard let capsuleID, let capsule = snapshot.capsulesByID[capsuleID] else {
-                                                                return (nil, nil)
-                                                            }
-                                                            return (capsule.name, capsule.iconData)
-                                                        },
-                                                        isReordering: isReordering,
-                                                        isCollapsed: isItemCollapsed,
-                                                        onToggleCollapse: {
-                                                            toggleURLListCollapsed(kind)
-                                                        },
-                                                        onSelectEntry: { entry in
-                                                            openSavedURLEntry(entry)
-                                                        },
-                                                        onDeleteEntry: { entry in
-                                                            withAnimation {
-                                                                BrowsingListsManager.shared.removeEntry(entry, in: modelContext)
-                                                            }
-                                                        },
-                                                        onRequestClearAll: {
-                                                            urlListKindToClear = kind
-                                                            isShowingClearURLListConfirmation = true
-                                                        },
-                                                        onHeaderLongPress: {
-                                                            #if os(iOS)
-                                                            let impact = UIImpactFeedbackGenerator(style: .medium)
-                                                            impact.impactOccurred()
-                                                            withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
-                                                                isReordering = true
-                                                            }
-                                                            #endif
-                                                        }
-                                                    )
-                                                case .group:
-                                                    EmptyView()
                                                 }
-                                            }
-                                            .bentoGridRowSpan(rowSpan)
-                                            .bentoGridCollapsed(isItemCollapsed)
-                                            .reorderable(
-                                                item: item,
-                                                items: standaloneGridItems,
-                                                isEnabled: isDragDropEnabled,
-                                                draggingItem: $draggingItem,
-                                                modelContext: modelContext
                                             )
                                         }
                                     }
+                                    .bentoGridRowSpan(rowSpan)
+                                    .bentoGridCollapsed(isItemCollapsed)
+                                    .bentoGridNaturalHeight(usesNaturalHeight)
+                                    .reorderable(
+                                        item: item,
+                                        items: homeGridItems,
+                                        isEnabled: isDragDropEnabled,
+                                        draggingItem: $draggingItem,
+                                        modelContext: modelContext
+                                    )
                                 }
                             }
                             .padding(.horizontal, 20)

@@ -17,11 +17,30 @@ nonisolated struct BentoCellPlacement: Equatable, Sendable {
     let rowSpan: Int
 }
 
+/// Describes a resolved 2D masonry frame for a single item in `HomeBentoGridLayout`.
+nonisolated struct BentoItemFrame: Equatable, Sendable {
+    let col: Int
+    let y: CGFloat
+    let height: CGFloat
+}
+
+/// Input sizing metadata per item for `HomeBentoGridLayout.computeMasonryFrames`.
+nonisolated struct BentoItemSizing: Equatable, Sendable {
+    let rowSpan: Int
+    let isCollapsed: Bool
+    let usesNaturalHeight: Bool
+    let measuredHeight: CGFloat
+}
+
 private struct BentoGridRowSpanKey: nonisolated LayoutValueKey {
     static let defaultValue: Int = 1
 }
 
 private struct BentoGridCollapsedKey: nonisolated LayoutValueKey {
+    static let defaultValue: Bool = false
+}
+
+private struct BentoGridNaturalHeightKey: nonisolated LayoutValueKey {
     static let defaultValue: Bool = false
 }
 
@@ -31,26 +50,27 @@ extension View {
         layoutValue(key: BentoGridRowSpanKey.self, value: max(1, span))
     }
 
-    /// Marks whether this item is collapsed into a compact ribbon inside `HomeBentoGridLayout`.
+    /// Marks whether this item is collapsed into a half-height ribbon inside `HomeBentoGridLayout`.
     func bentoGridCollapsed(_ isCollapsed: Bool) -> some View {
         layoutValue(key: BentoGridCollapsedKey.self, value: isCollapsed)
     }
+
+    /// Marks whether this item should occupy its own measured natural height instead of a fixed row multiple.
+    func bentoGridNaturalHeight(_ usesNaturalHeight: Bool) -> some View {
+        layoutValue(key: BentoGridNaturalHeightKey.self, value: usesNaturalHeight)
+    }
 }
 
-/// Adaptive multi-column grid layout supporting multi-row bento cards (`bentoGridRowSpan(2)`).
+/// Adaptive multi-column bento/masonry layout supporting half-height collapsed ribbons,
+/// 2-row list cards, and variable-height expanded group cards with shortest-column packing.
 struct HomeBentoGridLayout: Layout {
     struct CacheData {
         var measuredWidth: CGFloat = 0
         var columnCount: Int = 1
         var columnWidth: CGFloat = 360
         var unitRowHeight: CGFloat = 118
-        var placements: [BentoCellPlacement] = []
-        var totalRows: Int = 0
-        var rowHeights: [CGFloat] = []
-        var rowOrigins: [CGFloat] = []
+        var frames: [BentoItemFrame] = []
         var totalHeight: CGFloat = 0
-        var collapsedFlags: [Bool] = []
-        var collapsedHeights: [CGFloat?] = []
     }
 
     var minColumnWidth: CGFloat?
@@ -69,30 +89,19 @@ struct HomeBentoGridLayout: Layout {
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout CacheData) {
-        if cache.placements.count != subviews.count || abs(cache.measuredWidth - bounds.width) > 0.5 || cache.rowOrigins.count != cache.totalRows {
+        if cache.frames.count != subviews.count || abs(cache.measuredWidth - bounds.width) > 0.5 {
             updateCache(&cache, availableWidth: bounds.width, subviews: subviews)
         }
 
-        for (index, subview) in subviews.enumerated() where index < cache.placements.count {
-            let cell = cache.placements[index]
-            let x = bounds.minX + CGFloat(cell.col) * (cache.columnWidth + horizontalSpacing)
-            let y = bounds.minY + cache.rowOrigins[cell.row]
-            if index < cache.collapsedFlags.count && cache.collapsedFlags[index] {
-                let ribbonHeight = cache.collapsedHeights[index] ?? cache.rowHeights[cell.row]
-                subview.place(
-                    at: CGPoint(x: x, y: y),
-                    anchor: .topLeading,
-                    proposal: ProposedViewSize(width: cache.columnWidth, height: ribbonHeight)
-                )
-            } else {
-                let endRow = min(cache.rowHeights.count - 1, cell.row + cell.rowSpan - 1)
-                let cellHeight = (cache.rowOrigins[endRow] + cache.rowHeights[endRow]) - cache.rowOrigins[cell.row]
-                subview.place(
-                    at: CGPoint(x: x, y: y),
-                    anchor: .topLeading,
-                    proposal: ProposedViewSize(width: cache.columnWidth, height: cellHeight)
-                )
-            }
+        for (index, subview) in subviews.enumerated() where index < cache.frames.count {
+            let frame = cache.frames[index]
+            let x = bounds.minX + CGFloat(frame.col) * (cache.columnWidth + horizontalSpacing)
+            let y = bounds.minY + frame.y
+            subview.place(
+                at: CGPoint(x: x, y: y),
+                anchor: .topLeading,
+                proposal: ProposedViewSize(width: cache.columnWidth, height: frame.height)
+            )
         }
     }
 
@@ -106,25 +115,30 @@ struct HomeBentoGridLayout: Layout {
         let colWidth = max(1, (availableWidth - CGFloat(max(0, colCount - 1)) * horizontalSpacing) / CGFloat(colCount))
         let rowSpans = subviews.map { max(1, $0[BentoGridRowSpanKey.self]) }
         let collapsedFlags = subviews.map { $0[BentoGridCollapsedKey.self] }
+        let naturalHeightFlags = subviews.map { $0[BentoGridNaturalHeightKey.self] }
 
         var measuredMaxUnitHeight: CGFloat = 0
-        var collapsedHeights: [CGFloat?] = Array(repeating: nil, count: subviews.count)
+        var measuredHeights: [CGFloat] = Array(repeating: 0, count: subviews.count)
         for (index, subview) in subviews.enumerated() {
-            if collapsedFlags[index] {
-                let size = subview.sizeThatFits(ProposedViewSize(width: colWidth, height: nil))
-                collapsedHeights[index] = size.height
+            if collapsedFlags[index] || naturalHeightFlags[index] {
+                measuredHeights[index] = subview.sizeThatFits(ProposedViewSize(width: colWidth, height: nil)).height
             } else if rowSpans[index] == 1 {
                 let size = subview.sizeThatFits(ProposedViewSize(width: colWidth, height: nil))
                 measuredMaxUnitHeight = max(measuredMaxUnitHeight, size.height)
             }
         }
         let unitRowHeight = measuredMaxUnitHeight > 0 ? measuredMaxUnitHeight : fallbackUnitRowHeight
-        let (placements, totalRows) = Self.computePlacements(rowSpans: rowSpans, columnCount: colCount)
-        let rowMetrics = Self.computeRowMetrics(
-            placements: placements,
-            totalRows: totalRows,
-            collapsedFlags: collapsedFlags,
-            collapsedHeights: collapsedHeights,
+        let itemSizings = (0..<subviews.count).map { index in
+            BentoItemSizing(
+                rowSpan: rowSpans[index],
+                isCollapsed: collapsedFlags[index],
+                usesNaturalHeight: naturalHeightFlags[index],
+                measuredHeight: measuredHeights[index]
+            )
+        }
+        let masonry = Self.computeMasonryFrames(
+            items: itemSizings,
+            columnCount: colCount,
             unitRowHeight: unitRowHeight,
             verticalSpacing: verticalSpacing
         )
@@ -133,13 +147,69 @@ struct HomeBentoGridLayout: Layout {
         cache.columnCount = colCount
         cache.columnWidth = colWidth
         cache.unitRowHeight = unitRowHeight
-        cache.placements = placements
-        cache.totalRows = totalRows
-        cache.rowHeights = rowMetrics.rowHeights
-        cache.rowOrigins = rowMetrics.rowOrigins
-        cache.totalHeight = rowMetrics.totalHeight
-        cache.collapsedFlags = collapsedFlags
-        cache.collapsedHeights = collapsedHeights
+        cache.frames = masonry.frames
+        cache.totalHeight = masonry.totalHeight
+    }
+
+    /// Returns the half-card ribbon height so two stacked collapsed ribbons plus one vertical gap
+    /// equal one full `unitRowHeight`.
+    nonisolated static func collapsedRibbonHeight(
+        unitRowHeight: CGFloat,
+        verticalSpacing: CGFloat
+    ) -> CGFloat {
+        max(44, (unitRowHeight - verticalSpacing) / 2.0)
+    }
+
+    /// Places items into columns using shortest-column masonry packing and stacks consecutive
+    /// collapsed ribbons vertically in pairs so adjacent full-height cards stay aligned.
+    nonisolated static func computeMasonryFrames(
+        items: [BentoItemSizing],
+        columnCount: Int,
+        unitRowHeight: CGFloat,
+        verticalSpacing: CGFloat
+    ) -> (frames: [BentoItemFrame], totalHeight: CGFloat) {
+        let cols = max(1, columnCount)
+        var colY = Array(repeating: CGFloat(0), count: cols)
+        var pendingHalfRibbonCol: Int? = nil
+        let targetRibbon = collapsedRibbonHeight(unitRowHeight: unitRowHeight, verticalSpacing: verticalSpacing)
+
+        var frames: [BentoItemFrame] = []
+        frames.reserveCapacity(items.count)
+
+        for item in items {
+            let height: CGFloat
+            if item.isCollapsed || item.usesNaturalHeight {
+                height = max(targetRibbon, item.measuredHeight)
+            } else {
+                let span = max(1, item.rowSpan)
+                height = CGFloat(span) * unitRowHeight + CGFloat(span - 1) * verticalSpacing
+            }
+
+            var minCol = 0
+            var bestY = colY[0]
+            for c in 1..<cols where colY[c] < bestY - 0.5 {
+                bestY = colY[c]
+                minCol = c
+            }
+
+            let chosenCol: Int
+            if item.isCollapsed && cols > 1,
+               let pairCol = pendingHalfRibbonCol,
+               colY[pairCol] <= colY[minCol] + targetRibbon + verticalSpacing + 0.5 {
+                chosenCol = pairCol
+                pendingHalfRibbonCol = nil
+            } else {
+                chosenCol = minCol
+                pendingHalfRibbonCol = (item.isCollapsed && cols > 1) ? minCol : nil
+            }
+
+            let y = colY[chosenCol]
+            frames.append(BentoItemFrame(col: chosenCol, y: y, height: height))
+            colY[chosenCol] = y + height + verticalSpacing
+        }
+
+        let totalHeight = frames.isEmpty ? 0 : max(0, (colY.max() ?? 0) - verticalSpacing)
+        return (frames, totalHeight)
     }
 
     /// Computes per-row heights and origins so rows containing only collapsed ribbon items shrink

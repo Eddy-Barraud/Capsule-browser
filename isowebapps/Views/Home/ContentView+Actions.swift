@@ -30,10 +30,10 @@ extension ContentView {
         let availableWidth = max(0, containerSize.width - horizontalPadding)
         #if os(macOS)
         let minColWidth: CGFloat = 360
-        let spacing: CGFloat = 24
+        let spacing: CGFloat = 20
         #else
         let minColWidth: CGFloat = availableWidth
-        let spacing: CGFloat = 20
+        let spacing: CGFloat = 16
         #endif
         let colCount = max(1, Int((availableWidth + spacing) / (minColWidth + spacing)))
         if includeSnapshotCounts {
@@ -87,6 +87,7 @@ extension ContentView {
         withAnimation {
             if let items = group.items {
                 for app in items {
+                    app.displayOrder = group.displayOrder
                     app.group = nil
                 }
             }

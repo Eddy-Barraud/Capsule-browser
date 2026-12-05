@@ -28,7 +28,7 @@ struct SavedURLListCardView: View {
     var onHeaderLongPress: (() -> Void)? = nil
 
     private var cardCornerRadius: CGFloat {
-        isCollapsed ? 20 : 32
+        isCollapsed ? 16 : 32
     }
 
     var body: some View {
@@ -49,7 +49,7 @@ struct SavedURLListCardView: View {
     private var cardContainer: some View {
         if isCollapsed {
             cardContent
-                .frame(maxWidth: .infinity, alignment: .topLeading)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         } else {
             cardContent
                 .frame(maxWidth: .infinity, minHeight: 220, maxHeight: .infinity, alignment: .topLeading)
@@ -72,19 +72,19 @@ struct SavedURLListCardView: View {
             Button(action: onToggleCollapse) {
                 HStack(spacing: 10) {
                     Image(systemName: "chevron.down")
-                        .font(.system(size: 12, weight: .bold))
+                        .font(.system(size: isCollapsed ? 11 : 12, weight: .bold))
                         .foregroundStyle(.secondary)
                         .rotationEffect(.degrees(isCollapsed ? -90 : 0))
-                        .frame(width: 28, height: 28)
+                        .frame(width: isCollapsed ? 24 : 28, height: isCollapsed ? 24 : 28)
                         .background(Color.primary.opacity(0.08))
                         .clipShape(Circle())
 
                     Image(systemName: kind.iconName)
-                        .font(.system(size: 18, weight: .semibold))
+                        .font(.system(size: isCollapsed ? 15 : 18, weight: .semibold))
                         .foregroundStyle(.secondary)
 
                     Text(kind.title)
-                        .font(.title2.bold())
+                        .font(isCollapsed ? .system(size: 16, weight: .bold) : .title2.bold())
                         .lineLimit(1)
 
                     if !entries.isEmpty {
@@ -108,9 +108,9 @@ struct SavedURLListCardView: View {
             Button(role: .destructive, action: onRequestClearAll) {
                 HStack(spacing: 4) {
                     Image(systemName: "trash")
-                        .font(.system(size: 14, weight: .medium))
+                        .font(.system(size: isCollapsed ? 13 : 14, weight: .medium))
                     Text("Clear")
-                        .font(.system(size: 13, weight: .medium))
+                        .font(.system(size: isCollapsed ? 12 : 13, weight: .medium))
                 }
                 .foregroundColor(entries.isEmpty ? .secondary.opacity(0.4) : .red)
             }
@@ -118,9 +118,9 @@ struct SavedURLListCardView: View {
             .disabled(entries.isEmpty)
             .help("Clear all \(kind.title.lowercased()) items")
         }
-        .padding(.horizontal, 16)
-        .padding(.top, isCollapsed ? 12 : 16)
-        .padding(.bottom, isCollapsed ? 12 : 0)
+        .padding(.horizontal, isCollapsed ? 14 : 16)
+        .padding(.top, isCollapsed ? 8 : 16)
+        .padding(.bottom, isCollapsed ? 8 : 0)
         .contentShape(Rectangle())
         #if os(iOS)
         .onLongPressGesture {

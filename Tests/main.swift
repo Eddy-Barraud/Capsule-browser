@@ -3544,47 +3544,133 @@ func testHomeCardCollapseAndBentoRibbons() {
     assert(!SavedURLListKind.history.collapsedStorageKey.isEmpty)
     assert(SavedURLListKind.readingList.collapsedStorageKey != SavedURLListKind.history.collapsedStorageKey)
 
-    // 3. HomeBentoGridLayout.computeRowMetrics: all expanded keeps uniform row heights
-    let expandedSpans = [1, 2, 1]
-    let (expandedPlacements, expandedRows) = HomeBentoGridLayout.computePlacements(rowSpans: expandedSpans, columnCount: 3)
-    let expandedMetrics = HomeBentoGridLayout.computeRowMetrics(
-        placements: expandedPlacements,
-        totalRows: expandedRows,
-        collapsedFlags: [false, false, false],
-        collapsedHeights: [nil, nil, nil],
-        unitRowHeight: 118,
-        verticalSpacing: 24
-    )
-    assert(expandedMetrics.rowHeights == [118, 118])
-    assert(expandedMetrics.rowOrigins == [0, 142])
-    assert(expandedMetrics.totalHeight == 260)
+    // 3. Collapsed ribbon half-height formula aligns two ribbons + spacing cleanly to one capsule card
+    let macRibbon = HomeBentoGridLayout.collapsedRibbonHeight(unitRowHeight: 118, verticalSpacing: 16)
+    assert(macRibbon == 51, "Expected macOS half ribbon height 51pt, got \(macRibbon)")
+    assert(macRibbon * 2 + 16 == 118, "Two stacked ribbons + verticalSpacing must equal normal card height")
+    let iosRibbon = HomeBentoGridLayout.collapsedRibbonHeight(unitRowHeight: 118, verticalSpacing: 14)
+    assert(iosRibbon == 52 && iosRibbon * 2 + 14 == 118)
 
-    // 4. Single-column iOS: collapsed Reading List & History shrink to compact ribbon rows
-    let (iosPlacements, iosRows) = HomeBentoGridLayout.computePlacements(rowSpans: [1, 1, 1, 1], columnCount: 1)
-    let iosMetrics = HomeBentoGridLayout.computeRowMetrics(
-        placements: iosPlacements,
-        totalRows: iosRows,
-        collapsedFlags: [false, true, true, false],
-        collapsedHeights: [nil, 52, 54, nil],
+    // 4. Masonry screenshot scenario (4 cols): expanded group + 4 collapsed ribbons + 4 normal cards
+    let screenshotItems: [BentoItemSizing] = [
+        BentoItemSizing(rowSpan: 1, isCollapsed: false, usesNaturalHeight: true, measuredHeight: 380),  // Expanded group
+        BentoItemSizing(rowSpan: 1, isCollapsed: true, usesNaturalHeight: false, measuredHeight: 40),   // Collapsed group 1
+        BentoItemSizing(rowSpan: 1, isCollapsed: true, usesNaturalHeight: false, measuredHeight: 40),   // Collapsed group 2
+        BentoItemSizing(rowSpan: 1, isCollapsed: true, usesNaturalHeight: false, measuredHeight: 40),   // Collapsed Reading List
+        BentoItemSizing(rowSpan: 1, isCollapsed: true, usesNaturalHeight: false, measuredHeight: 40),   // Collapsed History
+        BentoItemSizing(rowSpan: 1, isCollapsed: false, usesNaturalHeight: false, measuredHeight: 118), // Capsule 1
+        BentoItemSizing(rowSpan: 1, isCollapsed: false, usesNaturalHeight: false, measuredHeight: 118), // Capsule 2
+        BentoItemSizing(rowSpan: 1, isCollapsed: false, usesNaturalHeight: false, measuredHeight: 118), // Capsule 3
+        BentoItemSizing(rowSpan: 1, isCollapsed: false, usesNaturalHeight: false, measuredHeight: 118)  // Capsule 4
+    ]
+    let screenshotMasonry = HomeBentoGridLayout.computeMasonryFrames(
+        items: screenshotItems,
+        columnCount: 4,
         unitRowHeight: 118,
-        verticalSpacing: 20
+        verticalSpacing: 16
     )
-    assert(iosMetrics.rowHeights == [118, 52, 54, 118], "Expected compact ribbon rows, got \(iosMetrics.rowHeights)")
-    assert(iosMetrics.rowOrigins == [0, 138, 210, 284])
-    assert(iosMetrics.totalHeight == 402)
+    assert(screenshotMasonry.frames[0] == BentoItemFrame(col: 0, y: 0, height: 380))
+    assert(screenshotMasonry.frames[1] == BentoItemFrame(col: 1, y: 0, height: 51))
+    assert(screenshotMasonry.frames[2] == BentoItemFrame(col: 1, y: 67, height: 51), "Second ribbon must pair in col 1")
+    assert(screenshotMasonry.frames[3] == BentoItemFrame(col: 2, y: 0, height: 51))
+    assert(screenshotMasonry.frames[4] == BentoItemFrame(col: 2, y: 67, height: 51), "Fourth ribbon must pair in col 2")
+    assert(screenshotMasonry.frames[5] == BentoItemFrame(col: 3, y: 0, height: 118))
+    assert(screenshotMasonry.frames[6] == BentoItemFrame(col: 1, y: 134, height: 118), "Next card must pack at y=134 in col 1 with no void")
+    assert(screenshotMasonry.frames[7] == BentoItemFrame(col: 2, y: 134, height: 118))
+    assert(screenshotMasonry.frames[8] == BentoItemFrame(col: 3, y: 134, height: 118))
+    assert(screenshotMasonry.totalHeight == 380)
 
-    // 5. Multi-column mixed row stays unitRowHeight while ribbon-only row shrinks
-    let (mixedPlacements, mixedRows) = HomeBentoGridLayout.computePlacements(rowSpans: [1, 1, 1, 1], columnCount: 3)
-    let mixedMetrics = HomeBentoGridLayout.computeRowMetrics(
-        placements: mixedPlacements,
-        totalRows: mixedRows,
-        collapsedFlags: [false, true, false, true],
-        collapsedHeights: [nil, 52, nil, 56],
+    // 5. Group placed mid-grid after normal cards (not forced to top) + expanded 2-row card alignment
+    let midGroupItems: [BentoItemSizing] = [
+        BentoItemSizing(rowSpan: 1, isCollapsed: false, usesNaturalHeight: false, measuredHeight: 118),
+        BentoItemSizing(rowSpan: 1, isCollapsed: false, usesNaturalHeight: false, measuredHeight: 118),
+        BentoItemSizing(rowSpan: 1, isCollapsed: false, usesNaturalHeight: false, measuredHeight: 118),
+        BentoItemSizing(rowSpan: 1, isCollapsed: false, usesNaturalHeight: false, measuredHeight: 118),
+        BentoItemSizing(rowSpan: 1, isCollapsed: false, usesNaturalHeight: true, measuredHeight: 252),  // Group placed on row 2
+        BentoItemSizing(rowSpan: 2, isCollapsed: false, usesNaturalHeight: false, measuredHeight: 0),   // 2-row expanded list
+        BentoItemSizing(rowSpan: 1, isCollapsed: false, usesNaturalHeight: false, measuredHeight: 118),
+        BentoItemSizing(rowSpan: 1, isCollapsed: false, usesNaturalHeight: false, measuredHeight: 118)
+    ]
+    let midGroupMasonry = HomeBentoGridLayout.computeMasonryFrames(
+        items: midGroupItems,
+        columnCount: 4,
         unitRowHeight: 118,
-        verticalSpacing: 24
+        verticalSpacing: 16
     )
-    assert(mixedMetrics.rowHeights == [118, 56], "Mixed row must keep 118 while ribbon-only row shrinks to 56: \(mixedMetrics.rowHeights)")
-    assert(mixedMetrics.totalHeight == 198)
+    assert(midGroupMasonry.frames[4] == BentoItemFrame(col: 0, y: 134, height: 252))
+    assert(midGroupMasonry.frames[5] == BentoItemFrame(col: 1, y: 134, height: 252))
+    assert(midGroupMasonry.frames[6] == BentoItemFrame(col: 2, y: 134, height: 118))
+    assert(midGroupMasonry.frames[7] == BentoItemFrame(col: 3, y: 134, height: 118))
+
+    // 6. Single-column iOS masonry: collapsed ribbons take exact 52pt without pairing vertically into extra gaps
+    let iosItems: [BentoItemSizing] = [
+        BentoItemSizing(rowSpan: 1, isCollapsed: true, usesNaturalHeight: false, measuredHeight: 40),
+        BentoItemSizing(rowSpan: 1, isCollapsed: true, usesNaturalHeight: false, measuredHeight: 40),
+        BentoItemSizing(rowSpan: 1, isCollapsed: false, usesNaturalHeight: true, measuredHeight: 260),
+        BentoItemSizing(rowSpan: 1, isCollapsed: false, usesNaturalHeight: false, measuredHeight: 118)
+    ]
+    let iosMasonry = HomeBentoGridLayout.computeMasonryFrames(
+        items: iosItems,
+        columnCount: 1,
+        unitRowHeight: 118,
+        verticalSpacing: 14
+    )
+    assert(iosMasonry.frames[0] == BentoItemFrame(col: 0, y: 0, height: 52))
+    assert(iosMasonry.frames[1] == BentoItemFrame(col: 0, y: 66, height: 52))
+    assert(iosMasonry.frames[2] == BentoItemFrame(col: 0, y: 132, height: 260))
+    assert(iosMasonry.frames[3] == BentoItemFrame(col: 0, y: 406, height: 118))
+    assert(iosMasonry.totalHeight == 524)
+
+    // 7. Unified HomeGridItem migration and flexible group ordering
+    let suiteName = "test.unified.homegrid.\(UUID().uuidString)"
+    let isolatedDefaults = UserDefaults(suiteName: suiteName)!
+    defer { isolatedDefaults.removePersistentDomain(forName: suiteName) }
+
+    let g1 = WebAppGroup(name: "Group A", displayOrder: 0)
+    let g2 = WebAppGroup(name: "Group B", displayOrder: 1)
+    let a1 = WebAppItem(name: "App 1", urlString: "https://one.example", displayOrder: 0)
+    let a2 = WebAppItem(name: "App 2", urlString: "https://two.example", displayOrder: 1)
+
+    let didMigrate = HomeGridItem.migrateLegacyOrderIfNeeded(
+        groups: [g1, g2],
+        standaloneApps: [a1, a2],
+        isReadingListEnabled: true,
+        isHistoryEnabled: true,
+        readingListOrder: 10_000,
+        historyOrder: 10_001,
+        defaults: isolatedDefaults
+    )
+    assert(didMigrate, "Initial migration must normalize overlapping group/standalone displayOrder")
+    assert([g1.displayOrder, g2.displayOrder, a1.displayOrder, a2.displayOrder] == [0, 1, 2, 3])
+    assert(isolatedDefaults.integer(forKey: SavedURLListKind.readingList.displayOrderStorageKey) == 4)
+    assert(isolatedDefaults.integer(forKey: SavedURLListKind.history.displayOrderStorageKey) == 5)
+    assert(!HomeGridItem.migrateLegacyOrderIfNeeded(
+        groups: [g1, g2],
+        standaloneApps: [a1, a2],
+        isReadingListEnabled: true,
+        isHistoryEnabled: true,
+        readingListOrder: 4,
+        historyOrder: 5,
+        defaults: isolatedDefaults
+    ), "Migration must run at most once")
+
+    // Move Group A after App 1 and Group B to the end
+    a1.displayOrder = 0
+    g1.displayOrder = 1
+    a2.displayOrder = 2
+    g2.displayOrder = 10
+    let reordered = HomeGridItem.sortUnified(
+        [.group(g1), .group(g2), .app(a1), .app(a2), .urlList(.readingList)],
+        readingListOrder: 3,
+        historyOrder: 5
+    )
+    assert(reordered.map(\.id) == [
+        HomeGridItem.app(a1).id,
+        HomeGridItem.group(g1).id,
+        HomeGridItem.app(a2).id,
+        HomeGridItem.urlList(.readingList).id,
+        HomeGridItem.group(g2).id
+    ], "Groups must sort freely in any user-chosen order relative to capsules and lists")
 
     print("✓ testHomeCardCollapseAndBentoRibbons passed!")
 }

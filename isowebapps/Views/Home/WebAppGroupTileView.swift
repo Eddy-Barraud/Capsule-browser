@@ -30,21 +30,21 @@ struct WebAppGroupTileView: View {
     
     var body: some View {
         let items = uniqueSortedItems
-        let cardCornerRadius: CGFloat = isCollapsed ? 20 : 32
+        let cardCornerRadius: CGFloat = isCollapsed ? 16 : 32
         VStack(alignment: .leading, spacing: isCollapsed ? 0 : 12) {
             HStack(spacing: 12) {
                 Button(action: onToggleCollapse) {
                     HStack(spacing: 10) {
                         Image(systemName: "chevron.down")
-                            .font(.system(size: 12, weight: .bold))
+                            .font(.system(size: isCollapsed ? 11 : 12, weight: .bold))
                             .foregroundStyle(.secondary)
                             .rotationEffect(.degrees(isCollapsed ? -90 : 0))
-                            .frame(width: 28, height: 28)
+                            .frame(width: isCollapsed ? 24 : 28, height: isCollapsed ? 24 : 28)
                             .background(Color.primary.opacity(0.08))
                             .clipShape(Circle())
 
                         Text(group.name)
-                            .font(.title2.bold())
+                            .font(isCollapsed ? .system(size: 16, weight: .bold) : .title2.bold())
                             .lineLimit(1)
 
                         Text("\(items.count)")
@@ -65,7 +65,7 @@ struct WebAppGroupTileView: View {
                 
                 Button(action: onEditGroup) {
                     Image(systemName: "gearshape")
-                        .font(.system(size: 16, weight: .medium))
+                        .font(.system(size: isCollapsed ? 14 : 16, weight: .medium))
                         .foregroundColor(.secondary)
                 }
                 .buttonStyle(.plain)
@@ -73,15 +73,15 @@ struct WebAppGroupTileView: View {
                 
                 Button(role: .destructive, action: onDeleteGroup) {
                     Image(systemName: "trash")
-                        .font(.system(size: 16, weight: .medium))
+                        .font(.system(size: isCollapsed ? 14 : 16, weight: .medium))
                         .foregroundColor(.red)
                 }
                 .buttonStyle(.plain)
                 .help("Delete Group")
             }
-            .padding(.horizontal, 16)
-            .padding(.top, isCollapsed ? 12 : 16)
-            .padding(.bottom, isCollapsed ? 12 : 0)
+            .padding(.horizontal, isCollapsed ? 14 : 16)
+            .padding(.top, isCollapsed ? 8 : 16)
+            .padding(.bottom, isCollapsed ? 8 : 0)
             
             if !isCollapsed {
                 if !items.isEmpty {
@@ -120,7 +120,7 @@ struct WebAppGroupTileView: View {
                 }
             }
         }
-        .frame(maxWidth: .infinity, alignment: .topLeading)
+        .frame(maxWidth: .infinity, maxHeight: isCollapsed ? .infinity : nil, alignment: isCollapsed ? .leading : .topLeading)
         .background(
             RoundedRectangle(cornerRadius: cardCornerRadius)
                 .fill(.ultraThinMaterial)
