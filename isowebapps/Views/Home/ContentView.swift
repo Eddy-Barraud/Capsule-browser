@@ -83,6 +83,7 @@ struct ContentView: View {
     @AppStorage(SavedURLListKind.readingList.displayOrderStorageKey) var readingListDisplayOrder = SavedURLListKind.readingList.defaultDisplayOrder
     @AppStorage(SavedURLListKind.history.displayOrderStorageKey) var historyDisplayOrder = SavedURLListKind.history.defaultDisplayOrder
     @AppStorage(HomeCardCollapseStore.collapsedGroupIDsKey) var collapsedGroupIDsRaw: String = ""
+    @AppStorage(HomeCardColumnStore.storageKey) var columnAssignmentsRaw: String = ""
     @AppStorage(SavedURLListKind.readingList.collapsedStorageKey) var isReadingListCollapsed: Bool = false
     @AppStorage(SavedURLListKind.history.collapsedStorageKey) var isHistoryCollapsed: Bool = false
     #if os(macOS)
@@ -93,6 +94,8 @@ struct ContentView: View {
     var hostingWindow: NSWindow? { hostingWindowBox.window }
     #endif
     @State var activeDomainTitle: String = ""
+    @State var homeBoardWidth: CGFloat = 0
+    @State var homeItemHeightsByID: [String: CGFloat] = [:]
     #if DEBUG
     @State var lastLoggedContainerSize: CGSize = .zero
     #endif
@@ -394,28 +397,16 @@ struct ContentView: View {
 
 extension View {
     @ViewBuilder
-    func reorderable(
+    func draggableHomeItem(
         item: HomeGridItem,
-        items: [HomeGridItem],
         isEnabled: Bool,
-        draggingItem: Binding<HomeGridItem?>,
-        modelContext: ModelContext
+        draggingItem: Binding<HomeGridItem?>
     ) -> some View {
         if isEnabled {
-            self
-                .onDrag {
-                    draggingItem.wrappedValue = item
-                    return NSItemProvider(object: item.id as NSString)
-                }
-                .onDrop(
-                    of: [.plainText],
-                    delegate: HomeItemDropDelegate(
-                        item: item,
-                        items: items,
-                        draggingItem: draggingItem,
-                        modelContext: modelContext
-                    )
-                )
+            self.onDrag {
+                draggingItem.wrappedValue = item
+                return NSItemProvider(object: item.id as NSString)
+            }
         } else {
             self
         }

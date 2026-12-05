@@ -30,6 +30,21 @@ nonisolated struct BentoItemSizing: Equatable, Sendable {
     let isCollapsed: Bool
     let usesNaturalHeight: Bool
     let measuredHeight: CGFloat
+    let preferredColumn: Int?
+
+    init(
+        rowSpan: Int,
+        isCollapsed: Bool,
+        usesNaturalHeight: Bool,
+        measuredHeight: CGFloat,
+        preferredColumn: Int? = nil
+    ) {
+        self.rowSpan = rowSpan
+        self.isCollapsed = isCollapsed
+        self.usesNaturalHeight = usesNaturalHeight
+        self.measuredHeight = measuredHeight
+        self.preferredColumn = preferredColumn
+    }
 }
 
 private struct BentoGridRowSpanKey: nonisolated LayoutValueKey {
@@ -42,6 +57,10 @@ private struct BentoGridCollapsedKey: nonisolated LayoutValueKey {
 
 private struct BentoGridNaturalHeightKey: nonisolated LayoutValueKey {
     static let defaultValue: Bool = false
+}
+
+private struct BentoGridPreferredColumnKey: nonisolated LayoutValueKey {
+    static let defaultValue: Int? = nil
 }
 
 extension View {
@@ -58,6 +77,11 @@ extension View {
     /// Marks whether this item should occupy its own measured natural height instead of a fixed row multiple.
     func bentoGridNaturalHeight(_ usesNaturalHeight: Bool) -> some View {
         layoutValue(key: BentoGridNaturalHeightKey.self, value: usesNaturalHeight)
+    }
+
+    /// Pins this item to a specific grid column when `columnCount > 1` so neighboring columns remain stable.
+    func bentoGridPreferredColumn(_ column: Int?) -> some View {
+        layoutValue(key: BentoGridPreferredColumnKey.self, value: column)
     }
 }
 
@@ -116,6 +140,7 @@ struct HomeBentoGridLayout: Layout {
         let rowSpans = subviews.map { max(1, $0[BentoGridRowSpanKey.self]) }
         let collapsedFlags = subviews.map { $0[BentoGridCollapsedKey.self] }
         let naturalHeightFlags = subviews.map { $0[BentoGridNaturalHeightKey.self] }
+        let preferredColumns = subviews.map { $0[BentoGridPreferredColumnKey.self] }
 
         var measuredMaxUnitHeight: CGFloat = 0
         var measuredHeights: [CGFloat] = Array(repeating: 0, count: subviews.count)
@@ -133,7 +158,8 @@ struct HomeBentoGridLayout: Layout {
                 rowSpan: rowSpans[index],
                 isCollapsed: collapsedFlags[index],
                 usesNaturalHeight: naturalHeightFlags[index],
-                measuredHeight: measuredHeights[index]
+                measuredHeight: measuredHeights[index],
+                preferredColumn: preferredColumns[index]
             )
         }
         let masonry = Self.computeMasonryFrames(
@@ -185,22 +211,27 @@ struct HomeBentoGridLayout: Layout {
                 height = CGFloat(span) * unitRowHeight + CGFloat(span - 1) * verticalSpacing
             }
 
-            var minCol = 0
-            var bestY = colY[0]
-            for c in 1..<cols where colY[c] < bestY - 0.5 {
-                bestY = colY[c]
-                minCol = c
-            }
-
             let chosenCol: Int
-            if item.isCollapsed && cols > 1,
-               let pairCol = pendingHalfRibbonCol,
-               colY[pairCol] <= colY[minCol] + targetRibbon + verticalSpacing + 0.5 {
-                chosenCol = pairCol
+            if cols > 1, let pref = item.preferredColumn, pref >= 0 && pref < cols {
+                chosenCol = pref
                 pendingHalfRibbonCol = nil
             } else {
-                chosenCol = minCol
-                pendingHalfRibbonCol = (item.isCollapsed && cols > 1) ? minCol : nil
+                var minCol = 0
+                var bestY = colY[0]
+                for c in 1..<cols where colY[c] < bestY - 0.5 {
+                    bestY = colY[c]
+                    minCol = c
+                }
+
+                if item.isCollapsed && cols > 1,
+                   let pairCol = pendingHalfRibbonCol,
+                   colY[pairCol] <= colY[minCol] + targetRibbon + verticalSpacing + 0.5 {
+                    chosenCol = pairCol
+                    pendingHalfRibbonCol = nil
+                } else {
+                    chosenCol = minCol
+                    pendingHalfRibbonCol = (item.isCollapsed && cols > 1) ? minCol : nil
+                }
             }
 
             let y = colY[chosenCol]

@@ -342,9 +342,9 @@
     "semantic_hash": ""
   },
   "Tests/main.swift": {
-    "mtime": 1796496348.5474796,
-    "seen": 1796496605.102474,
-    "ast_hash": "d16dce0ae9fefcd19c73a45e6f587b4e",
+    "mtime": 1796497646.890173,
+    "seen": 1796498294.727215,
+    "ast_hash": "9c1589561cd58ac7f773c8d60799e6d6",
     "semantic_hash": ""
   },
   "icons/app_icon.icon/icon.json": {
@@ -384,9 +384,9 @@
     "semantic_hash": ""
   },
   "isowebapps/Models/HomeGridItem.swift": {
-    "mtime": 1796496319.5986278,
-    "seen": 1796496605.1028,
-    "ast_hash": "b61d8993b530208c4920b69a71ade28d",
+    "mtime": 1796498142.777639,
+    "seen": 1796498294.727527,
+    "ast_hash": "4b208484a8fc9e2f4c47f26eb53e0da9",
     "semantic_hash": ""
   },
   "isowebapps/Models/SavedURLEntry.swift": {
@@ -714,27 +714,27 @@
     "semantic_hash": ""
   },
   "isowebapps/Views/Home/ContentView+Actions.swift": {
-    "mtime": 1796496319.638776,
-    "seen": 1796496605.1045902,
-    "ast_hash": "2231b333b68dbc10861cffae2fa52f87",
+    "mtime": 1796497624.7415833,
+    "seen": 1796498294.7292979,
+    "ast_hash": "f2290cfff82a0594f39b3f157b311270",
     "semantic_hash": ""
   },
   "isowebapps/Views/Home/ContentView+HomeScreen.swift": {
-    "mtime": 1796496319.612038,
-    "seen": 1796496605.1045902,
-    "ast_hash": "055debde74e13d18279fc9fa842deb75",
+    "mtime": 1796497624.7221253,
+    "seen": 1796498294.7292988,
+    "ast_hash": "ba0e04d218501b64950ddcc2d9b47813",
     "semantic_hash": ""
   },
   "isowebapps/Views/Home/ContentView.swift": {
-    "mtime": 1796496328.803026,
-    "seen": 1796496605.1045911,
-    "ast_hash": "da59d4ac2d73d38add0d6ba4c9c3334c",
+    "mtime": 1796497624.7080677,
+    "seen": 1796498294.7293,
+    "ast_hash": "66f19ea30fc0bcb2bafe81f5a818697c",
     "semantic_hash": ""
   },
   "isowebapps/Views/Home/HomeBentoGridLayout.swift": {
-    "mtime": 1796496291.0984483,
-    "seen": 1796496605.1045918,
-    "ast_hash": "5cf26a2c2390ffe108e9123adbc7ce2c",
+    "mtime": 1796497593.132587,
+    "seen": 1796498294.729301,
+    "ast_hash": "d1ce3aefcf686fe6d80d1ef424df2ea2",
     "semantic_hash": ""
   },
   "isowebapps/Views/Home/HomeSearchBarView.swift": {
@@ -786,9 +786,9 @@
     "semantic_hash": ""
   },
   "isowebapps/Views/Settings/AddGroupSheet.swift": {
-    "mtime": 1796496319.6511579,
-    "seen": 1796496605.1047869,
-    "ast_hash": "e8de82dd3b45d35c61907ed08b4d0d0a",
+    "mtime": 1796497624.7566416,
+    "seen": 1796498294.729555,
+    "ast_hash": "d8d04e5a77c9d3dcd5ef4f6474e4d3e6",
     "semantic_hash": ""
   },
   "isowebapps/Views/Settings/AddWebAppSheet.swift": {

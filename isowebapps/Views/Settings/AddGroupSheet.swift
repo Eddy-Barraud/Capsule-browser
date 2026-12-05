@@ -92,6 +92,17 @@ struct AddGroupSheet: View {
         for app in appsToGroup {
             app.group = newGroup
         }
+
+        if let firstApp = appsToGroup.min(by: { $0.displayOrder < $1.displayOrder }) {
+            let existingRaw = UserDefaults.standard.string(forKey: HomeCardColumnStore.storageKey) ?? ""
+            let updatedRaw = HomeCardColumnStore.inheritingColumn(
+                fromSourceID: "app-\(firstApp.id.uuidString)",
+                toTargetIDs: ["group-\(newGroup.id.uuidString)"],
+                removingIDs: Set(appsToGroup.map { "app-\($0.id.uuidString)" }),
+                in: existingRaw
+            )
+            UserDefaults.standard.set(updatedRaw, forKey: HomeCardColumnStore.storageKey)
+        }
         
         try? modelContext.save()
         dismiss()

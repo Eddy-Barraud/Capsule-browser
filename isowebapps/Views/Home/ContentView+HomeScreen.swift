@@ -13,6 +13,21 @@ import UniformTypeIdentifiers
 import UIKit
 #endif
 
+private nonisolated struct HomeBoardWidthKey: PreferenceKey {
+    static let defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        let next = nextValue()
+        if next > 0 { value = next }
+    }
+}
+
+private nonisolated struct HomeBoardItemHeightsKey: PreferenceKey {
+    static let defaultValue: [String: CGFloat] = [:]
+    static func reduce(value: inout [String: CGFloat], nextValue: () -> [String: CGFloat]) {
+        value.merge(nextValue()) { _, new in new }
+    }
+}
+
 struct HomeScreenLayoutSnapshot {
     let uniqueGroups: [WebAppGroup]
     let itemsByGroupID: [UUID: [WebAppItem]]
@@ -45,6 +60,7 @@ extension ContentView {
     }
 
     private func toggleGroupCollapsed(_ groupID: UUID) {
+        materializeCurrentColumnsIfNeeded(for: computeHomeLayoutSnapshot())
         withAnimation(.spring(response: 0.3, dampingFraction: 0.82)) {
             collapsedGroupIDsRaw = HomeCardCollapseStore.toggle(id: groupID, in: collapsedGroupIDsRaw)
         }
@@ -58,12 +74,121 @@ extension ContentView {
     }
 
     private func toggleURLListCollapsed(_ kind: SavedURLListKind) {
+        materializeCurrentColumnsIfNeeded(for: computeHomeLayoutSnapshot())
         withAnimation(.spring(response: 0.3, dampingFraction: 0.82)) {
             switch kind {
             case .readingList: isReadingListCollapsed.toggle()
             case .history: isHistoryCollapsed.toggle()
             }
         }
+    }
+
+    private func currentBoardMetrics() -> (minColumnWidth: CGFloat?, hSpacing: CGFloat, vSpacing: CGFloat, hPadding: CGFloat, topPadding: CGFloat) {
+        #if os(macOS)
+        return (360, 20, 16, 20, 16)
+        #else
+        return (nil, 16, 14, 20, 16)
+        #endif
+    }
+
+    private func buildItemSizings(
+        snapshot: HomeScreenLayoutSnapshot,
+        columnAssignments: [String: Int],
+        metrics: (minColumnWidth: CGFloat?, hSpacing: CGFloat, vSpacing: CGFloat, hPadding: CGFloat, topPadding: CGFloat)
+    ) -> (sizings: [BentoItemSizing], resolvedHeights: [String: CGFloat], unitRowHeight: CGFloat) {
+        var measuredUnitHeight: CGFloat = 0
+        for item in snapshot.homeGridItems {
+            if case .app = item, let h = homeItemHeightsByID[item.id], h > 0 {
+                measuredUnitHeight = max(measuredUnitHeight, h)
+            }
+        }
+        let unitRowHeight = measuredUnitHeight > 0 ? measuredUnitHeight : 118
+        let halfHeight = HomeBentoGridLayout.collapsedRibbonHeight(unitRowHeight: unitRowHeight, verticalSpacing: metrics.vSpacing)
+
+        var resolvedHeights: [String: CGFloat] = [:]
+        var sizings: [BentoItemSizing] = []
+        sizings.reserveCapacity(snapshot.homeGridItems.count)
+
+        for item in snapshot.homeGridItems {
+            let isCollapsed: Bool
+            let usesNaturalHeight: Bool
+            let rowSpan: Int
+            let fallbackHeight: CGFloat
+
+            switch item {
+            case .group(let group):
+                isCollapsed = collapsedGroupIDs.contains(group.id)
+                usesNaturalHeight = !isCollapsed
+                rowSpan = 1
+                if isCollapsed {
+                    fallbackHeight = halfHeight
+                } else {
+                    let count = (snapshot.itemsByGroupID[group.id] ?? []).count
+                    fallbackHeight = CGFloat(max(1, count)) * (unitRowHeight + 16) + 64
+                }
+            case .urlList(let kind):
+                isCollapsed = isURLListCollapsed(kind)
+                usesNaturalHeight = false
+                rowSpan = isCollapsed ? 1 : 2
+                fallbackHeight = isCollapsed ? halfHeight : (2 * unitRowHeight + metrics.vSpacing)
+            case .app:
+                isCollapsed = false
+                usesNaturalHeight = false
+                rowSpan = 1
+                fallbackHeight = unitRowHeight
+            }
+
+            let height = homeItemHeightsByID[item.id] ?? fallbackHeight
+            resolvedHeights[item.id] = height
+            sizings.append(
+                BentoItemSizing(
+                    rowSpan: rowSpan,
+                    isCollapsed: isCollapsed,
+                    usesNaturalHeight: usesNaturalHeight,
+                    measuredHeight: height,
+                    preferredColumn: columnAssignments[item.id]
+                )
+            )
+        }
+        return (sizings, resolvedHeights, unitRowHeight)
+    }
+
+    private func materializeCurrentColumnsIfNeeded(for snapshot: HomeScreenLayoutSnapshot) {
+        guard homeBoardWidth > 0, !snapshot.homeGridItems.isEmpty else { return }
+        let metrics = currentBoardMetrics()
+        let innerWidth = max(1, homeBoardWidth - 2 * metrics.hPadding)
+        let (colCount, _) = HomeBoardReorderEngine.resolveColumns(
+            innerWidth: innerWidth,
+            minColumnWidth: metrics.minColumnWidth,
+            horizontalSpacing: metrics.hSpacing
+        )
+        guard colCount > 1 else { return }
+        let currentAssignments = HomeCardColumnStore.assignments(forColumnCount: colCount, in: columnAssignmentsRaw)
+        let itemIDs = snapshot.homeGridItems.map(\.id)
+        let allAssigned = itemIDs.allSatisfy { id in
+            if let c = currentAssignments[id] { return c >= 0 && c < colCount }
+            return false
+        }
+        if allAssigned && currentAssignments.count == itemIDs.count {
+            return
+        }
+
+        let built = buildItemSizings(snapshot: snapshot, columnAssignments: currentAssignments, metrics: metrics)
+        let frames = HomeBentoGridLayout.computeMasonryFrames(
+            items: built.sizings,
+            columnCount: colCount,
+            unitRowHeight: built.unitRowHeight,
+            verticalSpacing: metrics.vSpacing
+        ).frames
+        var mapped: [String: Int] = [:]
+        for (idx, itemID) in itemIDs.enumerated() where idx < frames.count {
+            mapped[itemID] = frames[idx].col
+        }
+        columnAssignmentsRaw = HomeCardColumnStore.updatingAssignments(
+            mapped,
+            forColumnCount: colCount,
+            in: columnAssignmentsRaw
+        )
     }
     
     /// Computes deduplicated groups, per-group items, and standalone apps in a single linear pass.
@@ -221,7 +346,20 @@ extension ContentView {
                         } else if homeGridItems.isEmpty {
                             emptyStateView
                         } else {
-                            homeBentoLayout {
+                            let boardMetrics = currentBoardMetrics()
+                            let innerWidth = max(1, homeBoardWidth - 2 * boardMetrics.hPadding)
+                            let colCount = homeBoardWidth > 0 ? HomeBoardReorderEngine.resolveColumns(
+                                innerWidth: innerWidth,
+                                minColumnWidth: boardMetrics.minColumnWidth,
+                                horizontalSpacing: boardMetrics.hSpacing
+                            ).columnCount : 1
+                            let columnAssignments = HomeCardColumnStore.assignments(forColumnCount: colCount, in: columnAssignmentsRaw)
+                            let sizingBundle = buildItemSizings(
+                                snapshot: snapshot,
+                                columnAssignments: columnAssignments,
+                                metrics: boardMetrics
+                            )
+                            let boardBase = homeBentoLayout {
                                 ForEach(homeGridItems) { item in
                                     let isItemCollapsed: Bool = switch item {
                                     case .group(let group): collapsedGroupIDs.contains(group.id)
@@ -314,7 +452,7 @@ extension ContentView {
                                                     }
                                                     return (capsule.name, capsule.iconData)
                                                 },
-                                                isReordering: isReordering,
+                                                isReordering: isReordering || draggingItem != nil,
                                                 isCollapsed: isItemCollapsed,
                                                 onToggleCollapse: {
                                                     toggleURLListCollapsed(kind)
@@ -346,17 +484,65 @@ extension ContentView {
                                     .bentoGridRowSpan(rowSpan)
                                     .bentoGridCollapsed(isItemCollapsed)
                                     .bentoGridNaturalHeight(usesNaturalHeight)
-                                    .reorderable(
+                                    .bentoGridPreferredColumn(columnAssignments[item.id])
+                                    .opacity(draggingItem?.id == item.id ? 0.55 : 1.0)
+                                    .background(
+                                        GeometryReader { proxy in
+                                            Color.clear.preference(key: HomeBoardItemHeightsKey.self, value: [item.id: proxy.size.height])
+                                        }
+                                    )
+                                    .draggableHomeItem(
                                         item: item,
-                                        items: homeGridItems,
                                         isEnabled: isDragDropEnabled,
-                                        draggingItem: $draggingItem,
-                                        modelContext: modelContext
+                                        draggingItem: $draggingItem
                                     )
                                 }
                             }
-                            .padding(.horizontal, 20)
-                            .padding(.top, 16)
+                            .padding(.horizontal, boardMetrics.hPadding)
+                            .padding(.top, boardMetrics.topPadding)
+                            .padding(.bottom, 24)
+                            .contentShape(Rectangle())
+                            .background(
+                                GeometryReader { proxy in
+                                    Color.clear.preference(key: HomeBoardWidthKey.self, value: proxy.size.width)
+                                }
+                            )
+                            .onPreferenceChange(HomeBoardWidthKey.self) { newWidth in
+                                if newWidth > 0 && abs(homeBoardWidth - newWidth) > 0.5 {
+                                    homeBoardWidth = newWidth
+                                }
+                            }
+                            .onPreferenceChange(HomeBoardItemHeightsKey.self) { newHeights in
+                                let changed = newHeights.count != homeItemHeightsByID.count || newHeights.contains { key, val in
+                                    abs((homeItemHeightsByID[key] ?? -1) - val) > 0.5
+                                }
+                                if changed {
+                                    homeItemHeightsByID = newHeights
+                                }
+                            }
+
+                            if isDragDropEnabled {
+                                boardBase.onDrop(
+                                    of: [.plainText],
+                                    delegate: HomeBoardDropDelegate(
+                                        items: homeGridItems,
+                                        itemSizings: sizingBundle.sizings,
+                                        heightsByID: sizingBundle.resolvedHeights,
+                                        boardWidth: homeBoardWidth,
+                                        minColumnWidth: boardMetrics.minColumnWidth,
+                                        horizontalPadding: boardMetrics.hPadding,
+                                        topPadding: boardMetrics.topPadding,
+                                        horizontalSpacing: boardMetrics.hSpacing,
+                                        verticalSpacing: boardMetrics.vSpacing,
+                                        unitRowHeight: sizingBundle.unitRowHeight,
+                                        draggingItem: $draggingItem,
+                                        columnAssignmentsRaw: $columnAssignmentsRaw,
+                                        modelContext: modelContext
+                                    )
+                                )
+                            } else {
+                                boardBase
+                            }
                         }
                     }
                     .padding(.bottom, 140)

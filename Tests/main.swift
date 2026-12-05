@@ -3672,6 +3672,148 @@ func testHomeCardCollapseAndBentoRibbons() {
         HomeGridItem.group(g2).id
     ], "Groups must sort freely in any user-chosen order relative to capsules and lists")
 
+    // 8. HomeCardColumnStore encode/decode, isolation, removal, and inheritance
+    var colRaw = HomeCardColumnStore.updatingAssignments(["a": 0, "b": 3], forColumnCount: 4, in: "")
+    colRaw = HomeCardColumnStore.updatingAssignments(["a": 0, "b": 1], forColumnCount: 2, in: colRaw)
+    assert(HomeCardColumnStore.assignments(forColumnCount: 4, in: colRaw) == ["a": 0, "b": 3])
+    assert(HomeCardColumnStore.assignments(forColumnCount: 2, in: colRaw) == ["a": 0, "b": 1])
+    let afterInherit = HomeCardColumnStore.inheritingColumn(
+        fromSourceID: "b",
+        toTargetIDs: ["group-b"],
+        removingIDs: ["b"],
+        in: colRaw
+    )
+    assert(HomeCardColumnStore.assignments(forColumnCount: 4, in: afterInherit) == ["a": 0, "group-b": 3])
+    assert(HomeCardColumnStore.assignments(forColumnCount: 2, in: afterInherit) == ["a": 0, "group-b": 1])
+    let afterRemove = HomeCardColumnStore.removingItems(ids: ["a"], from: afterInherit)
+    assert(HomeCardColumnStore.assignments(forColumnCount: 4, in: afterRemove) == ["group-b": 3])
+
+    // 9. Screenshot 1 -> 2 regression: dragging SNCF (bottom of col 0) above Meta Gaga (top of col 3)
+    // must keep Meta Gaga in col 3 directly under SNCF without shuffling cols 1 or 2.
+    let boardWidth: CGFloat = 1560 // innerWidth = 1520 -> 4 cols of 365pt, hSpacing = 20
+    let innerWidth = boardWidth - 40
+    let (resolvedCols, colWidth) = HomeBoardReorderEngine.resolveColumns(
+        innerWidth: innerWidth,
+        minColumnWidth: 360,
+        horizontalSpacing: 20
+    )
+    assert(resolvedCols == 4)
+    let heightsByID: [String: CGFloat] = [
+        "group-gogo": 456,
+        "app-sncf": 118,
+        "app-ulys": 118,
+        "urllist-history": 252,
+        "app-reddit": 118,
+        "app-meteo": 118,
+        "app-izly": 118,
+        "app-octopus": 118,
+        "app-ted": 118,
+        "group-microgates": 51,
+        "app-wiki": 118,
+        "group-metagaga": 456,
+        "urllist-readingList": 252
+    ]
+    let screenshotLanes: [[String]] = [
+        ["group-gogo", "app-sncf"],
+        ["app-ulys", "urllist-history", "app-reddit", "app-meteo"],
+        ["app-izly", "app-octopus", "app-ted", "group-microgates", "app-wiki"],
+        ["group-metagaga", "urllist-readingList"]
+    ]
+    let col3CenterX = 20 + 3 * (colWidth + 20) + colWidth * 0.5
+    let updatedAfterDrag = HomeBoardReorderEngine.computeReorderedLanes(
+        lanes: screenshotLanes,
+        heightsByID: heightsByID,
+        draggingID: "app-sncf",
+        location: CGPoint(x: col3CenterX, y: 60),
+        horizontalPadding: 20,
+        topPadding: 16,
+        columnWidth: colWidth,
+        horizontalSpacing: 20,
+        verticalSpacing: 16
+    )
+    assert(updatedAfterDrag != nil)
+    assert(updatedAfterDrag![0] == ["group-gogo"])
+    assert(updatedAfterDrag![1] == screenshotLanes[1], "Col 1 must stay 100% untouched")
+    assert(updatedAfterDrag![2] == screenshotLanes[2], "Col 2 must stay 100% untouched")
+    assert(updatedAfterDrag![3] == ["app-sncf", "group-metagaga", "urllist-readingList"], "SNCF must insert directly above Meta Gaga in col 3")
+
+    let flattened = HomeBoardReorderEngine.flattenLanes(updatedAfterDrag!)
+    let orderedIDs = Array(heightsByID.keys).sorted {
+        (flattened.orderByID[$0] ?? 0) < (flattened.orderByID[$1] ?? 0)
+    }
+    let pinnedSizings: [BentoItemSizing] = orderedIDs.map { id in
+        let isGroup = id.hasPrefix("group-") && id != "group-microgates"
+        let isCollapsed = (id == "group-microgates")
+        let rowSpan = (id == "urllist-history" || id == "urllist-readingList") ? 2 : 1
+        return BentoItemSizing(
+            rowSpan: rowSpan,
+            isCollapsed: isCollapsed,
+            usesNaturalHeight: isGroup,
+            measuredHeight: heightsByID[id]!,
+            preferredColumn: flattened.columnByID[id]
+        )
+    }
+    let pinnedFrames = HomeBentoGridLayout.computeMasonryFrames(
+        items: pinnedSizings,
+        columnCount: 4,
+        unitRowHeight: 118,
+        verticalSpacing: 16
+    ).frames
+    let sncfIdx = orderedIDs.firstIndex(of: "app-sncf")!
+    let metaIdx = orderedIDs.firstIndex(of: "group-metagaga")!
+    let redditIdx = orderedIDs.firstIndex(of: "app-reddit")!
+    assert(pinnedFrames[sncfIdx] == BentoItemFrame(col: 3, y: 0, height: 118))
+    assert(pinnedFrames[metaIdx] == BentoItemFrame(col: 3, y: 134, height: 456))
+    assert(pinnedFrames[redditIdx].col == 1, "Pinned items in neighboring columns must keep their exact column")
+
+    // 10. Visual midpoint & hysteresis stability: no bounce while hovering top half of pushed-down Meta Gaga
+    let stableNoSwap = HomeBoardReorderEngine.computeReorderedLanes(
+        lanes: updatedAfterDrag!,
+        heightsByID: heightsByID,
+        draggingID: "app-sncf",
+        location: CGPoint(x: col3CenterX, y: 260),
+        horizontalPadding: 20,
+        topPadding: 16,
+        columnWidth: colWidth,
+        horizontalSpacing: 20,
+        verticalSpacing: 16
+    )
+    assert(stableNoSwap == nil, "Hovering top half of pushed-down Meta Gaga must not prematurely swap")
+
+    let movedBelowMeta = HomeBoardReorderEngine.computeReorderedLanes(
+        lanes: updatedAfterDrag!,
+        heightsByID: heightsByID,
+        draggingID: "app-sncf",
+        location: CGPoint(x: col3CenterX, y: 430),
+        horizontalPadding: 20,
+        topPadding: 16,
+        columnWidth: colWidth,
+        horizontalSpacing: 20,
+        verticalSpacing: 16
+    )
+    assert(movedBelowMeta != nil && movedBelowMeta![3] == ["group-metagaga", "app-sncf", "urllist-readingList"])
+
+    // 11. Collapsing a group in col 0 keeps pinned neighboring columns intact
+    var collapsedSizings = pinnedSizings
+    if let gogoIdx = orderedIDs.firstIndex(of: "group-gogo") {
+        collapsedSizings[gogoIdx] = BentoItemSizing(
+            rowSpan: 1,
+            isCollapsed: true,
+            usesNaturalHeight: false,
+            measuredHeight: 40,
+            preferredColumn: flattened.columnByID["group-gogo"]
+        )
+    }
+    let afterCollapseFrames = HomeBentoGridLayout.computeMasonryFrames(
+        items: collapsedSizings,
+        columnCount: 4,
+        unitRowHeight: 118,
+        verticalSpacing: 16
+    ).frames
+    for (idx, id) in orderedIDs.enumerated() where id != "group-gogo" {
+        assert(afterCollapseFrames[idx].col == flattened.columnByID[id], "Collapsing Gogo must not move \(id) across columns")
+    }
+
     print("✓ testHomeCardCollapseAndBentoRibbons passed!")
 }
 

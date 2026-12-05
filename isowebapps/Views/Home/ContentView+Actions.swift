@@ -75,6 +75,10 @@ extension ContentView {
             modelContext.delete(item)
             try? modelContext.save()
         }
+        columnAssignmentsRaw = HomeCardColumnStore.removingItems(
+            ids: ["app-\(itemId.uuidString)"],
+            from: columnAssignmentsRaw
+        )
         if isStandalone {
             Task {
                 try? await WKWebsiteDataStore.remove(forIdentifier: itemId)
@@ -84,6 +88,7 @@ extension ContentView {
     
     func deleteGroup(_ group: WebAppGroup) {
         let groupId = group.id
+        let ungroupedIDs = (group.items ?? []).map { "app-\($0.id.uuidString)" }
         withAnimation {
             if let items = group.items {
                 for app in items {
@@ -95,6 +100,12 @@ extension ContentView {
             try? modelContext.save()
         }
         collapsedGroupIDsRaw = HomeCardCollapseStore.remove(id: groupId, from: collapsedGroupIDsRaw)
+        columnAssignmentsRaw = HomeCardColumnStore.inheritingColumn(
+            fromSourceID: "group-\(groupId.uuidString)",
+            toTargetIDs: ungroupedIDs,
+            removingIDs: ["group-\(groupId.uuidString)"],
+            in: columnAssignmentsRaw
+        )
         Task {
             try? await WKWebsiteDataStore.remove(forIdentifier: groupId)
         }
