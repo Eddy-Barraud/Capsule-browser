@@ -26,6 +26,9 @@ final class WebKitMemoryManager {
     private var activeWebViews = NSHashTable<WKWebView>.weakObjects()
     private var tornDownWebViews = NSHashTable<WKWebView>.weakObjects()
     private var activeDataStores = NSHashTable<WKWebsiteDataStore>.weakObjects()
+    private var activeProcessPools = NSHashTable<AnyObject>.weakObjects()
+    private var pendingPurgePersistentStores: [ObjectIdentifier: WKWebsiteDataStore] = [:]
+    private var pendingPurgeProcessPools: [ObjectIdentifier: NSObject] = [:]
     private var activeCoordinators = NSHashTable<WebViewCoordinator>.weakObjects()
     private var activeStackControllers = NSHashTable<CapsuleWebViewStackController>.weakObjects()
     private var openCapsuleCounts: [UUID: Int] = [:]
@@ -70,6 +73,12 @@ final class WebKitMemoryManager {
     func register(stackController: CapsuleWebViewStackController) {
         activeStackControllers.add(stackController)
     }
+
+    func pruneFinishedDeferredDownloads() {
+        for controller in activeStackControllers.allObjects {
+            controller.pruneFinishedDeferredDownloads()
+        }
+    }
     
     func prepareForApplicationTermination(modelContainer: ModelContainer) async {
         let itemsToClear: [WebAppItem] = openCapsuleItems.values.compactMap { box in
@@ -105,6 +114,9 @@ final class WebKitMemoryManager {
     func register(webView: WKWebView) {
         activeWebViews.add(webView)
         activeDataStores.add(webView.configuration.websiteDataStore)
+        if let pool = (webView.configuration as NSObject).value(forKey: "processPool") {
+            activeProcessPools.add(pool as AnyObject)
+        }
     }
     
     func isTornDown(_ webView: WKWebView) -> Bool {
@@ -142,6 +154,13 @@ final class WebKitMemoryManager {
         
         let dataStore = webView.configuration.websiteDataStore
         activeDataStores.add(dataStore)
+        if dataStore.isPersistent {
+            pendingPurgePersistentStores[ObjectIdentifier(dataStore)] = dataStore
+        }
+        if let pool = (webView.configuration as NSObject).value(forKey: "processPool") as? NSObject {
+            activeProcessPools.add(pool)
+            pendingPurgeProcessPools[ObjectIdentifier(pool)] = pool
+        }
         webView.removeFromSuperview()
         
         #if os(macOS)
@@ -156,7 +175,12 @@ final class WebKitMemoryManager {
             let hasOtherLiveWebViewSharingStore = activeWebViews.allObjects.contains {
                 ObjectIdentifier($0.configuration.websiteDataStore) == dataStoreID
             }
-            if !hasOtherLiveWebViewSharingStore {
+            #if os(macOS)
+            let shouldPurgeStore = !hasOtherLiveWebViewSharingStore && networkProcessExists(on: dataStore)
+            #else
+            let shouldPurgeStore = !hasOtherLiveWebViewSharingStore
+            #endif
+            if shouldPurgeStore {
                 dataStore.removeData(ofTypes: [WKWebsiteDataTypeMemoryCache], modifiedSince: .distantPast) {}
             }
         }
@@ -174,9 +198,11 @@ final class WebKitMemoryManager {
                 teardownWebView(webView, purgeMemoryCache: false)
             }
             activeWebViews.removeAllObjects()
+            activeCoordinators.removeAllObjects()
         } else {
             for controller in activeStackControllers.allObjects {
                 controller.evictParkedEntriesPreservingURLs()
+                controller.pruneFinishedDeferredDownloads()
             }
         }
         
@@ -200,16 +226,62 @@ final class WebKitMemoryManager {
                 storesToPurge.append(store)
             }
         }
-        let defaultStore = WKWebsiteDataStore.default()
-        if seenStores.insert(ObjectIdentifier(defaultStore)).inserted {
-            storesToPurge.append(defaultStore)
+        for store in pendingPurgePersistentStores.values {
+            let id = ObjectIdentifier(store)
+            if seenStores.insert(id).inserted {
+                storesToPurge.append(store)
+            }
         }
         
         for store in storesToPurge where !protectedStores.contains(ObjectIdentifier(store)) {
+            #if os(macOS)
+            guard networkProcessExists(on: store) else { continue }
+            #endif
             await store.removeData(ofTypes: [WKWebsiteDataTypeMemoryCache], modifiedSince: .distantPast)
         }
-        if teardownAllWebViews {
+
+        if !teardownAllWebViews {
+            let liveStoreIDs = Set(activeWebViews.allObjects.map { ObjectIdentifier($0.configuration.websiteDataStore) })
+            pendingPurgePersistentStores = pendingPurgePersistentStores.filter { id, _ in
+                protectedStores.contains(id) || liveStoreIDs.contains(id)
+            }
+        }
+
+        #if os(macOS)
+        var seenPools = Set<ObjectIdentifier>()
+        var poolsToPurge: [NSObject] = []
+        for poolObj in activeProcessPools.allObjects {
+            guard let pool = poolObj as? NSObject else { continue }
+            if seenPools.insert(ObjectIdentifier(pool)).inserted {
+                poolsToPurge.append(pool)
+            }
+        }
+        for pool in pendingPurgeProcessPools.values {
+            if seenPools.insert(ObjectIdentifier(pool)).inserted {
+                poolsToPurge.append(pool)
+            }
+        }
+        for pool in poolsToPurge {
+            invokeVoidSelector("_clearWebProcessCache", on: pool)
+        }
+        if !teardownAllWebViews {
+            let livePoolIDs = Set(activeWebViews.allObjects.compactMap {
+                (($0.configuration as NSObject).value(forKey: "processPool") as? NSObject).map(ObjectIdentifier.init)
+            })
+            pendingPurgeProcessPools = pendingPurgeProcessPools.filter { id, _ in
+                livePoolIDs.contains(id)
+            }
+        }
+        #endif
+
+        if teardownAllWebViews && activeWebViews.allObjects.isEmpty {
+            #if os(macOS)
+            terminateIdleWebKitSubprocesses(stores: storesToPurge, pools: poolsToPurge)
+            #endif
             activeDataStores.removeAllObjects()
+            activeProcessPools.removeAllObjects()
+            pendingPurgePersistentStores.removeAll(keepingCapacity: false)
+            pendingPurgeProcessPools.removeAll(keepingCapacity: false)
         }
         
         UBlockOriginExtensionManager.shared.releaseInMemoryCaches()
@@ -218,6 +290,11 @@ final class WebKitMemoryManager {
         }
         URLCache.shared.removeAllCachedResponses()
         IsolatedCookieManager.shared.releaseInMemoryCaches()
+        BrowsingListsManager.shared.releaseInMemoryCaches()
+        CloudSyncManager.shared.releaseInMemoryCaches()
+        if teardownAllWebViews && !CapsuleDownloadManager.shared.hasActiveDownloads {
+            CapsuleDownloadManager.shared.clearFinishedDownloads()
+        }
         IconImageCache.clear()
         #if os(macOS)
         ReaderImageCache.shared.clear()
@@ -227,4 +304,38 @@ final class WebKitMemoryManager {
         print("[Memory] Purged idle WebKit caches (teardownAllWebViews: \(teardownAllWebViews), stores: \(storesToPurge.count), remainingLiveWebViews: \(liveWebViewCount))")
         #endif
     }
+
+    #if os(macOS)
+    private func invokeVoidSelector(_ selectorName: String, on target: NSObject) {
+        let selector = NSSelectorFromString(selectorName)
+        guard target.responds(to: selector),
+              let imp = target.method(for: selector) else {
+            return
+        }
+        let fn = unsafeBitCast(imp, to: (@convention(c) (AnyObject, Selector) -> Void).self)
+        fn(target, selector)
+    }
+
+    private func networkProcessExists(on store: WKWebsiteDataStore) -> Bool {
+        let selector = NSSelectorFromString("_networkProcessExists")
+        guard store.responds(to: selector),
+              let imp = (store as NSObject).method(for: selector) else {
+            return false
+        }
+        let fn = unsafeBitCast(imp, to: (@convention(c) (AnyObject, Selector) -> ObjCBool).self)
+        return fn(store, selector).boolValue
+    }
+
+    private func terminateIdleWebKitSubprocesses(stores: [WKWebsiteDataStore], pools: [NSObject]) {
+        for pool in pools {
+            invokeVoidSelector("_clearWebProcessCache", on: pool)
+            invokeVoidSelector("_terminateAllWebContentProcesses", on: pool)
+            invokeVoidSelector("_terminateServiceWorkers", on: pool)
+        }
+        guard !IsolatedCookieManager.shared.hasPendingOperations else { return }
+        for store in stores where networkProcessExists(on: store) {
+            invokeVoidSelector("_terminateNetworkProcess", on: store)
+        }
+    }
+    #endif
 }

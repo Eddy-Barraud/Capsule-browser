@@ -22,6 +22,7 @@ private nonisolated struct ScriptLoadSpec: Sendable {
     let order: Int
     let url: URL
     let injectionTime: WKUserScriptInjectionTime
+    let forMainFrameOnly: Bool
     let world: WKContentWorld
 }
 
@@ -29,6 +30,7 @@ private nonisolated struct LoadedScriptPayload: Sendable {
     let order: Int
     let code: String
     let injectionTime: WKUserScriptInjectionTime
+    let forMainFrameOnly: Bool
     let world: WKContentWorld
 }
 
@@ -225,15 +227,15 @@ extension UBlockOriginExtensionManager {
             let mainURLs = activeRulesetIDs.compactMap { Self.locateScriptFile(named: "scriptlet-main-\($0).js") }
             if !mainURLs.isEmpty {
                 if let beginURL = Self.locateScriptFile(named: "scriptlet-main-begin.js") {
-                    scriptSpecs.append(ScriptLoadSpec(order: orderCounter, url: beginURL, injectionTime: .atDocumentStart, world: .page))
+                    scriptSpecs.append(ScriptLoadSpec(order: orderCounter, url: beginURL, injectionTime: .atDocumentStart, forMainFrameOnly: false, world: .page))
                     orderCounter += 1
                 }
                 for mainURL in mainURLs {
-                    scriptSpecs.append(ScriptLoadSpec(order: orderCounter, url: mainURL, injectionTime: .atDocumentStart, world: .page))
+                    scriptSpecs.append(ScriptLoadSpec(order: orderCounter, url: mainURL, injectionTime: .atDocumentStart, forMainFrameOnly: false, world: .page))
                     orderCounter += 1
                 }
                 if let endURL = Self.locateScriptFile(named: "scriptlet-main-end.js") {
-                    scriptSpecs.append(ScriptLoadSpec(order: orderCounter, url: endURL, injectionTime: .atDocumentStart, world: .page))
+                    scriptSpecs.append(ScriptLoadSpec(order: orderCounter, url: endURL, injectionTime: .atDocumentStart, forMainFrameOnly: false, world: .page))
                     orderCounter += 1
                 }
             }
@@ -241,15 +243,15 @@ extension UBlockOriginExtensionManager {
             let isolatedURLs = activeRulesetIDs.compactMap { Self.locateScriptFile(named: "scriptlet-isolated-\($0).js") }
             if !isolatedURLs.isEmpty {
                 if let beginURL = Self.locateScriptFile(named: "scriptlet-isolated-begin.js") {
-                    scriptSpecs.append(ScriptLoadSpec(order: orderCounter, url: beginURL, injectionTime: .atDocumentStart, world: .defaultClient))
+                    scriptSpecs.append(ScriptLoadSpec(order: orderCounter, url: beginURL, injectionTime: .atDocumentStart, forMainFrameOnly: false, world: .defaultClient))
                     orderCounter += 1
                 }
                 for isoURL in isolatedURLs {
-                    scriptSpecs.append(ScriptLoadSpec(order: orderCounter, url: isoURL, injectionTime: .atDocumentStart, world: .defaultClient))
+                    scriptSpecs.append(ScriptLoadSpec(order: orderCounter, url: isoURL, injectionTime: .atDocumentStart, forMainFrameOnly: false, world: .defaultClient))
                     orderCounter += 1
                 }
                 if let endURL = Self.locateScriptFile(named: "scriptlet-isolated-end.js") {
-                    scriptSpecs.append(ScriptLoadSpec(order: orderCounter, url: endURL, injectionTime: .atDocumentStart, world: .defaultClient))
+                    scriptSpecs.append(ScriptLoadSpec(order: orderCounter, url: endURL, injectionTime: .atDocumentStart, forMainFrameOnly: false, world: .defaultClient))
                     orderCounter += 1
                 }
             }
@@ -258,7 +260,7 @@ extension UBlockOriginExtensionManager {
         if config.effectiveCosmeticHiding {
             for rid in activeRulesetIDs {
                 if let cosURL = Self.locateScriptFile(named: "cosmetic-specific-\(rid).js") {
-                    scriptSpecs.append(ScriptLoadSpec(order: orderCounter, url: cosURL, injectionTime: .atDocumentStart, world: .defaultClient))
+                    scriptSpecs.append(ScriptLoadSpec(order: orderCounter, url: cosURL, injectionTime: .atDocumentStart, forMainFrameOnly: true, world: .defaultClient))
                     orderCounter += 1
                 }
             }
@@ -277,6 +279,7 @@ extension UBlockOriginExtensionManager {
                             order: spec.order,
                             code: code,
                             injectionTime: spec.injectionTime,
+                            forMainFrameOnly: spec.forMainFrameOnly,
                             world: spec.world
                         )
                     }
@@ -298,7 +301,7 @@ extension UBlockOriginExtensionManager {
             WKUserScript(
                 source: payload.code,
                 injectionTime: payload.injectionTime,
-                forMainFrameOnly: false,
+                forMainFrameOnly: payload.forMainFrameOnly,
                 in: payload.world
             )
         }
@@ -307,7 +310,7 @@ extension UBlockOriginExtensionManager {
             let genericScript = WKUserScript(
                 source: Self.genericHideCSSScript,
                 injectionTime: .atDocumentStart,
-                forMainFrameOnly: false,
+                forMainFrameOnly: true,
                 in: .defaultClient
             )
             scripts.append(genericScript)

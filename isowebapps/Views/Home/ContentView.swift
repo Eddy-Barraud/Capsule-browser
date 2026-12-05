@@ -164,15 +164,7 @@ struct ContentView: View {
 
     private func applyLifecycleModifiers<Content: View>(to content: Content) -> some View {
         let base = content
-            .task {
-                await UBlockOriginExtensionManager.shared.prepare()
-            }
             .onAppear {
-                if !UBlockOriginExtensionManager.shared.isLoaded {
-                    Task {
-                        await UBlockOriginExtensionManager.shared.prepare()
-                    }
-                }
                 _ = CloudSyncManager.shared.deduplicateStore(in: modelContext)
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
                     withAnimation {

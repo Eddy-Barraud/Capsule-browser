@@ -79,6 +79,16 @@ final class MainWindowTracker: NSObject, NSWindowDelegate {
         cancelIdleMemoryPurge()
         knownCapsuleWindows.add(window)
     }
+
+    func isWindowTracked(_ window: NSWindow) -> Bool {
+        knownCapsuleWindows.contains(window) || configuredWindows.contains(window)
+    }
+
+    func unregisterWindowOnClose(_ window: NSWindow) {
+        configuredWindows.remove(window)
+        knownCapsuleWindows.remove(window)
+        closeHookedWindows.remove(window)
+    }
     
     func cancelIdleMemoryPurge() {
         idlePurgeTask?.cancel()

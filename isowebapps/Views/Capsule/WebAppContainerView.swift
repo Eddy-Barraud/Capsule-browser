@@ -353,6 +353,9 @@ struct WebAppContainerView: View {
             lifecycleController.canDeepSleepProvider = {
                 !isGeneratingSummary && readerTask == nil && !isAwaitingRobotCheckVerification
             }
+            lifecycleController.onEnterSoftSleep = {
+                navigationState.onEvictBackCache?()
+            }
             lifecycleController.onBeforeDeepSleep = {
                 navigationState.onEvictBackCache?()
                 if !isReaderModeActive {
@@ -369,7 +372,7 @@ struct WebAppContainerView: View {
             if let existingWin = hostingWindow {
                 lifecycleController.attachWindow(existingWin)
             }
-            if MainWindowTracker.shared.openWindowAction == nil {
+            if !isSecondaryWindow && MainWindowTracker.shared.openWindowAction == nil {
                 MainWindowTracker.shared.openWindowAction = { payload in
                     openWindow(id: "capsuleWindow", value: payload)
                 }
@@ -391,7 +394,8 @@ struct WebAppContainerView: View {
         }
         .onDisappear {
             if isSecondaryWindow {
-                if lifecycleController.isClosed || hostingWindow == nil || hostingWindow?.isVisible == false {
+                let isDetachedFromTracker = hostingWindow.map { !MainWindowTracker.shared.isWindowTracked($0) } ?? true
+                if lifecycleController.isClosed || isDetachedFromTracker || hostingWindow?.isVisible == false {
                     lifecycleController.handleClose()
                     performFullCapsuleTeardown()
                 }

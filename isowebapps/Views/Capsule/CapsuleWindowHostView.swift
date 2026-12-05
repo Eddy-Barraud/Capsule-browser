@@ -102,7 +102,6 @@ final class CapsuleWindowCloseObserver: ObservableObject {
 struct CapsuleWindowHostView: View {
     let payload: CapsuleWindowPayload
     @Environment(\.modelContext) private var modelContext
-    @Environment(\.openWindow) private var openWindow
     @State private var cachedAppItem: WebAppItem?
     @State private var currentDomainTitle: String = ""
     @State private var hostingWindowBox = WeakWindowBox()
@@ -168,93 +167,83 @@ struct CapsuleWindowHostView: View {
                     if cachedAppItem == nil {
                         cachedAppItem = lookupAppItem()
                     }
-                    if MainWindowTracker.shared.openWindowAction == nil {
-                        MainWindowTracker.shared.openWindowAction = { payload in
-                            openWindow(id: "capsuleWindow", value: payload)
-                        }
-                    }
-                    if MainWindowTracker.shared.openMainWindowAction == nil {
-                        MainWindowTracker.shared.openMainWindowAction = {
-                            openWindow(id: "mainWindow")
-                        }
-                    }
                 }
-            }
-        }
-        .background(
-            WindowAccessor(
-                onWindowSync: { window in
-                    MainWindowTracker.shared.registerCapsuleWindow(window)
-                    if payload.openAsTab {
-                        window.animationBehavior = .none
-                        window.tabbingMode = .preferred
-                        window.tabbingIdentifier = "CapsuleBrowserWindow"
-                        
-                        let titleToSet = currentDomainTitle.isEmpty ? initialDomainTitle : currentDomainTitle
-                        window.title = titleToSet
-                        window.tab.title = titleToSet
-                        
-                        let targetWindow = MainWindowTracker.shared.resolveSourceWindow(
-                            sourceWindowNumber: payload.sourceWindowNumber,
-                            excluding: window,
-                            includeFallbackTarget: true
-                        )
-                        
-                        let targetFrame = payload.sourceFrameRect
-                            ?? targetWindow?.frame
-                            ?? (window.tabGroup?.windows.first(where: { $0 !== window })?.frame)
-                            ?? MainWindowTracker.shared.savedWindowSizeRect(for: window)
-                        
-                        if let target = targetWindow, target !== window {
-                            let merged = MainWindowTracker.shared.mergeWindowIntoTabGroup(
-                                window,
-                                target: target,
-                                targetFrame: targetFrame
-                            )
-                            if merged || (target.tabGroup != nil && window.tabGroup === target.tabGroup) {
-                                MainWindowTracker.shared.clearPendingTabTarget()
+                .background(
+                    WindowAccessor(
+                        onWindowSync: { window in
+                            MainWindowTracker.shared.registerCapsuleWindow(window)
+                            let appName = resolvedAppItem.name
+                            closeObserver.attach(to: window) { [weak window] in
+                                #if DEBUG
+                                print("[CapsuleClose] CapsuleWindowHostView closing window/tab for '\(appName)'")
+                                #endif
+                                if let window {
+                                    MainWindowTracker.shared.unregisterWindowOnClose(window)
+                                }
+                                hostingWindowBox.window = nil
+                                cachedAppItem = nil
+                                isWindowClosed = true
+                                window?.contentView?.layoutSubtreeIfNeeded()
                             }
-                        }
-                    } else {
-                        window.tabbingMode = .disallowed
-                        if let sourceRect = payload.sourceFrameRect {
-                            var frame = window.frame
-                            frame.size = sourceRect.size
-                            window.setFrame(frame, display: false)
-                        }
-                    }
-                },
-                onWindow: { window in
-                    MainWindowTracker.shared.registerCapsuleWindow(window)
-                    if hostingWindowBox.window !== window {
-                        hostingWindowBox.window = window
-                    }
-                    let titleToSet = currentDomainTitle.isEmpty ? initialDomainTitle : currentDomainTitle
-                    if window.title != titleToSet {
-                        window.title = titleToSet
-                    }
-                    if window.tab.title != titleToSet {
-                        window.tab.title = titleToSet
-                    }
-                    guard !hasConfiguredWindow else {
-                        return
-                    }
-                    hasConfiguredWindow = true
-                    window.isRestorable = false
-                    MainWindowTracker.shared.installCloseButtonHookIfNeeded(on: window)
-                    
-                    let appName = resolvedAppItem.name
-                    closeObserver.attach(to: window) { [weak window] in
-                        #if DEBUG
-                        print("[CapsuleClose] CapsuleWindowHostView closing window/tab for '\(appName)'")
-                        #endif
-                        hostingWindowBox.window = nil
-                        cachedAppItem = nil
-                        isWindowClosed = true
-                        window?.contentView?.layoutSubtreeIfNeeded()
-                    }
-                    
-                    if payload.openAsTab {
+                            if payload.openAsTab {
+                                window.animationBehavior = .none
+                                window.tabbingMode = .preferred
+                                window.tabbingIdentifier = "CapsuleBrowserWindow"
+                                
+                                let titleToSet = currentDomainTitle.isEmpty ? initialDomainTitle : currentDomainTitle
+                                window.title = titleToSet
+                                window.tab.title = titleToSet
+                                
+                                let targetWindow = MainWindowTracker.shared.resolveSourceWindow(
+                                    sourceWindowNumber: payload.sourceWindowNumber,
+                                    excluding: window,
+                                    includeFallbackTarget: true
+                                )
+                                
+                                let targetFrame = payload.sourceFrameRect
+                                    ?? targetWindow?.frame
+                                    ?? (window.tabGroup?.windows.first(where: { $0 !== window })?.frame)
+                                    ?? MainWindowTracker.shared.savedWindowSizeRect(for: window)
+                                
+                                if let target = targetWindow, target !== window {
+                                    let merged = MainWindowTracker.shared.mergeWindowIntoTabGroup(
+                                        window,
+                                        target: target,
+                                        targetFrame: targetFrame
+                                    )
+                                    if merged || (target.tabGroup != nil && window.tabGroup === target.tabGroup) {
+                                        MainWindowTracker.shared.clearPendingTabTarget()
+                                    }
+                                }
+                            } else {
+                                window.tabbingMode = .disallowed
+                                if let sourceRect = payload.sourceFrameRect {
+                                    var frame = window.frame
+                                    frame.size = sourceRect.size
+                                    window.setFrame(frame, display: false)
+                                }
+                            }
+                        },
+                        onWindow: { window in
+                            MainWindowTracker.shared.registerCapsuleWindow(window)
+                            if hostingWindowBox.window !== window {
+                                hostingWindowBox.window = window
+                            }
+                            let titleToSet = currentDomainTitle.isEmpty ? initialDomainTitle : currentDomainTitle
+                            if window.title != titleToSet {
+                                window.title = titleToSet
+                            }
+                            if window.tab.title != titleToSet {
+                                window.tab.title = titleToSet
+                            }
+                            guard !hasConfiguredWindow else {
+                                return
+                            }
+                            hasConfiguredWindow = true
+                            window.isRestorable = false
+                            MainWindowTracker.shared.installCloseButtonHookIfNeeded(on: window)
+                            
+                            if payload.openAsTab {
                         MainWindowTracker.shared.clearPendingTabTarget()
                         window.tabbingMode = .preferred
                         window.tabbingIdentifier = "CapsuleBrowserWindow"
@@ -313,6 +302,8 @@ struct CapsuleWindowHostView: View {
                 }
             )
         )
+            }
+        }
     }
 }
 #endif

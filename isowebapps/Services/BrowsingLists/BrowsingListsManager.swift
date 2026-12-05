@@ -168,11 +168,23 @@ nonisolated struct URLBarHistoryTracker: Sendable {
 final class BrowsingListsManager {
     static let shared = BrowsingListsManager()
     nonisolated static let maxHistoryEntries = 1000
+    private static let maxCachedIconHosts = 128
 
     private var cachedIconsByHost: [String: Data] = [:]
     private var inFlightIconFetches: [String: Task<Data?, Never>] = [:]
 
     private init() {}
+
+    func releaseInMemoryCaches() {
+        cachedIconsByHost.removeAll(keepingCapacity: false)
+    }
+
+    private func cacheIcon(_ data: Data, forHost host: String) {
+        if cachedIconsByHost[host] == nil && cachedIconsByHost.count >= Self.maxCachedIconHosts {
+            cachedIconsByHost.removeAll(keepingCapacity: false)
+        }
+        cachedIconsByHost[host] = data
+    }
 
     // MARK: - Feature Flags
 
@@ -481,7 +493,7 @@ final class BrowsingListsManager {
            targetDomain == appDomain {
             let downsampled = Self.downsampleIconData(appIconData) ?? appIconData
             if let host {
-                cachedIconsByHost[host] = downsampled
+                cacheIcon(downsampled, forHost: host)
             }
             return downsampled
         }
@@ -490,7 +502,7 @@ final class BrowsingListsManager {
             if let existingWithIcon = entries.first(where: {
                 $0.iconData != nil && URL(string: $0.urlString)?.host?.lowercased() == host
             }), let icon = existingWithIcon.iconData {
-                cachedIconsByHost[host] = icon
+                cacheIcon(icon, forHost: host)
                 return icon
             }
         }
@@ -529,7 +541,7 @@ final class BrowsingListsManager {
         inFlightIconFetches.removeValue(forKey: host)
 
         guard let resolvedIcon else { return }
-        cachedIconsByHost[host] = resolvedIcon
+        cacheIcon(resolvedIcon, forHost: host)
 
         let allEntries = (try? context.fetch(FetchDescriptor<SavedURLEntry>())) ?? []
         var didUpdate = false

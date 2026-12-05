@@ -300,6 +300,19 @@ final class CapsuleWebViewStackController {
         syncNavigationFlags()
     }
 
+    func pruneFinishedDeferredDownloads() {
+        guard !isTornDown, !deferredDownloadEntries.isEmpty else { return }
+        var remaining: [Entry] = []
+        for entry in deferredDownloadEntries {
+            if CapsuleDownloadManager.shared.hasActiveDownload(for: entry.webView) {
+                remaining.append(entry)
+            } else {
+                teardownChildEntry(entry, purgeMemoryCache: false)
+            }
+        }
+        deferredDownloadEntries = remaining
+    }
+
     func applyUBlockToggle(isEnabled: Bool) {
         guard !isTornDown else { return }
         activeEntry?.coordinator.applyContentProtection(isEnabled: isEnabled, targetURL: nil, reload: true)

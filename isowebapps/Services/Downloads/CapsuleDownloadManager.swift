@@ -22,6 +22,7 @@ import UniformTypeIdentifiers
 @MainActor
 public final class CapsuleDownloadManager: NSObject, ObservableObject, WKDownloadDelegate {
     public static let shared = CapsuleDownloadManager()
+    private static let maxRetainedFinishedItems = 50
     
     @Published public internal(set) var items: [CapsuleDownloadItem] = []
     @Published public var activeBannerItemID: UUID? = nil
@@ -227,6 +228,8 @@ public final class CapsuleDownloadManager: NSObject, ObservableObject, WKDownloa
         if activeBannerItemID == id {
             dismissBanner()
         }
+        pruneExcessFinishedDownloads()
+        WebKitMemoryManager.shared.pruneFinishedDeferredDownloads()
     }
     
     #if os(macOS)
@@ -335,6 +338,8 @@ public final class CapsuleDownloadManager: NSObject, ObservableObject, WKDownloa
                 item.state = .failed(transferError.localizedDescription)
             }
             setBannerItem(context.itemID, autoDismissAfter: nil)
+            pruneExcessFinishedDownloads()
+            WebKitMemoryManager.shared.pruneFinishedDeferredDownloads()
             return
         }
         
@@ -350,6 +355,8 @@ public final class CapsuleDownloadManager: NSObject, ObservableObject, WKDownloa
             item.state = .completed
         }
         setBannerItem(context.itemID, autoDismissAfter: 6.0)
+        pruneExcessFinishedDownloads()
+        WebKitMemoryManager.shared.pruneFinishedDeferredDownloads()
     }
     
     public func download(_ download: WKDownload, didFailWithError error: Error, resumeData: Data?) {
@@ -361,12 +368,35 @@ public final class CapsuleDownloadManager: NSObject, ObservableObject, WKDownloa
         downloadIDByItemID.removeValue(forKey: context.itemID)
         
         let currentState = items.first(where: { $0.id == context.itemID })?.state
-        guard currentState != .cancelled else { return }
+        guard currentState != .cancelled else {
+            pruneExcessFinishedDownloads()
+            WebKitMemoryManager.shared.pruneFinishedDeferredDownloads()
+            return
+        }
         
         updateItem(id: context.itemID) { item in
             item.state = .failed(error.localizedDescription)
         }
         setBannerItem(context.itemID, autoDismissAfter: nil)
+        pruneExcessFinishedDownloads()
+        WebKitMemoryManager.shared.pruneFinishedDeferredDownloads()
+    }
+
+    private func pruneExcessFinishedDownloads() {
+        var finishedSeen = 0
+        var removedIDs = Set<UUID>()
+        items.removeAll { item in
+            guard item.isFinished else { return false }
+            finishedSeen += 1
+            if finishedSeen > Self.maxRetainedFinishedItems {
+                removedIDs.insert(item.id)
+                return true
+            }
+            return false
+        }
+        if let activeID = activeBannerItemID, removedIDs.contains(activeID) {
+            dismissBanner()
+        }
     }
     
     func updateItem(id: UUID, mutate: (inout CapsuleDownloadItem) -> Void) {

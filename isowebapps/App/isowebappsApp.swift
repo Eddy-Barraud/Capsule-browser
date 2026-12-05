@@ -91,13 +91,14 @@ struct isowebappsApp: App {
         if newPhase == .active {
             cloudSyncManager.handleAppDidBecomeActive()
             #if os(iOS)
-            if !UBlockOriginExtensionManager.shared.isLoaded {
+            if WebKitMemoryManager.shared.liveWebViewCount > 0, !UBlockOriginExtensionManager.shared.isLoaded {
                 Task {
                     await UBlockOriginExtensionManager.shared.prepare()
                 }
             }
             #else
-            if MainWindowTracker.shared.hasAnyVisibleCapsuleWindow(), !UBlockOriginExtensionManager.shared.isLoaded {
+            if (MainWindowTracker.shared.hasAnyVisibleCapsuleWindow() || WebKitMemoryManager.shared.liveWebViewCount > 0),
+               !UBlockOriginExtensionManager.shared.isLoaded {
                 Task {
                     await UBlockOriginExtensionManager.shared.prepare()
                 }

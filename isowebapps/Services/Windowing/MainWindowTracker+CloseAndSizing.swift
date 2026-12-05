@@ -280,7 +280,8 @@ extension MainWindowTracker {
     
     func handleDockReopen(hasVisibleWindows flag: Bool) {
         cancelIdleMemoryPurge()
-        if !UBlockOriginExtensionManager.shared.isLoaded {
+        if WebKitMemoryManager.shared.liveWebViewCount > 0,
+           !UBlockOriginExtensionManager.shared.isLoaded {
             Task {
                 await UBlockOriginExtensionManager.shared.prepare()
             }

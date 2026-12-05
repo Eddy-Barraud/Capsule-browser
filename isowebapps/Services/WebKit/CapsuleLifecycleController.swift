@@ -36,6 +36,7 @@ final class CapsuleLifecycleController: ObservableObject {
     var sleepDelay: TimeInterval = CapsuleSleepPolicy.defaultSleepTimeoutSeconds
     var audioRecheckInterval: TimeInterval = 30.0
     var canDeepSleepProvider: (() -> Bool)?
+    var onEnterSoftSleep: (() -> Void)?
     var onBeforeDeepSleep: (() -> Void)?
     var onWindowWillClose: (() -> Void)?
     var snapshotTransformForTesting: ((CapsuleWindowSleepSnapshot) -> CapsuleWindowSleepSnapshot)?
@@ -314,6 +315,7 @@ final class CapsuleLifecycleController: ObservableObject {
         if sleepState == .awake {
             sleepState = .softSleeping
             webView?.applySoftSleep()
+            onEnterSoftSleep?()
         } else if sleepState == .softSleeping, let webView, !webView.isSleeping {
             webView.applySoftSleep()
         }
@@ -409,6 +411,7 @@ final class CapsuleLifecycleController: ObservableObject {
         
         let closeHandler = onWindowWillClose
         canDeepSleepProvider = nil
+        onEnterSoftSleep = nil
         onBeforeDeepSleep = nil
         onWindowWillClose = nil
         snapshotTransformForTesting = nil

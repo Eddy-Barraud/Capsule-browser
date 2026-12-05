@@ -136,6 +136,10 @@ public final class CloudSyncManager: ObservableObject {
         syncIndicatorShowTask?.cancel()
         syncIndicatorHideTask?.cancel()
     }
+
+    func releaseInMemoryCaches() {
+        uploadedSessionCapsules.removeAll(keepingCapacity: false)
+    }
     
     // MARK: - Container Factories
     

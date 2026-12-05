@@ -12,7 +12,7 @@ import Foundation
 import WebKit
 
 nonisolated enum NavigationBackCachePolicy {
-    static let macOSMaxBackCacheDepth = 3
+    static let macOSMaxBackCacheDepth = 2
     static let iOSMaxBackCacheDepth = 2
     static let maxForwardCacheDepth = 1
     static let maxEvictedBackURLs = 20

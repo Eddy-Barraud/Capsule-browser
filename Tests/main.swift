@@ -3812,6 +3812,215 @@ func testNavigationBackwardCacheStackAndPolicy() throws {
     print("✓ testNavigationBackwardCacheStackAndPolicy passed!")
 }
 
+@MainActor
+func testMemoryGrowthCleanupAndSoftSleepEviction() throws {
+    print("Running testMemoryGrowthCleanupAndSoftSleepEviction...")
+    #if os(macOS)
+    assert(NavigationBackCachePolicy.macOSMaxBackCacheDepth == 2, "macOS back-cache depth must be capped at 2")
+
+    // 1. Soft sleep must immediately evict parked back/forward WKWebViews while keeping active WKWebView alive
+    let schema = Schema([WebAppItem.self, WebAppGroup.self, SavedURLEntry.self])
+    let modelConfig = ModelConfiguration(isStoredInMemoryOnly: true)
+    let container = try ModelContainer(for: schema, configurations: [modelConfig])
+    let context = ModelContext(container)
+
+    let defaults = UserDefaults.standard
+    let previousSleeping = defaults.object(forKey: "sleepingTabsEnabled")
+    defaults.set(true, forKey: "sleepingTabsEnabled")
+    defer {
+        if let previousSleeping {
+            defaults.set(previousSleeping, forKey: "sleepingTabsEnabled")
+        } else {
+            defaults.removeObject(forKey: "sleepingTabsEnabled")
+        }
+    }
+
+    autoreleasepool {
+        let appItem = WebAppItem(name: "Reddit Feed", urlString: "https://www.reddit.com/", isUBlockEnabled: false)
+        context.insert(appItem)
+        let navState = WebViewNavigationState()
+        let dataStore = WKWebsiteDataStore.nonPersistent()
+        let ua = IsolatedWebViewRepresentable.userAgent(for: appItem.id)
+
+        let stack = CapsuleWebViewStackController(
+            appItem: appItem,
+            navigationState: navState,
+            modelContext: context,
+            capsuleUserAgent: ua,
+            sharedDataStore: dataStore,
+            maxBackCacheDepth: NavigationBackCachePolicy.macOSMaxBackCacheDepth
+        )
+        let hostView = CapsuleWebViewHostView(stackController: stack)
+        _ = hostView
+
+        let rootCoordinator = WebViewCoordinator(
+            appItem: appItem,
+            navigationState: navState,
+            modelContext: context,
+            capsuleUserAgent: ua
+        )
+        let rootWV = IsolatedWebViewRepresentable.makeConfiguredWebView(
+            appItem: appItem,
+            dataStore: dataStore,
+            coordinator: rootCoordinator,
+            capsuleUserAgent: ua,
+            initialProtectionMode: .none,
+            initialTargetURL: URL(string: "https://www.reddit.com/")
+        ).webView
+        rootCoordinator.setup(webView: rootWV)
+        stack.installInitialEntry(webView: rootWV, coordinator: rootCoordinator, token: UUID())
+
+        stack.pushNavigation(request: URLRequest(url: URL(string: "https://www.reddit.com/r/swift")!))
+        let activeWV = stack.activeWebView!
+        assert(stack.backStack.count == 1)
+
+        let window = NSWindow(
+            contentRect: NSRect(x: 120, y: 120, width: 640, height: 480),
+            styleMask: [.titled, .closable, .miniaturizable, .resizable],
+            backing: .buffered,
+            defer: false
+        )
+        window.isReleasedWhenClosed = false
+        window.makeKeyAndOrderFront(nil)
+        MainWindowTracker.shared.registerCapsuleWindow(window)
+        assert(MainWindowTracker.shared.isWindowTracked(window), "Capsule window must be tracked after registration")
+
+        let controller = CapsuleLifecycleController()
+        controller.capsuleName = appItem.name
+        controller.evaluationDebounceDelay = 0.01
+        controller.sleepDelay = 0.5
+        controller.onEnterSoftSleep = {
+            stack.evictParkedEntriesPreservingURLs()
+        }
+        controller.snapshotTransformForTesting = { s in
+            CapsuleWindowSleepSnapshot(
+                sleepingTabsEnabled: s.sleepingTabsEnabled,
+                isClosed: s.isClosed,
+                hasBeenPresented: s.hasBeenPresented,
+                isMiniaturized: s.isMiniaturized,
+                isVisible: s.isVisible,
+                isOcclusionVisible: s.isVisible && !s.isMiniaturized,
+                isSubstantiallyCoveredByFrontAppWindow: s.isSubstantiallyCoveredByFrontAppWindow,
+                isAppHidden: s.isAppHidden,
+                isKeyWindow: s.isKeyWindow,
+                isInMultiTabGroup: s.isInMultiTabGroup,
+                isSelectedTabInGroup: s.isSelectedTabInGroup
+            )
+        }
+        controller.attachWindow(window)
+        controller.attachWebView(activeWV as! IsolatedWKWebView, coordinator: stack.activeEntry!.coordinator)
+
+        window.orderOut(nil)
+        controller.scheduleSleepWakeEvaluation(delay: 0.01)
+        RunLoop.main.run(until: Date().addingTimeInterval(0.06))
+        assert(controller.sleepState == .softSleeping, "Expected capsule to enter softSleeping on hide")
+        assert(stack.backStack.isEmpty, "Soft sleep must evict parked back-cache WebViews")
+        assert(WebKitMemoryManager.shared.isTornDown(rootWV), "Evicted parked WebView must be torn down on soft sleep")
+        assert(!WebKitMemoryManager.shared.isTornDown(activeWV), "Active WebView must remain alive during soft sleep")
+
+        controller.handleClose()
+        stack.teardownAll()
+        MainWindowTracker.shared.unregisterWindowOnClose(window)
+        assert(!MainWindowTracker.shared.isWindowTracked(window), "Closed capsule window must be unregistered from tracker")
+        window.close()
+    }
+
+    // 2. Multi-cycle open/navigate/close/purge leaks zero WebViews or stack controllers
+    weak var weakLeakedWebView1: WKWebView?
+    weak var weakLeakedWebView2: WKWebView?
+    weak var weakLeakedStack: CapsuleWebViewStackController?
+
+    for cycle in 1...3 {
+        autoreleasepool {
+            let appItem = WebAppItem(name: "Cycle \(cycle)", urlString: "https://example.com/\(cycle)", isUBlockEnabled: false)
+            context.insert(appItem)
+            let navState = WebViewNavigationState()
+            let dataStore = WKWebsiteDataStore.nonPersistent()
+            let ua = IsolatedWebViewRepresentable.userAgent(for: appItem.id)
+
+            let stack = CapsuleWebViewStackController(
+                appItem: appItem,
+                navigationState: navState,
+                modelContext: context,
+                capsuleUserAgent: ua,
+                sharedDataStore: dataStore,
+                maxBackCacheDepth: NavigationBackCachePolicy.macOSMaxBackCacheDepth
+            )
+            weakLeakedStack = stack
+            let coordinator = WebViewCoordinator(
+                appItem: appItem,
+                navigationState: navState,
+                modelContext: context,
+                capsuleUserAgent: ua
+            )
+            let rootWV = IsolatedWebViewRepresentable.makeConfiguredWebView(
+                appItem: appItem,
+                dataStore: dataStore,
+                coordinator: coordinator,
+                capsuleUserAgent: ua,
+                initialProtectionMode: .none,
+                initialTargetURL: URL(string: "https://example.com/\(cycle)")
+            ).webView
+            weakLeakedWebView1 = rootWV
+            coordinator.setup(webView: rootWV)
+            stack.installInitialEntry(webView: rootWV, coordinator: coordinator, token: UUID())
+            stack.pushNavigation(request: URLRequest(url: URL(string: "https://example.com/\(cycle)/next")!))
+            weakLeakedWebView2 = stack.activeWebView
+            stack.teardownAll()
+        }
+
+        var purged = false
+        Task { @MainActor in
+            await WebKitMemoryManager.shared.purgeIdleResources(teardownAllWebViews: true)
+            purged = true
+        }
+        let deadline = Date().addingTimeInterval(5.0)
+        while !purged && Date() < deadline {
+            RunLoop.main.run(mode: .default, before: Date().addingTimeInterval(0.02))
+        }
+        assert(purged, "Idle memory purge must complete within timeout")
+        RunLoop.main.run(until: Date().addingTimeInterval(0.05))
+
+        assert(WebKitMemoryManager.shared.liveWebViewCount == 0, "Cycle \(cycle) must leave zero live WebViews")
+        assert(weakLeakedStack == nil, "Cycle \(cycle) CapsuleWebViewStackController must deallocate cleanly")
+        assert(weakLeakedWebView1 == nil, "Cycle \(cycle) parked WKWebView must deallocate cleanly")
+        assert(weakLeakedWebView2 == nil, "Cycle \(cycle) active WKWebView must deallocate cleanly")
+    }
+
+    BrowsingListsManager.shared.releaseInMemoryCaches()
+    CloudSyncManager.shared.releaseInMemoryCaches()
+    CapsuleDownloadManager.shared.clearFinishedDownloads()
+
+    // 3. uBlock script scoping: scriptlets target all frames while heavy cosmetic scripts/CSS target main frame only
+    var ublockPrepared = false
+    Task { @MainActor in
+        await UBlockOriginExtensionManager.shared.prepare()
+        ublockPrepared = true
+    }
+    let ublockDeadline = Date().addingTimeInterval(15.0)
+    while !ublockPrepared && Date() < ublockDeadline {
+        RunLoop.main.run(mode: .default, before: Date().addingTimeInterval(0.05))
+    }
+    assert(ublockPrepared, "UBlockOriginExtensionManager.prepare() must finish cleanly")
+    let scripts = UBlockOriginExtensionManager.shared.cosmeticUserScripts
+    assert(!scripts.isEmpty, "Bundled uBlock user scripts must load when prepare() is called")
+    assert(scripts.contains(where: { !$0.isForMainFrameOnly }), "Scriptlet defusers must remain enabled for subframes")
+    assert(
+        scripts.contains(where: { $0.isForMainFrameOnly && $0.source.contains("ublock-cosmetic-generic") }),
+        "Generic cosmetic hiding CSS must be scoped to main frame only"
+    )
+    assert(
+        scripts.contains(where: { $0.isForMainFrameOnly && !$0.source.contains("ublock-cosmetic-generic") }),
+        "Specific cosmetic JS rulesets must be scoped to main frame only"
+    )
+    UBlockOriginExtensionManager.shared.releaseInMemoryCaches()
+    assert(!UBlockOriginExtensionManager.shared.isLoaded)
+    assert(!UBlockOriginExtensionManager.shared.hasInMemoryCaches)
+    #endif
+
+    print("✓ testMemoryGrowthCleanupAndSoftSleepEviction passed!")
+}
+
 // Execute test suite
 testUBlockRuleCompiler()
 testSearchEngineResolution()
@@ -3853,10 +4062,11 @@ MainActor.assumeIsolated {
     try! testCapsuleUniqueUserAgent()
     testHomeCardCollapseAndBentoRibbons()
     try! testNavigationBackwardCacheStackAndPolicy()
+    try! testMemoryGrowthCleanupAndSoftSleepEviction()
 }
 testUBlockConcurrentBatchEquivalence()
 #endif
 
 print("\n========================================")
-print("ALL 35 LOGIC, CONCURRENCY & LIFECYCLE TEST SUITES PASSED (100%)")
+print("ALL 36 LOGIC, CONCURRENCY & LIFECYCLE TEST SUITES PASSED (100%)")
 print("========================================")
