@@ -7,6 +7,7 @@
 //
 
 import Foundation
+import SwiftData
 import CoreData
 
 #if DEBUG
@@ -21,7 +22,11 @@ extension CloudSyncManager {
     }
     
     nonisolated private static func runCloudKitSchemaInitialization(containerIdentifier: String) -> String {
-        let model = buildCoreDataMirrorModel()
+        let model = NSManagedObjectModel.makeManagedObjectModel(for: [
+            WebAppItem.self,
+            WebAppGroup.self,
+            SavedURLEntry.self,
+        ]) ?? buildCoreDataMirrorModel()
         let tempDir = FileManager.default.temporaryDirectory.appending(path: "CloudKitSchemaInit-\(UUID().uuidString)")
         try? FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true)
         

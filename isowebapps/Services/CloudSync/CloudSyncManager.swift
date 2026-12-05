@@ -57,6 +57,8 @@ public final class CloudSyncManager: ObservableObject {
     nonisolated(unsafe) var syncIndicatorShowTask: Task<Void, Never>?
     nonisolated(unsafe) var syncIndicatorHideTask: Task<Void, Never>?
     var hasCompletedInitialCloudImport: Bool = false
+    var hasAttemptedMirrorRebuildInSession: Bool = false
+    var isRebuildingCloudMirrorStore: Bool = false
     var lastKnownStoreSignature: Int?
     
     let accountVerificationCooldown: TimeInterval = 30.0
@@ -66,6 +68,8 @@ public final class CloudSyncManager: ObservableObject {
     
     private nonisolated static let pendingCloudStoreResetKey = "pendingCloudStoreFileReset"
     private nonisolated static let didMigrateLegacyDefaultStoreKey = "didMigrateLegacyDefaultStore"
+    private nonisolated static let cloudStoreGenerationKey = "cloudStoreGeneration"
+    private nonisolated static let staleCloudStorePathsKey = "staleCloudStorePaths"
     
     /// Tracks capsules uploaded in the current activation session so late CloudKit imports with matching names also trigger conflict resolution.
     var uploadedSessionCapsules: [UUID: CapsuleSnapshot] = [:]
@@ -83,7 +87,9 @@ public final class CloudSyncManager: ObservableObject {
     
     private static var cloudStoreURL: URL {
         ensureApplicationSupportDirectory()
-        return URL.applicationSupportDirectory.appending(path: "CloudStore.store")
+        let generation = UserDefaults.standard.integer(forKey: cloudStoreGenerationKey)
+        let filename = generation > 0 ? "CloudStore-v\(generation).store" : "CloudStore.store"
+        return URL.applicationSupportDirectory.appending(path: filename)
     }
     
     private static func ensureApplicationSupportDirectory() {
@@ -180,8 +186,20 @@ public final class CloudSyncManager: ObservableObject {
     }
     
     private static func deleteCloudStoreFilesIfNeeded() {
-        guard UserDefaults.standard.bool(forKey: pendingCloudStoreResetKey) else { return }
         let fm = FileManager.default
+        if let stalePaths = UserDefaults.standard.stringArray(forKey: staleCloudStorePathsKey), !stalePaths.isEmpty {
+            for basePath in stalePaths {
+                for suffix in ["", "-wal", "-shm"] {
+                    let fileURL = URL(filePath: basePath + suffix)
+                    if fm.fileExists(atPath: fileURL.path(percentEncoded: false)) {
+                        try? fm.removeItem(at: fileURL)
+                    }
+                }
+            }
+            UserDefaults.standard.removeObject(forKey: staleCloudStorePathsKey)
+        }
+
+        guard UserDefaults.standard.bool(forKey: pendingCloudStoreResetKey) else { return }
         let basePath = cloudStoreURL.path(percentEncoded: false)
         for suffix in ["", "-wal", "-shm"] {
             let fileURL = URL(filePath: basePath + suffix)
@@ -487,6 +505,68 @@ public final class CloudSyncManager: ObservableObject {
         }
     }
     
+    /// Rebuilds the local CloudKit mirror SQLite store into a fresh store generation when
+    /// CoreData+CloudKit hits a corrupted relationship metadata error (`134421`), preserving user data.
+    func rebuildCorruptedCloudMirrorStore() async {
+        guard isICloudSyncEnabled,
+              !hasAttemptedMirrorRebuildInSession,
+              !isRebuildingCloudMirrorStore else {
+            return
+        }
+        hasAttemptedMirrorRebuildInSession = true
+        isRebuildingCloudMirrorStore = true
+        defer { isRebuildingCloudMirrorStore = false }
+
+        let currentContext = activeContainer.mainContext
+        let localGroups = fetchGroupSnapshots(from: currentContext)
+        let localCapsules = fetchCapsuleSnapshots(from: currentContext)
+        let localEntries = fetchSavedURLEntrySnapshots(from: currentContext)
+
+        let oldPath = Self.cloudStoreURL.path(percentEncoded: false)
+        var stalePaths = UserDefaults.standard.stringArray(forKey: Self.staleCloudStorePathsKey) ?? []
+        if !stalePaths.contains(oldPath) {
+            stalePaths.append(oldPath)
+            UserDefaults.standard.set(stalePaths, forKey: Self.staleCloudStorePathsKey)
+        }
+        let nextGeneration = UserDefaults.standard.integer(forKey: Self.cloudStoreGenerationKey) + 1
+        UserDefaults.standard.set(nextGeneration, forKey: Self.cloudStoreGenerationKey)
+
+        cloudContainerInstance = nil
+        resetCloudSessionState(clearError: true)
+
+        let (freshContainer, errorMessage) = Self.makeCloudContainer()
+        guard errorMessage == nil else {
+            syncStatusError = errorMessage
+            switchToContainer(freshContainer, cloudEnabled: false)
+            return
+        }
+
+        cloudContainerInstance = freshContainer
+        switchToContainer(freshContainer, cloudEnabled: true)
+
+        isPerformingInitialMerge = true
+        isManualSyncInFlight = true
+        updateIsSyncingFlag(immediate: true)
+        defer {
+            isPerformingInitialMerge = false
+            isManualSyncInFlight = false
+            updateIsSyncingFlag()
+        }
+
+        await verifyICloudAccountStatus(force: true)
+        await waitForInitialCloudImport(timeoutSeconds: 8.0)
+        guard isICloudSyncEnabled else { return }
+
+        if !localGroups.isEmpty || !localCapsules.isEmpty || !localEntries.isEmpty {
+            performLocalToCloudMerge(
+                localGroups: localGroups,
+                localCapsules: localCapsules,
+                localSavedURLEntries: localEntries
+            )
+        }
+        handleRemoteStoreChange()
+    }
+
     /// Re-verifies iCloud account status, flushes any unsaved local edits, and refreshes from the CloudKit store.
     public func retrySync() {
         guard isICloudSyncEnabled else { return }

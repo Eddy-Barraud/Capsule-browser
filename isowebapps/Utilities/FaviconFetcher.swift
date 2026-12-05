@@ -45,10 +45,10 @@ final class FaviconFetcher {
                let httpResponse = response as? HTTPURLResponse,
                httpResponse.statusCode == 200,
                !data.isEmpty,
-               // Validate that the returned bytes actually represent a decodable image,
-               // filtering out 200 OK HTML error pages or captive portal payloads.
-               PlatformImage(data: data) != nil {
-                return data
+               // Normalize fetched icons (including vector SVGs) into bounded PNG bytes so
+               // ImageIO thumbnailing and SwiftUI rendering never hit format errors.
+               let pngData = IconImageCache.normalizedPNGData(from: data, maxPixelSize: 256) {
+                return pngData
             }
         }
         

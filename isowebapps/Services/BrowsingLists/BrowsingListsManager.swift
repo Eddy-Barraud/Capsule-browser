@@ -171,12 +171,14 @@ final class BrowsingListsManager {
     private static let maxCachedIconHosts = 128
 
     private var cachedIconsByHost: [String: Data] = [:]
+    private var failedIconHosts: Set<String> = []
     private var inFlightIconFetches: [String: Task<Data?, Never>] = [:]
 
     private init() {}
 
     func releaseInMemoryCaches() {
         cachedIconsByHost.removeAll(keepingCapacity: false)
+        failedIconHosts.removeAll(keepingCapacity: false)
     }
 
     private func cacheIcon(_ data: Data, forHost host: String) {
@@ -264,19 +266,7 @@ final class BrowsingListsManager {
 
     nonisolated static func downsampleIconData(_ rawData: Data, maxPixelSize: CGFloat = 64) -> Data? {
         guard !rawData.isEmpty else { return nil }
-        guard let image = IconImageCache.decodeBoundedImage(from: rawData, maxPixelSize: maxPixelSize) else {
-            return rawData
-        }
-        #if os(macOS)
-        guard let tiff = image.tiffRepresentation,
-              let bitmap = NSBitmapImageRep(data: tiff),
-              let png = bitmap.representation(using: .png, properties: [:]) else {
-            return rawData
-        }
-        return png
-        #else
-        return image.pngData() ?? rawData
-        #endif
+        return IconImageCache.normalizedPNGData(from: rawData, maxPixelSize: maxPixelSize)
     }
 
     // MARK: - Capsule Reopening Resolution
@@ -525,13 +515,17 @@ final class BrowsingListsManager {
             return
         }
 
+        if failedIconHosts.contains(host) {
+            return
+        }
+
         let fetchTask: Task<Data?, Never>
         if let existingTask = inFlightIconFetches[host] {
             fetchTask = existingTask
         } else {
             let task = Task<Data?, Never> {
                 guard let raw = await FaviconFetcher.fetchIcon(for: url) else { return nil }
-                return Self.downsampleIconData(raw) ?? raw
+                return Self.downsampleIconData(raw)
             }
             inFlightIconFetches[host] = task
             fetchTask = task
@@ -540,7 +534,13 @@ final class BrowsingListsManager {
         let resolvedIcon = await fetchTask.value
         inFlightIconFetches.removeValue(forKey: host)
 
-        guard let resolvedIcon else { return }
+        guard let resolvedIcon else {
+            if failedIconHosts.count >= 256 {
+                failedIconHosts.removeAll(keepingCapacity: false)
+            }
+            failedIconHosts.insert(host)
+            return
+        }
         cacheIcon(resolvedIcon, forHost: host)
 
         let allEntries = (try? context.fetch(FetchDescriptor<SavedURLEntry>())) ?? []

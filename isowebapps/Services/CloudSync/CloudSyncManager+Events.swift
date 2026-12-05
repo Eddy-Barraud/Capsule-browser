@@ -27,8 +27,11 @@ extension CloudSyncManager {
             let eventTypeRaw = event.type.rawValue
             let endDate = event.endDate
             let succeeded = event.succeeded
+            let requiresMirrorRebuild = event.error.map { Self.isCorruptedMirrorRelationshipError($0) } ?? false
             let errorMessage: String?
-            if let error = event.error, !Self.isTransientOrIgnorableCloudKitEventError(error) {
+            if let error = event.error,
+               !requiresMirrorRebuild,
+               !Self.isTransientOrIgnorableCloudKitEventError(error) {
                 errorMessage = Self.describeCloudKitError(error, eventType: event.type)
             } else {
                 errorMessage = nil
@@ -40,6 +43,7 @@ extension CloudSyncManager {
                     eventTypeRaw: eventTypeRaw,
                     endDate: endDate,
                     succeeded: succeeded,
+                    requiresMirrorRebuild: requiresMirrorRebuild,
                     errorMessage: errorMessage
                 )
             }
@@ -74,6 +78,7 @@ extension CloudSyncManager {
         eventTypeRaw: Int,
         endDate: Date?,
         succeeded: Bool,
+        requiresMirrorRebuild: Bool,
         errorMessage: String?
     ) {
         guard isICloudSyncEnabled else { return }
@@ -109,6 +114,20 @@ extension CloudSyncManager {
             if eventType == .import {
                 IsolatedCookieManager.shared.invalidateRestoreCache()
                 scheduleRemoteChangeHandling()
+            }
+        } else if requiresMirrorRebuild {
+            if !hasAttemptedMirrorRebuildInSession && !isRebuildingCloudMirrorStore {
+                #if DEBUG
+                print("[CloudSyncManager] Detected corrupted local CloudKit mirror metadata (134421); rebuilding local mirror cache while preserving data...")
+                #endif
+                Task { @MainActor [weak self] in
+                    await self?.rebuildCorruptedCloudMirrorStore()
+                }
+            } else if !isRebuildingCloudMirrorStore {
+                let message = "iCloud sync metadata conflict in remote zone. Open Settings -> iCloud Sync -> Reset iCloud Data (Keep Capsules Locally) to repair sync."
+                if syncStatusError != message {
+                    syncStatusError = message
+                }
             }
         } else if let errorMessage {
             if syncStatusError != errorMessage {
@@ -281,6 +300,25 @@ extension CloudSyncManager {
         return "iCloud \(phase) error: \(error.localizedDescription)"
     }
     
+    /// Returns `true` when CoreData+CloudKit fails with error `134421` / mismatched relationship
+    /// type in the local SQLite mirror metadata cache, requiring a clean mirror rebuild.
+    public nonisolated static func isCorruptedMirrorRelationshipError(_ error: Error) -> Bool {
+        let nsError = error as NSError
+        if nsError.domain == NSCocoaErrorDomain && nsError.code == 134421 {
+            return true
+        }
+        if String(describing: nsError.userInfo).contains("Unacceptable type of value for to-one relationship") {
+            return true
+        }
+        if nsError.domain == CKErrorDomain,
+           let ckCode = CKError.Code(rawValue: nsError.code),
+           ckCode == .partialFailure,
+           let partials = nsError.userInfo[CKPartialErrorsByItemIDKey] as? [AnyHashable: Error] {
+            return partials.values.contains(where: { isCorruptedMirrorRelationshipError($0) })
+        }
+        return false
+    }
+
     /// Returns `true` for internal CoreData/CloudKit recovery errors (such as `CKError.changeTokenExpired`,
     /// cancelled temporary-store requests, or `SchemaInit.sqlite` teardown) that should not surface to the user.
     public nonisolated static func isTransientOrIgnorableCloudKitEventError(_ error: Error) -> Bool {

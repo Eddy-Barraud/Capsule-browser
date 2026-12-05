@@ -342,9 +342,9 @@
     "semantic_hash": ""
   },
   "Tests/main.swift": {
-    "mtime": 1796497646.890173,
-    "seen": 1796498294.727215,
-    "ast_hash": "9c1589561cd58ac7f773c8d60799e6d6",
+    "mtime": 1796499326.0121288,
+    "seen": 1796501194.2688088,
+    "ast_hash": "c36812e5ad7a2e366bf5456e763da65f",
     "semantic_hash": ""
   },
   "icons/app_icon.icon/icon.json": {
@@ -426,21 +426,21 @@
     "semantic_hash": ""
   },
   "isowebapps/Services/BrowsingLists/BrowsingListsManager.swift": {
-    "mtime": 1796494901.8133001,
-    "seen": 1796495702.636555,
-    "ast_hash": "0a7403178b6a407e552dd9e49577d6de",
+    "mtime": 1796499311.0582585,
+    "seen": 1796501194.269312,
+    "ast_hash": "afeee53470f79807c6af767c883b8f30",
     "semantic_hash": ""
   },
   "isowebapps/Services/CloudSync/CloudSyncManager+Deduplication.swift": {
-    "mtime": 1795869256.09889,
-    "seen": 1795966074.8623538,
-    "ast_hash": "77de3481c9eadb6daec102d2f4698b22",
+    "mtime": 1796499311.079479,
+    "seen": 1796501194.269313,
+    "ast_hash": "26cd82efbbf553089300a7220ac5ac74",
     "semantic_hash": ""
   },
   "isowebapps/Services/CloudSync/CloudSyncManager+Events.swift": {
-    "mtime": 1795613539.68908,
-    "seen": 1795966074.8623538,
-    "ast_hash": "ac5cc25f9c44e0ef9ae3d50dfa0bffa6",
+    "mtime": 1796499311.1486094,
+    "seen": 1796501194.269313,
+    "ast_hash": "7e060929d8299590e5d4cbc62f382b8a",
     "semantic_hash": ""
   },
   "isowebapps/Services/CloudSync/CloudSyncManager+Merge.swift": {
@@ -450,15 +450,15 @@
     "semantic_hash": ""
   },
   "isowebapps/Services/CloudSync/CloudSyncManager+SchemaInit.swift": {
-    "mtime": 1795869089.7801692,
-    "seen": 1795966074.862356,
-    "ast_hash": "0c1c4445f6b5d3b65b1ad1dc2d0ff82b",
+    "mtime": 1796499311.1035173,
+    "seen": 1796501194.2693472,
+    "ast_hash": "7f10edbced4a6ed09fd8c6205a388185",
     "semantic_hash": ""
   },
   "isowebapps/Services/CloudSync/CloudSyncManager.swift": {
-    "mtime": 1796494901.818402,
-    "seen": 1796495702.63668,
-    "ast_hash": "c3b4dfc21af80c237056f0e9100378ab",
+    "mtime": 1796499311.1224585,
+    "seen": 1796501194.2693472,
+    "ast_hash": "3bdbc11841de0c71a2315e228d825a48",
     "semantic_hash": ""
   },
   "isowebapps/Services/CloudSync/CloudSyncModels.swift": {
@@ -600,15 +600,15 @@
     "semantic_hash": ""
   },
   "isowebapps/Utilities/FaviconFetcher.swift": {
-    "mtime": 1794305679.750059,
-    "seen": 1795966074.862373,
-    "ast_hash": "36e2ab885367daeeadcc8bfa171a5ba0",
+    "mtime": 1796499280.273483,
+    "seen": 1796501194.27013,
+    "ast_hash": "3b0ec87d2ac11628c94f747c5bb4d5cc",
     "semantic_hash": ""
   },
   "isowebapps/Utilities/IconImageCache.swift": {
-    "mtime": 1795613380.3720312,
-    "seen": 1795966074.8623738,
-    "ast_hash": "374ce0dcb401d2a9d5f7434fe5ac4249",
+    "mtime": 1796499280.2554173,
+    "seen": 1796501194.27013,
+    "ast_hash": "1d3cc1269d2b2a149ac2ad486a78a6ef",
     "semantic_hash": ""
   },
   "isowebapps/Utilities/PlatformAdapters.swift": {

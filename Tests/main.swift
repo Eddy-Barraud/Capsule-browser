@@ -893,6 +893,36 @@ func testCloudSyncMergeAndConflictDetection() {
     assert(CloudSyncManager.shouldThrottleVerification(lastVerifiedAt: now.addingTimeInterval(-5), now: now, cooldown: 30, force: false) == true, "Verification within cooldown must be throttled")
     assert(CloudSyncManager.shouldThrottleVerification(lastVerifiedAt: now.addingTimeInterval(-5), now: now, cooldown: 30, force: true) == false, "Forced manual verification must bypass cooldown")
     assert(CloudSyncManager.shouldThrottleVerification(lastVerifiedAt: now.addingTimeInterval(-35), now: now, cooldown: 30, force: false) == false, "Verification after cooldown expires must run")
+
+    // Test 6: Corrupted CloudKit mirror relationship metadata error detection (134421)
+    let corruptMirrorError = NSError(
+        domain: NSCocoaErrorDomain,
+        code: 134421,
+        userInfo: ["NSUnderlyingException": "Unacceptable type of value for to-one relationship: property = \"group\"; desired type = NSManagedObject; given type = NSManagedObject; value = WebAppItem/p21"]
+    )
+    assert(CloudSyncManager.isCorruptedMirrorRelationshipError(corruptMirrorError) == true, "Cocoa 134421 relationship mismatch must be detected for mirror rebuild")
+    assert(CloudSyncManager.isCorruptedMirrorRelationshipError(notAuthError) == false, "notAuthenticated must not trigger mirror rebuild")
+    assert(CloudSyncManager.isCorruptedMirrorRelationshipError(storeRemovedError) == false, "134407 store-removed must not trigger mirror rebuild")
+
+    // Test 7: Legacy SVG & corrupt HTML iconData sanitization during deduplicateStore
+    let svgBytes = Data("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"64\" height=\"64\"><rect width=\"64\" height=\"64\" fill=\"blue\"/></svg>".utf8)
+    let corruptHTMLBytes = Data("<html><body>404 Not Found</body></html>".utf8)
+    assert(IconImageCache.needsIconSanitization(svgBytes) == true, "Raw SVG bytes must be flagged for ImageIO sanitization")
+    assert(IconImageCache.needsIconSanitization(corruptHTMLBytes) == true, "Corrupt HTML bytes must be flagged for ImageIO sanitization")
+
+    let svgApp = WebAppItem(name: "SVG App", urlString: "https://svg.example", iconData: svgBytes)
+    let corruptApp = WebAppItem(name: "Bad Icon App", urlString: "https://bad.example", iconData: corruptHTMLBytes)
+    context.insert(svgApp)
+    context.insert(corruptApp)
+    try! context.save()
+
+    let sanitizedDidChange = CloudSyncManager.shared.deduplicateStore(in: context)
+    assert(sanitizedDidChange == true, "deduplicateStore must report changes when sanitizing legacy SVG/corrupt icons")
+    assert(svgApp.iconData != nil && svgApp.iconData != svgBytes, "SVG iconData must be normalized to PNG bytes")
+    if let convertedPNG = svgApp.iconData {
+        assert(IconImageCache.needsIconSanitization(convertedPNG) == false, "Normalized PNG iconData must pass ImageIO validation cleanly")
+    }
+    assert(corruptApp.iconData == nil, "Undecodable corrupt HTML iconData must be cleared to nil")
     
     print("✓ testCloudSyncMergeAndConflictDetection passed!")
 }
@@ -2319,6 +2349,25 @@ func testIconImageCacheBoundsAndClear() {
     IconImageCache.clear()
     let decodedAfterClear = IconImageCache.image(for: testID, data: pngData)
     assert(decodedAfterClear != nil && decodedAfterClear !== decoded1, "IconImageCache.clear() must evict cached objects")
+
+    // SVG bytes decode to valid image, convert cleanly to PNG, and pass ImageIO checks without CGImageSource errors
+    let svgData = Data("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"64\" height=\"64\"><circle cx=\"32\" cy=\"32\" r=\"28\" fill=\"green\"/></svg>".utf8)
+    assert(IconImageCache.needsIconSanitization(svgData) == true)
+    let svgDecoded = IconImageCache.image(for: UUID(), data: svgData)
+    assert(svgDecoded != nil, "SVG vector bytes must still render cleanly via AppKit fallback")
+    let svgNormalizedPNG = IconImageCache.normalizedPNGData(from: svgData, maxPixelSize: 64)
+    assert(svgNormalizedPNG != nil && !svgNormalizedPNG!.isEmpty, "normalizedPNGData must convert SVG bytes to valid PNG")
+    if let svgNormalizedPNG {
+        assert(IconImageCache.needsIconSanitization(svgNormalizedPNG) == false, "Converted PNG must satisfy ImageIO thumbnailing")
+    }
+
+    // Corrupt non-image payloads must be rejected cleanly and negatively cached without falling back to raw bytes
+    let corruptData = Data("<html>404</html>".utf8)
+    let badID = UUID()
+    assert(IconImageCache.image(for: badID, data: corruptData) == nil)
+    assert(IconImageCache.image(for: badID, data: corruptData) == nil)
+    assert(BrowsingListsManager.downsampleIconData(corruptData) == nil, "downsampleIconData must return nil for undecodable bytes")
+
     IconImageCache.clear()
     print("✓ testIconImageCacheBoundsAndClear passed!")
 }

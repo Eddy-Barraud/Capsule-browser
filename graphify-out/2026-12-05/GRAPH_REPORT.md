@@ -1,17 +1,17 @@
 # Graph Report - isowebapps  (2026-12-05)
 
 ## Corpus Check
-- 2060 files · ~2,987,945 words
+- 2060 files · ~2,990,275 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 195 file(s) not represented in the graph (top: .css 108, (none) 44, .woff2 10)
 
 ## Summary
-- 15394 nodes · 29777 edges · 1457 communities (698 shown, 759 thin omitted)
-- Extraction: 93% EXTRACTED · 7% INFERRED · 0% AMBIGUOUS · INFERRED: 1985 edges (avg confidence: 0.85)
+- 15426 nodes · 29894 edges · 1483 communities (716 shown, 767 thin omitted)
+- Extraction: 93% EXTRACTED · 7% INFERRED · 0% AMBIGUOUS · INFERRED: 1986 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `0cdf1aba`
+- Built from commit: `84252867`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -33,7 +33,6 @@
 - extension/js/background.js
 - chromium/js/background.js
 - Web Page Summarization
-- .allocTypedNode
 - javascript.js
 - ContentView
 - CapsuleDownloadManager
@@ -59,9 +58,9 @@
 - Spanish AI Prompt Prompts
 - French AI Prompt Prompts
 - static-net-filtering.js
-- URL
+- Image
 - gr
-- ic
+- SavedURLListKind
 - uri-utils.js
 - chromium/js/debug.js
 - extension/js/dnr-parser.js
@@ -88,7 +87,7 @@
 - opera/manifest.json
 - js/s14e-serializer.js
 - extension/js/offscreen/compile-filters.js
-- f
+- se
 - firefox/js/background.js
 - uBlock/publish-extension/utils.js
 - src/js/resources/json-edit.js
@@ -105,7 +104,7 @@
 - scriptlet-isolated-begin.js
 - dom
 - isolated/scriptlet-begin.js
-- Gi
+- Wi
 - Ft
 - extension/js/mode-parser.js
 - logger-ui.js
@@ -113,7 +112,7 @@
 - vapi-background.js
 - BidiTrieContainer
 - addEditorMethods
-- Ad
+- Pf
 - e
 - StaticNetFilteringEngine
 - Zt
@@ -124,7 +123,7 @@
 - js/make-scriptlets.js
 - pagestore.js
 - filterDataAllocLen
-- isowebappsApp
+- IOSFolderPickerCoordinator
 - ExtSelectorCompiler
 - lr
 - uBOL-home/chromium/manifest.json
@@ -143,12 +142,12 @@
 - updateDisplayIfNeeded
 - env
 - Editor
-- pt
+- n
 - lib/s14e-serializer.js
 - Editor
 - 3p-filters.js
 - src/js/resources/base.js
-- chromium/js/popup.js
+- chromium/js/ext.js
 - lst
 - Ad
 - Ad
@@ -161,13 +160,13 @@
 - thunderbird/manifest.json
 - JSONPath
 - hsluv-0.1.0.min.js
-- chromium/js/ruleset-manager.js
+- chromium/js/scripting-manager.js
 - qs$
 - safeSelf
 - chromium/js/resources/base.js
 - ve
 - safeSelf
-- .next
+- Ad
 - url-net-filtering.js
 - states
 - offscreen/make-scriptlets.js
@@ -225,8 +224,8 @@
 - firefox/js/scripting-manager.js
 - editor.ubol.js
 - ce
-- Fo
-- mh
+- IsolatedCookieManager
+- update
 - vt
 - chromium/web_accessible_resources/google-ima.js
 - firefox/web_accessible_resources/google-ima.js
@@ -242,7 +241,7 @@
 - TrustedSiteManager
 - ref_fs
 - chromium/js/scripting/tool-overlay.js
-- la
+- extension/js/ruleset-manager.js
 - jd
 - extension/js/scripting/tool-overlay.js
 - dnrAddRuleError
@@ -270,9 +269,9 @@
 - CodeMirror
 - YouTubeAVKitPlayerView
 - FilterEditor
-- n
+- .cursor
 - .extractString
-- se
+- WebViewNavigationState
 - AdsLoader
 - firefox/js/punycode.js
 - ProceduralFilterer
@@ -296,8 +295,8 @@
 - uBlock/publish-extension/package.json
 - searchcursor.js
 - ArglistParser
-- re
-- xh
+- IsolatedWebViewRepresentable
+- extension/js/ext.js
 - ArglistParser
 - css-procedural.js
 - noFiltering
@@ -820,6 +819,7 @@
 - BETA_BODY.md
 - RELEASE_BODY.md
 - Security Policy
+- WebKitMemoryManager
 - vapi-network.js
 - options_ui
 - PSelectorMatchesAttrTask
@@ -864,10 +864,34 @@
 - make-opera.sh
 - make-thunderbird.sh
 - pull-assets.sh
+- View
+- ar
+- CapsuleWindowPayload
+- HomeGridItem
+- MarkdownReaderView
+- or
 - document-blocked.js
+- Ht
 - fundingchoices-reject.js
+- i18n$
 - staticExtFilteringEngine
+- .image
+- chromium/js/punycode.js
 - transcend-reject.js
+- isowebappsApp
+- fa
+- .decodeIDs
+- AddWebAppSheet
+- ICloudSyncConflictAlertModifier
+- tr
+- beautifier.min.js
+- Ir
+- SerializableCookie
+- offscreen/regex-analyzer.js
+- .readSelectionRange
+- .normalizeDomainValue
+- rr
+- DomainListIterator
 
 ## God Nodes (most connected - your core abstractions)
 1. `$` - 438 edges
@@ -878,8 +902,8 @@
 6. `CloudSyncManager` - 86 edges
 7. `WebAppItem` - 84 edges
 8. `qs$()` - 75 edges
-9. `vr` - 63 edges
-10. `WebAppContainerView` - 63 edges
+9. `ContentView` - 66 edges
+10. `vr` - 63 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `Key Source Files` --references--> `fr`  [INFERRED]
@@ -910,27 +934,27 @@
 ## Hyperedges (group relationships)
 - **Multilingual Web Summarization Prompts** — isowebapps_prompts_instructions_en_instruction, isowebapps_prompts_instructions_es_instruction, isowebapps_prompts_instructions_fr_instruction, isowebapps_prompts_prompt_en_template, isowebapps_prompts_prompt_es_template, isowebapps_prompts_prompt_fr_template [INFERRED 0.85]
 
-## Communities (1457 total, 759 thin omitted)
+## Communities (1483 total, 767 thin omitted)
 
 ### Community 0 - "chromium/js/static-filtering-parser.js"
 Cohesion: 0.01
-Nodes (151): AST_ERROR_CAPABILITY, AST_ERROR_DOMAIN_NAME, AST_ERROR_IF_TOKEN_UNKNOWN, AST_ERROR_NONE, AST_ERROR_OPTION_BADVALUE, AST_ERROR_OPTION_DUPLICATE, AST_ERROR_OPTION_EXCLUDED, AST_ERROR_OPTION_UNKNOWN (+143 more)
+Nodes (152): AST_ERROR_CAPABILITY, AST_ERROR_DOMAIN_NAME, AST_ERROR_IF_TOKEN_UNKNOWN, AST_ERROR_NONE, AST_ERROR_OPTION_BADVALUE, AST_ERROR_OPTION_DUPLICATE, AST_ERROR_OPTION_EXCLUDED, AST_ERROR_OPTION_UNKNOWN (+144 more)
 
 ### Community 1 - "WebViewCoordinator"
-Cohesion: 0.03
-Nodes (24): ContentProtectionMode, none, uBlock, youTubeAdFree, YouTubeContentBlocker, .isLoaded, YouTubeFreeSupport, CapsuleWebViewHostView (+16 more)
+Cohesion: 0.04
+Nodes (17): ContentProtectionMode, none, uBlock, youTubeAdFree, CapsuleWebViewStackController, .activeWebView, Entry, .hasBackEntries (+9 more)
 
 ### Community 2 - "CloudSyncManager"
-Cohesion: 0.04
-Nodes (14): CloudSyncManager, .cloudStoreURL, .currentConflict, .localStoreURL, CapsuleSnapshot, CapsuleSyncConflict, GroupSnapshot, SavedURLEntrySnapshot (+6 more)
+Cohesion: 0.05
+Nodes (10): CloudSyncManager, .cloudStoreURL, .currentConflict, .localStoreURL, CapsuleSnapshot, CapsuleSyncConflict, GroupSnapshot, SavedURLEntrySnapshot (+2 more)
 
 ### Community 3 - "src/js/static-filtering-parser.js"
 Cohesion: 0.01
 Nodes (151): AST_ERROR_CAPABILITY, AST_ERROR_DOMAIN_NAME, AST_ERROR_IF_TOKEN_UNKNOWN, AST_ERROR_NONE, AST_ERROR_OPTION_BADVALUE, AST_ERROR_OPTION_DUPLICATE, AST_ERROR_OPTION_EXCLUDED, AST_ERROR_OPTION_UNKNOWN (+143 more)
 
 ### Community 4 - "NSWindow"
-Cohesion: 0.04
-Nodes (27): .capsuleWindowCommands, CapsuleWindowPayload, CodingKeys, appId, instanceId, isSecondaryWindow, name, openAsTab (+19 more)
+Cohesion: 0.05
+Nodes (14): .body, .capsuleWindowCommands, .savedWindowSize, MainWindowTracker, .currentPresentationMode, NSWindow, .serializedFrame, WeakWindowBox (+6 more)
 
 ### Community 5 - "uBOL-home/CHANGELOG.md"
 Cohesion: 0.01
@@ -942,15 +966,15 @@ Nodes (8): FilterDomainHitSet, FilterFromDomainHitSet, FilterFromDomainMissSet, 
 
 ### Community 7 - "hi"
 Cohesion: 0.02
-Nodes (12): ci(), di(), fi, Gi, hi, I, Mi, ni() (+4 more)
+Nodes (16): ci(), di(), Di, Gi, hi, I, Mi, ni() (+8 more)
 
 ### Community 8 - "$"
 Cohesion: 0.02
-Nodes (121): $, _a, ah(), an(), ao(), as(), Au(), between() (+113 more)
+Nodes (93): $, a(), _a, ah(), an(), ao(), Au(), between() (+85 more)
 
 ### Community 9 - "SwiftUI"
-Cohesion: 0.05
-Nodes (20): AppKit, AVFoundation, AVKit, CloudKit, Combine, CoreData, CryptoKit, Foundation (+12 more)
+Cohesion: 0.06
+Nodes (21): AppKit, AVFoundation, AVKit, CloudKit, Combine, CoreData, CryptoKit, Foundation (+13 more)
 
 ### Community 10 - "src/lib/csstree/css-tree.js"
 Cohesion: 0.02
@@ -958,23 +982,23 @@ Nodes (59): _a(), ac(), addAtrule_(), addProperty_(), addType_(), Ai(), append()
 
 ### Community 11 - "WebAppItem"
 Cohesion: 0.04
-Nodes (36): WebAppGroup, WebAppItem, IsolatedCookieManager, .hasPendingClears, .hasPendingOperations, .hasPendingSaves, WeakWebAppItemBox, CapsuleActionRow (+28 more)
+Nodes (33): WebAppItem, WeakWebAppItemBox, CapsuleActionRow, .body, CapsuleIconView, OpenURLSheet, .body, .matchingApps (+25 more)
 
 ### Community 12 - "vr"
 Cohesion: 0.03
-Nodes (16): cn, dn(), fn(), Ge(), Hi(), ii(), mn(), qe() (+8 more)
+Nodes (19): as(), cn, ei(), fi, fn(), Ge(), Hi(), hs() (+11 more)
 
 ### Community 13 - "chromium/lib/csstree/css-tree.js"
 Cohesion: 0.02
-Nodes (41): _a(), Ai(), append(), appendData(), appendList(), be(), cc(), checkStructure() (+33 more)
+Nodes (53): _a(), ac(), addAtrule_(), addProperty_(), addType_(), Ai(), append(), appendData() (+45 more)
 
 ### Community 14 - "extension/js/background.js"
-Cohesion: 0.06
-Nodes (99): adminReadEx(), adminSettings, applyAdminConfig(), getAdminRulesets(), loadAdminConfig(), applyRulesets(), getCurrentVersion(), isFullyInitialized (+91 more)
+Cohesion: 0.08
+Nodes (63): adminReadEx(), adminSettings, applyAdminConfig(), loadAdminConfig(), getCurrentVersion(), onPermissionGrantedThruBrowser(), onPermissionGrantedThruExtension(), onPermissionsAdded() (+55 more)
 
 ### Community 15 - "chromium/js/background.js"
-Cohesion: 0.08
-Nodes (70): adminReadEx(), adminSettings, applyAdminConfig(), loadAdminConfig(), applyRulesets(), getCurrentVersion(), onPermissionGrantedThruBrowser(), onPermissionGrantedThruExtension() (+62 more)
+Cohesion: 0.07
+Nodes (93): adminSettings, applyAdminConfig(), getAdminRulesets(), loadAdminConfig(), applyRulesets(), getCurrentVersion(), onMessage(), onPermissionGrantedThruBrowser() (+85 more)
 
 ### Community 16 - "Web Page Summarization"
 Cohesion: 1.00
@@ -985,36 +1009,36 @@ Cohesion: 0.09
 Nodes (93): afterExport(), afterImport(), afterprop(), afterType(), arrayLiteral(), arrowBody(), arrowBodyNoComma(), block() (+85 more)
 
 ### Community 19 - "ContentView"
-Cohesion: 0.04
-Nodes (27): HomeCardCollapseStore, HomeGridItem, app, .displayOrder, group, .id, .kindTieBreakRank, .tieBreakCreatedAt (+19 more)
+Cohesion: 0.07
+Nodes (17): ContentView, .body, .clearDataDialogTitle, .clearURLListDestructiveTitle, .clearURLListDialogMessage, .clearURLListDialogTitle, .deleteCapsuleDialogTitle, .deleteGroupDialogTitle (+9 more)
 
 ### Community 20 - "CapsuleDownloadManager"
 Cohesion: 0.05
 Nodes (23): CapsuleDownloadManager, .activeBannerItem, .hasActiveDownloads, ProgressThrottleState, CapsuleDownloadItem, .isActive, .isFinished, State (+15 more)
 
 ### Community 21 - "extension/js/filter-manager-ui.js"
-Cohesion: 0.05
-Nodes (69): disableToolbarIcon(), enableToolbarIcon(), registerToolbarIconToggler(), toggleToolbarIcon(), tsinfoObserver, browser, webext, i18n (+61 more)
+Cohesion: 0.12
+Nodes (40): sendMessage(), commitEdit(), dataContainer, dataFromDOM(), debounceRenderCustomFilters(), endEdit(), exportToFile(), getSFP() (+32 more)
 
 ### Community 22 - "ReaderHTMLUtilities"
-Cohesion: 0.05
-Nodes (31): HTMLToMarkdown, BackgroundCaptureReadiness, notReadyYet, readyImmediately, requiresHumanVerification, usableAfterSettle, ReaderHistoryStack, .canGoBack (+23 more)
+Cohesion: 0.06
+Nodes (35): HTMLToMarkdown, BackgroundCaptureReadiness, notReadyYet, readyImmediately, requiresHumanVerification, usableAfterSettle, ReaderHistoryStack, .canGoBack (+27 more)
 
 ### Community 23 - "CapsuleLifecycleController"
-Cohesion: 0.05
-Nodes (13): CapsuleSleepPolicy, CapsuleWindowSleepSnapshot, CapsuleLifecycleController, .isClosed, .isDeepSleeping, IsolatedWKWebView, .hasActiveAudioPlayback, .isDisplayingYouTube (+5 more)
+Cohesion: 0.04
+Nodes (30): CoreGraphics, CapsuleSleepEvaluation, awake, ignoreNotYetPresented, sleep, CapsuleSleepPolicy, CapsuleSleepState, awake (+22 more)
 
 ### Community 24 - "SavedURLListKind"
-Cohesion: 0.04
-Nodes (47): SavedURLEntry, .displayURL, .listKind, SavedURLListKind, .clearConfirmationMessage, .clearConfirmationTitle, .clearDestructiveActionTitle, .collapsedStorageKey (+39 more)
+Cohesion: 0.10
+Nodes (14): BrowsingListsManager, .isHistoryEnabled, .isReadingListEnabled, SavedURLLaunchTarget, ephemeralCapsule, existingCapsule, invalid, URLBarHistoryTracker (+6 more)
 
 ### Community 25 - "codemirror.js"
 Cohesion: 0.04
 Nodes (68): addModifierNames(), alignHorizontally(), bind(), buildCollapsedSpan(), buildToken(), callBlankLine(), cleanUpLine(), clearEmptySpans() (+60 more)
 
 ### Community 26 - "AISummarizer"
-Cohesion: 0.13
-Nodes (9): FoundationModels, AISummarizer, .isAvailable, WebPageSummaryError, emptyContent, .errorDescription, generationFailed, modelUnavailable (+1 more)
+Cohesion: 0.14
+Nodes (8): AISummarizer, .isAvailable, WebPageSummaryError, emptyContent, .errorDescription, generationFailed, modelUnavailable, webViewUnavailable
 
 ### Community 27 - "App Icon Assets"
 Cohesion: 0.14
@@ -1029,24 +1053,24 @@ Cohesion: 0.03
 Nodes (18): b, Bd, d, Dd(), g(), Hd, m(), p (+10 more)
 
 ### Community 30 - "GeneralSettingsView"
-Cohesion: 0.04
-Nodes (50): CoreGraphics, CapsuleSleepEvaluation, awake, ignoreNotYetPresented, sleep, CapsuleSleepState, awake, closed (+42 more)
+Cohesion: 0.06
+Nodes (33): WindowPresentationMode, .iconName, .id, .next, separateWindows, singleWindow, tabs, .title (+25 more)
 
 ### Community 31 - "LiquidGlassButtonModifier"
 Cohesion: 0.29
 Nodes (3): LiquidGlassButtonModifier, LiquidGlassCardModifier, View
 
 ### Community 32 - "MarkdownImageView"
-Cohesion: 0.09
-Nodes (12): IconImageCache, MarkdownImageView, .body, .candidateURLs, .imageContent, .linkURL, .resolvedCaption, .taskIdentity (+4 more)
+Cohesion: 0.15
+Nodes (7): MarkdownImageView, .body, .imageContent, .resolvedCaption, .taskIdentity, ReaderImageCache, ReaderImageLoader
 
 ### Community 33 - "reverselookup.js"
 Cohesion: 0.05
-Nodes (25): RFC-5952, decomposedSource, nameToSwitchStateMap, switchBitOffsets, switchStateToNameMap, builtinScriptlets, fromNetFilter(), initWorker() (+17 more)
+Nodes (26): RFC-5952, decomposedSource, nameToSwitchStateMap, switchBitOffsets, switchStateToNameMap, builtinScriptlets, fromNetFilter(), initWorker() (+18 more)
 
 ### Community 34 - "qs$"
 Cohesion: 0.06
-Nodes (73): hashFromIterable(), nodeFromTemplate(), tsinfoObserver, qs$(), qsa$(), i18n, sendMessage(), faIconsInit (+65 more)
+Nodes (79): hashFromIterable(), nodeFromTemplate(), tsinfoObserver, qs$(), qsa$(), i18n, sendMessage(), faIconsInit (+71 more)
 
 ### Community 35 - "T"
 Cohesion: 0.06
@@ -1064,29 +1088,29 @@ Nodes (50): Future, In browser, In Node.js:, Motivation, Serializable types, Str
 Cohesion: 0.04
 Nodes (43): bidiTrie, charClassMap, compileDomainOpt(), compileFromDomainOpt(), compileToDomainOpt(), compileTopDomainOpt(), destHNTrieContainer, DocDetails (+35 more)
 
-### Community 43 - "URL"
-Cohesion: 0.03
-Nodes (57): FaviconFetcher, Image, ReaderToggleButtonStyleModifier, SleepingCapsulePlaceholderView, .body, TopControlsBar, .body, .isYouTube (+49 more)
+### Community 43 - "Image"
+Cohesion: 0.10
+Nodes (24): Image, MacOSSectionCard, .body, .emptyStateView, .body, .iOSLayout, GeneralSettingsView, .iCloudSyncStatusSubtitle (+16 more)
 
 ### Community 44 - "gr"
-Cohesion: 0.07
+Cohesion: 0.06
 Nodes (11): br(), gr, kr(), pr, Qs, Un(), wr(), xr (+3 more)
 
-### Community 45 - "ic"
-Cohesion: 0.12
-Nodes (6): cc(), hc(), ic, nc(), sc(), uc
+### Community 45 - "SavedURLListKind"
+Cohesion: 0.06
+Nodes (32): SavedURLEntry, .displayURL, .listKind, SavedURLListKind, .clearConfirmationMessage, .clearConfirmationTitle, .clearDestructiveActionTitle, .collapsedStorageKey (+24 more)
 
 ### Community 46 - "uri-utils.js"
-Cohesion: 0.07
-Nodes (14): htmlFilteringEngine, duplicates, filterDB, headerIndexFromName(), httpheaderFilteringEngine, logOne(), decompile(), normalizeRawFilter() (+6 more)
+Cohesion: 0.06
+Nodes (16): htmlFilteringEngine, logError(), duplicates, filterDB, headerIndexFromName(), httpheaderFilteringEngine, logOne(), logger (+8 more)
 
 ### Community 47 - "chromium/js/debug.js"
-Cohesion: 0.05
-Nodes (33): consoleAdd(), consoleOutput, consoleTruncate(), getConsoleOutput(), getMatchedRules, getRuleDetails(), getRuleset(), isSideloaded (+25 more)
+Cohesion: 0.07
+Nodes (20): deepEquals(), DNREditor, depthFromIndent(), nodeFromLine(), perScopeParsers, ruleFromLines(), rulesFromText(), selectParser() (+12 more)
 
 ### Community 48 - "extension/js/dnr-parser.js"
-Cohesion: 0.07
-Nodes (17): DNREditor, depthFromIndent(), nodeFromLine(), perScopeParsers, ruleFromLines(), rulesFromText(), selectParser(), textFromRules() (+9 more)
+Cohesion: 0.05
+Nodes (24): DNREditor, depthFromIndent(), nodeFromLine(), perScopeParsers, ruleFromLines(), selectParser(), textFromRules(), textFromValue() (+16 more)
 
 ### Community 49 - "MarkdownBlockParser"
 Cohesion: 0.09
@@ -1094,7 +1118,7 @@ Nodes (23): ParsedImageMatch, ListKind, ordered, unordered, ParsedListMarker, Ma
 
 ### Community 50 - "messaging.js"
 Cohesion: 0.07
-Nodes (43): denseBase64, digitToVal, valToDigit, benchmarkCosmeticFiltering(), benchmarkDynamicNetFiltering(), benchmarkOnBeforeRequest(), benchmarkScriptletFiltering(), benchmarkStaticNetFiltering() (+35 more)
+Nodes (42): denseBase64, digitToVal, valToDigit, benchmarkCosmeticFiltering(), benchmarkDynamicNetFiltering(), benchmarkOnBeforeRequest(), benchmarkScriptletFiltering(), benchmarkStaticNetFiltering() (+34 more)
 
 ### Community 51 - "make-rulesets.js"
 Cohesion: 0.07
@@ -1109,20 +1133,20 @@ Cohesion: 0.07
 Nodes (48): addClass(), alignableFor(), alignChunks(), alignLines(), attrs(), buildGap(), chunkBoundariesAround(), clear() (+40 more)
 
 ### Community 54 - "Qr"
-Cohesion: 0.15
-Nodes (6): cs(), markers(), mf, Qr, v(), w()
+Cohesion: 0.13
+Nodes (8): cs(), markers(), mf, Qr, b(), a(), v(), w()
 
 ### Community 55 - "getLocation"
 Cohesion: 0.08
-Nodes (53): La(), va(), an(), ao(), Ba(), bc(), Bn(), bu() (+45 more)
+Nodes (57): La(), va(), an(), ao(), Ba(), bc(), Bn(), bu() (+49 more)
 
 ### Community 56 - ".getDomainOpt"
 Cohesion: 0.04
 Nodes (18): bidiTrieMatchExtra(), FilterBucketIfOriginHits, FilterDenyAllow, FilterDomainHitAny, FilterDomainRegexHit, FilterFromRegexHit, FilterFromRegexMiss, filterGetDomainOpt() (+10 more)
 
 ### Community 57 - "start.js"
-Cohesion: 0.11
-Nodes (22): broadcast(), broadcastToAll(), filteringBehaviorChanged(), onBroadcast(), cosmeticFilteringEngine, permanentFirewall, permanentSwitches, permanentURLFiltering (+14 more)
+Cohesion: 0.07
+Nodes (33): broadcast(), broadcastToAll(), filteringBehaviorChanged(), onBroadcast(), contextMenu, cosmeticFilteringEngine, permanentFirewall, permanentSwitches (+25 more)
 
 ### Community 58 - "firefox/vapi-background-ext.js"
 Cohesion: 0.05
@@ -1134,7 +1158,7 @@ Nodes (45): addLineWidget(), addMarkedSpan(), addToScrollTop(), adjustScrollWhen
 
 ### Community 60 - "da"
 Cohesion: 0.07
-Nodes (19): ba(), Bl, ca(), da, fa(), ga(), ma(), of() (+11 more)
+Nodes (18): ba(), Bl, da, fa(), ma(), na, of(), Ql() (+10 more)
 
 ### Community 61 - "HNTrieContainer"
 Cohesion: 0.07
@@ -1146,15 +1170,15 @@ Nodes (45): allHostnameRows, buildAllFirewallRows(), cachePopupData(), computedS
 
 ### Community 63 - "getLocation"
 Cohesion: 0.09
-Nodes (52): an(), ao(), Ba(), bc(), Bn(), bu(), charCode(), charCodeAt() (+44 more)
+Nodes (54): an(), ao(), Ba(), bc(), Bn(), bu(), charCode(), charCodeAt() (+46 more)
 
 ### Community 64 - "properties"
 Cohesion: 0.05
 Nodes (48): description, title, type, items, title, type, title, type (+40 more)
 
 ### Community 65 - "WebAppContainerView"
-Cohesion: 0.04
-Nodes (28): .displayTitle, YouTubeAVKitOverlayView, .body, WebAppNamingHelper, IdentifiableURL, SafariView, ShareSheet, IOSSolidBottomBar (+20 more)
+Cohesion: 0.05
+Nodes (20): .displayTitle, YouTubeAVKitOverlayView, .body, WebAppNamingHelper, .initialDomainTitle, IdentifiableURL, SummaryDropdownView, .body (+12 more)
 
 ### Community 66 - "platform/chromium/manifest.json"
 Cohesion: 0.04
@@ -1177,12 +1201,12 @@ Cohesion: 0.08
 Nodes (34): cacheStorage, toDNRText(), analyzeArrayBuffer(), BITS_PER_SAFECHARS, denseArrayBufferFromStr(), denseArrayBufferToStr(), _deserialize(), deserialize() (+26 more)
 
 ### Community 71 - "extension/js/offscreen/compile-filters.js"
-Cohesion: 0.09
+Cohesion: 0.08
 Nodes (34): compileCosmeticFilter(), compileFilters(), compileImportedList(), compileSandboxFilters(), compileScriptletFilter(), extractMetadataFromList(), fetchText(), getCompiledListData() (+26 more)
 
-### Community 72 - "f"
-Cohesion: 0.21
-Nodes (9): le(), oe, d(), f(), g(), m(), p(), u() (+1 more)
+### Community 72 - "se"
+Cohesion: 0.04
+Nodes (24): ae(), bh(), ca(), ga(), Jt, kh(), le(), mh (+16 more)
 
 ### Community 73 - "firefox/js/background.js"
 Cohesion: 0.12
@@ -1197,12 +1221,12 @@ Cohesion: 0.08
 Nodes (45): editElementObject(), editElementObjectFn(), editInboundElementFn(), editInboundObject(), editInboundObjectFn(), editObjectOnGetter(), editObjectOnGetterFn(), editObjectOnSetter() (+37 more)
 
 ### Community 76 - "Ir"
-Cohesion: 0.08
-Nodes (16): Bi(), bs(), gs(), Ir, je(), Ke(), li, Li() (+8 more)
+Cohesion: 0.11
+Nodes (12): Bi(), gs(), je(), Ke(), li, Li(), ms, oi() (+4 more)
 
 ### Community 77 - "localRead"
-Cohesion: 0.15
-Nodes (36): processDueJobs(), registerJob(), removeJob(), resetJobsAlarm(), setupJobsAlarm(), backupToObject(), restoreFromObject(), parseRawFilters() (+28 more)
+Cohesion: 0.14
+Nodes (38): processDueJobs(), registerJob(), removeJob(), resetJobsAlarm(), setupJobsAlarm(), isFullyInitialized, backupToObject(), restoreFromObject() (+30 more)
 
 ### Community 78 - "mv3/firefox/manifest.json"
 Cohesion: 0.04
@@ -1213,24 +1237,24 @@ Cohesion: 0.05
 Nodes (7): FilterAnchorLeft, FilterAnchorRight, filterDataAlloc(), FilterImportant, FilterPatternAny, FilterTrailingSeparator, isSeparatorChar()
 
 ### Community 81 - "localRead"
-Cohesion: 0.15
-Nodes (36): processDueJobs(), registerJob(), removeJob(), resetJobsAlarm(), setupJobsAlarm(), isFullyInitialized, backupToObject(), restoreFromObject() (+28 more)
+Cohesion: 0.14
+Nodes (37): processDueJobs(), registerJob(), removeJob(), resetJobsAlarm(), setupJobsAlarm(), isFullyInitialized, backupToObject(), restoreFromObject() (+29 more)
 
 ### Community 82 - "chromium/js/resources/json-edit.js"
 Cohesion: 0.08
-Nodes (43): editElementObject(), editElementObjectFn(), editInboundElementFn(), editInboundObject(), editInboundObjectFn(), editObjectOnGetter(), editObjectOnGetterFn(), editObjectOnSetter() (+35 more)
+Nodes (45): editElementObject(), editElementObjectFn(), editInboundElementFn(), editInboundObject(), editInboundObjectFn(), editObjectOnGetter(), editObjectOnGetterFn(), editObjectOnSetter() (+37 more)
 
 ### Community 83 - "extension/js/filter-manager.js"
-Cohesion: 0.13
-Nodes (33): localKeys(), notAnObject(), sessionKeys(), sessionRead(), sessionRemove(), addCustomFilters(), customFiltersFromHostname(), getAllCustomFilterKeys() (+25 more)
+Cohesion: 0.20
+Nodes (21): addCustomFilters(), customFiltersFromHostname(), getAllCustomFilterKeys(), getAllCustomFilters(), hasCustomFilters(), injectCustomFilters(), isCSS(), isProcedural() (+13 more)
 
 ### Community 84 - "dom"
 Cohesion: 0.08
 Nodes (13): originHints, preparseDirectiveEnv, preparseDirectiveHints, redirectNames, scriptletNames, cmEditor, add(), dom (+5 more)
 
 ### Community 85 - "src/js/background.js"
-Cohesion: 0.07
-Nodes (24): dynamicFilteringDefault, fromTabId(), fromWebrequestDetails(), getTabOrigin(), hiddenSettingsDefault, hostnameSwitchesDefault, maybeFromDocumentURL(), userSettingsDefault (+16 more)
+Cohesion: 0.10
+Nodes (12): dynamicFilteringDefault, fromTabId(), fromWebrequestDetails(), getTabOrigin(), hiddenSettingsDefault, hostnameSwitchesDefault, maybeFromDocumentURL(), userSettingsDefault (+4 more)
 
 ### Community 86 - "cosmetic-filtering.js"
 Cohesion: 0.07
@@ -1248,13 +1272,13 @@ Nodes (26): add(), dom, has(), makeEventHandler(), normalizeTarget(), remove(), 
 Cohesion: 0.11
 Nodes (40): closeWindow(), getAllCookiesFn(), getAllLocalStorageFn(), getCookieFn(), getRandomTokenFn(), getSafeCookieValuesFn(), hrefSanitizer(), RFC-2616 (+32 more)
 
-### Community 90 - "Gi"
-Cohesion: 0.07
-Nodes (4): Di, Ti, Xi(), Yi
+### Community 90 - "Wi"
+Cohesion: 0.05
+Nodes (10): ko, Mo, mr, toDOM(), vd, Wa(), wd(), Wi (+2 more)
 
 ### Community 91 - "Ft"
-Cohesion: 0.07
-Nodes (12): al, Ft, hl, Ht, It(), jt(), ll, rl() (+4 more)
+Cohesion: 0.06
+Nodes (13): al, Ft, hl, It(), jt(), nt, r(), pt (+5 more)
 
 ### Community 92 - "extension/js/mode-parser.js"
 Cohesion: 0.14
@@ -1280,33 +1304,33 @@ Nodes (8): BidiTrieContainer, getWasmModule, i32Checksum(), roundToPageSize(), t
 Cohesion: 0.08
 Nodes (38): addClass(), addEditorMethods(), adjustView(), attachDoc(), buildViewArray(), clearCaches(), clearLineMeasurementCache(), collapsedSpanAround() (+30 more)
 
-### Community 98 - "Ad"
-Cohesion: 0.04
-Nodes (12): Ad, Ef, fd, Hf, md(), Pf, Rf, ru (+4 more)
+### Community 98 - "Pf"
+Cohesion: 0.08
+Nodes (6): Ef, Hf, Pf, Rf, ru, Zf()
 
 ### Community 99 - "e"
-Cohesion: 0.10
-Nodes (40): to(), At(), Bh(), cr(), Ct(), dt(), Ea(), eo() (+32 more)
+Cohesion: 0.09
+Nodes (41): to(), At(), Bh(), cr(), Ct(), dt(), Ea(), fa() (+33 more)
 
 ### Community 100 - "StaticNetFilteringEngine"
 Cohesion: 0.13
 Nodes (9): parseQueryPruneValue(), compareRedirectRequests(), dnrAddRuleWarning(), filterDataToSelfie(), filterRefsToSelfie(), parseQueryPruneValue(), parseRedirectRequestValue(), resetRegisters() (+1 more)
 
 ### Community 101 - "Zt"
-Cohesion: 0.06
-Nodes (11): Al(), Eh(), F, Ol, q, rh(), te, Th (+3 more)
+Cohesion: 0.07
+Nodes (9): Al(), Eh(), Ol, rh(), te, Th, wh, Yt (+1 more)
 
 ### Community 102 - "html-filtering.js"
 Cohesion: 0.06
-Nodes (18): applyCSSSelector(), applyProceduralSelector(), constructor(), duplicates, filterDB, logError(), logOne(), PSelector (+10 more)
+Nodes (17): applyCSSSelector(), applyProceduralSelector(), constructor(), duplicates, filterDB, logOne(), PSelector, PSelectorContentTask (+9 more)
 
 ### Community 104 - "tp"
 Cohesion: 0.08
-Nodes (13): accept(), Ed(), ep, Gd, hp, Nd(), Od, Rd() (+5 more)
+Nodes (16): accept(), Ed(), ef(), ep, Gd, hp, Nd(), nf() (+8 more)
 
 ### Community 105 - "ji"
-Cohesion: 0.03
-Nodes (12): Bt, dl, ji, Ki(), ko, Mo, mr, qi (+4 more)
+Cohesion: 0.06
+Nodes (7): Bt, dl, ji, Ki(), qi, Yo, zi
 
 ### Community 106 - "js/make-scriptlets.js"
 Cohesion: 0.09
@@ -1320,17 +1344,13 @@ Nodes (25): constructor(), dispose(), filterCSPReport(), filterFont(), filterOnH
 Cohesion: 0.07
 Nodes (7): FilterBucketIf, FilterBucketIfRegexHits, filterDataAllocLen(), filterGetRegexPattern(), FilterMethod, FilterNotType, filterRefAdd()
 
-### Community 109 - "isowebappsApp"
-Cohesion: 0.04
-Nodes (12): AppDelegate, isowebappsApp, .body, .capsuleWindowDefaultSize, .mainWindowContent, TerminationBackgroundTaskHolder, WeakScriptMessageHandler, IOSFolderPickerCoordinator (+4 more)
-
-### Community 110 - "ExtSelectorCompiler"
-Cohesion: 0.12
-Nodes (3): escapeForRegex(), ExtSelectorCompiler, parseHeaderValue()
+### Community 109 - "IOSFolderPickerCoordinator"
+Cohesion: 0.11
+Nodes (3): AppDelegate, WeakScriptMessageHandler, IOSFolderPickerCoordinator
 
 ### Community 111 - "lr"
-Cohesion: 0.03
-Nodes (13): ar, cr, hr(), lr, nr, Nr(), or, Pr() (+5 more)
+Cohesion: 0.10
+Nodes (3): lr, Pr(), ze()
 
 ### Community 112 - "uBOL-home/chromium/manifest.json"
 Cohesion: 0.05
@@ -1366,7 +1386,7 @@ Nodes (13): clean_stale_scripting_files(), compile_and_sanitize_cosmetics(), cop
 
 ### Community 121 - "chromium/js/resources/scriptlets.js"
 Cohesion: 0.10
-Nodes (23): abortCurrentScript(), abortCurrentScriptFn(), registeredScriptlets, getAllCookiesFn(), getAllLocalStorageFn(), runAtHtmlElementFn(), abortOnPropertyRead(), abortOnPropertyWrite() (+15 more)
+Nodes (24): abortCurrentScript(), abortCurrentScriptFn(), registeredScriptlets, runAtHtmlElementFn(), abortOnPropertyRead(), abortOnPropertyWrite(), adjustSetInterval(), adjustSetTimeout() (+16 more)
 
 ### Community 122 - "properties"
 Cohesion: 0.06
@@ -1388,9 +1408,9 @@ Nodes (13): activeElt(), badPos(), countDirtyView(), domToPos(), endOperation_W1
 Cohesion: 0.06
 Nodes (33): APP_PASSWORD, APPLE_APP_SPECIFIC_PASSWORD, APPLE_ID, APPLE_TEAM_ID, BUILD_CERTIFICATE_BASE64, CERT_BASE64, CERT_PASSWORD, GITHUB_TOKEN (+25 more)
 
-### Community 128 - "pt"
-Cohesion: 0.07
-Nodes (9): dt, j(), l(), nt, r(), Ot(), pt, rt() (+1 more)
+### Community 128 - "n"
+Cohesion: 0.06
+Nodes (25): domEventHandlers(), ds(), dt, F, fo(), fs(), get(), gh() (+17 more)
 
 ### Community 129 - "lib/s14e-serializer.js"
 Cohesion: 0.07
@@ -1404,9 +1424,9 @@ Nodes (31): buttonApplyHandler(), buttonUpdateHandler(), expandedListSet, hashFr
 Cohesion: 0.18
 Nodes (13): registerScriptlet(), parseReplaceFn(), freezeElementProperty(), preventInnerHTML(), trustedReplaceArgument(), trustedOverrideElementMethod(), setConstant(), setConstantFn() (+5 more)
 
-### Community 133 - "chromium/js/popup.js"
-Cohesion: 0.16
-Nodes (16): disableToolbarIcon(), enableToolbarIcon(), registerToolbarIconToggler(), toggleToolbarIcon(), browser, webext, runtime, gotoURL() (+8 more)
+### Community 133 - "chromium/js/ext.js"
+Cohesion: 0.12
+Nodes (27): adminReadEx(), consoleAdd(), consoleOutput, consoleTruncate(), getConsoleOutput(), getMatchedRules, getRuleDetails(), getRuleset() (+19 more)
 
 ### Community 134 - "lst"
 Cohesion: 0.11
@@ -1441,39 +1461,39 @@ Cohesion: 0.11
 Nodes (8): RFC-9535, JSONPath, parseReplaceValue(), arrayCompare(), formatResult(), RFC-9535, jsonp, jsonpathTests
 
 ### Community 145 - "hsluv-0.1.0.min.js"
-Cohesion: 0.08
-Nodes (38): p(), jr(), na(), ra(), rc(), c(), i(), n() (+30 more)
+Cohesion: 0.11
+Nodes (33): z(), l(), p(), jr(), na(), ra(), rc(), c() (+25 more)
 
-### Community 146 - "chromium/js/ruleset-manager.js"
-Cohesion: 0.09
-Nodes (62): getAdminRulesets(), onMessage(), startSession(), ubolErr(), ubolLog(), localKeys(), hasBroadHostPermissions(), fetchJSON() (+54 more)
+### Community 146 - "chromium/js/scripting-manager.js"
+Cohesion: 0.11
+Nodes (34): disableToolbarIcon(), enableToolbarIcon(), registerToolbarIconToggler(), toggleToolbarIcon(), localKeys(), addCustomFilters(), customFiltersFromHostname(), getAllCustomFilterKeys() (+26 more)
 
 ### Community 147 - "qs$"
-Cohesion: 0.15
-Nodes (26): addPastURLs(), cmEditor, fetchResource(), params, removeURL(), setInputURL(), setURL(), start() (+18 more)
+Cohesion: 0.28
+Nodes (14): addPastURLs(), cmEditor, fetchResource(), params, removeURL(), setInputURL(), setURL(), start() (+6 more)
 
 ### Community 148 - "safeSelf"
 Cohesion: 0.11
 Nodes (30): abortOnPropertyRead(), abortOnPropertyWrite(), abortOnStackTrace(), adjustSetInterval(), adjustSetTimeout(), evaldataPrune(), getExceptionTokenFn(), getRandomTokenFn() (+22 more)
 
 ### Community 149 - "chromium/js/resources/base.js"
-Cohesion: 0.20
-Nodes (9): registerScriptlet(), parseReplaceFn(), freezeElementProperty(), preventInnerHTML(), trustedReplaceArgument(), ArglistParser, JSONPath, abortOnStackTrace() (+1 more)
+Cohesion: 0.18
+Nodes (13): registerScriptlet(), parseReplaceFn(), freezeElementProperty(), preventInnerHTML(), trustedReplaceArgument(), trustedOverrideElementMethod(), setConstant(), setConstantFn() (+5 more)
 
 ### Community 150 - "ve"
-Cohesion: 0.15
-Nodes (28): At(), Bh(), Ct(), eo(), Je(), Me(), Ne(), _o() (+20 more)
+Cohesion: 0.17
+Nodes (25): At(), Ct(), Je(), Me(), Ne(), _o(), pe(), qs() (+17 more)
 
 ### Community 151 - "safeSelf"
 Cohesion: 0.11
 Nodes (30): abortOnPropertyRead(), abortOnPropertyWrite(), abortOnStackTrace(), adjustSetInterval(), adjustSetTimeout(), evaldataPrune(), getExceptionTokenFn(), getRandomTokenFn() (+22 more)
 
-### Community 152 - ".next"
-Cohesion: 0.24
-Nodes (5): df, fo(), gf, uo, vf()
+### Community 152 - "Ad"
+Cohesion: 0.08
+Nodes (8): Ad, df, fd, gf, md(), re, vf(), yd()
 
 ### Community 153 - "url-net-filtering.js"
-Cohesion: 0.11
+Cohesion: 0.10
 Nodes (11): actionToNameMap, addRuleEntry(), decomposedSource, DynamicURLRuleFiltering, indexFromLength(), indexOfMatch(), indexOfURL(), intToActionMap (+3 more)
 
 ### Community 154 - "states"
@@ -1481,8 +1501,8 @@ Cohesion: 0.16
 Nodes (11): Context(), states, pass(), popAndPass(), popContext(), pushContext(), ret(), tokenBase() (+3 more)
 
 ### Community 155 - "offscreen/make-scriptlets.js"
-Cohesion: 0.10
-Nodes (31): makeCosmeticScripts(), commit(), commitFramework(), compile(), compileBroadExclusion(), compileRegexOrPathTarget(), createScriptletCoreCode(), escapeForRegex() (+23 more)
+Cohesion: 0.13
+Nodes (24): fetchText(), toMv3Data(), makeCosmeticScripts(), commit(), commitFramework(), compile(), compileBroadExclusion(), compileRegexOrPathTarget() (+16 more)
 
 ### Community 156 - "chromium/js/picker-ui.js"
 Cohesion: 0.17
@@ -1493,16 +1513,16 @@ Cohesion: 0.06
 Nodes (9): FilterDomainHit, FilterFromDomainHit, FilterFromDomainMiss, FilterFromEntityHit, FilterFromEntityMiss, FilterToDomainHit, FilterToDomainMiss, FilterToEntityHit (+1 more)
 
 ### Community 158 - "extension/js/picker-ui.js"
-Cohesion: 0.17
-Nodes (28): attributeNameFromSelector(), highlightCandidate(), onCandidateClicked(), onCreateClicked(), onFilterTextChanged(), onKeyPressed(), onMessage(), onMinimizeClicked() (+20 more)
+Cohesion: 0.12
+Nodes (36): attributeNameFromSelector(), highlightCandidate(), onCandidateClicked(), onCreateClicked(), onFilterTextChanged(), onKeyPressed(), onMessage(), onMinimizeClicked() (+28 more)
 
 ### Community 160 - "uBOL-home/publish-extension/github-api.js"
 Cohesion: 0.22
 Nodes (27): deleteAssetFromRelease(), details, downloadAssetFromRelease(), getAssetInfo(), getLatestReleaseInfo(), getReleaseInfo(), updateFirefoxAutoUpdateFile(), uploadAssetToRelease() (+19 more)
 
 ### Community 161 - "contentscript.js"
-Cohesion: 0.11
-Nodes (17): addCSS(), addProceduralSelectors(), commit(), commitNow(), constructor(), createProceduralFilter(), exceptCSSRules(), explodeCSS() (+9 more)
+Cohesion: 0.15
+Nodes (16): addCSS(), addProceduralSelectors(), commit(), commitNow(), constructor(), createProceduralFilter(), exceptCSSRules(), explodeCSS() (+8 more)
 
 ### Community 162 - "postUpdateDisplay"
 Cohesion: 0.15
@@ -1522,27 +1542,27 @@ Nodes (3): RFC-9535, JSONPath, parseReplaceValue()
 
 ### Community 166 - "matchObjectPropertiesFn"
 Cohesion: 0.17
-Nodes (22): evaldataPrune(), jsonPrune(), jsonPruneFetchResponse(), jsonPruneXhrResponse(), objectPruneFn(), trustedPruneOutboundObject(), preventFetch(), preventFetchFn() (+14 more)
+Nodes (22): evaldataPrune(), jsonPrune(), jsonPruneFetchResponse(), jsonPruneXhrResponse(), objectFindOwnerFn(), objectPruneFn(), trustedPruneInboundObject(), trustedPruneOutboundObject() (+14 more)
 
 ### Community 167 - "Xo"
-Cohesion: 0.13
-Nodes (16): bs(), cr(), Ea(), fa(), Hs(), ii(), jl(), ot() (+8 more)
+Cohesion: 0.10
+Nodes (23): Bh(), bs(), Bt(), cr(), dt(), Ea(), ee(), Go() (+15 more)
 
 ### Community 170 - "B"
-Cohesion: 0.08
-Nodes (35): So(), Ar(), B(), bl(), Bt(), Cs(), de(), dl() (+27 more)
+Cohesion: 0.10
+Nodes (28): So(), Ar(), B(), bl(), Cs(), de(), dl(), ee() (+20 more)
 
 ### Community 172 - "uBOL-home/publish-extension/utils.js"
 Cohesion: 0.13
 Nodes (12): extensionNameFromCWS(), extensionNameFromEdgeStore(), fileFromSync(), requestSignature(), cleanDo(), cleanupAdd(), cleanupJobs, commandLineArgs (+4 more)
 
 ### Community 173 - "extension/js/debug.js"
-Cohesion: 0.16
-Nodes (16): consoleAdd(), consoleOutput, consoleTruncate(), getConsoleOutput(), getMatchedRules, getRuleDetails(), getRuleset(), isSideloaded (+8 more)
+Cohesion: 0.15
+Nodes (15): consoleAdd(), consoleOutput, consoleTruncate(), getConsoleOutput(), getMatchedRules, getRuleDetails(), getRuleset(), isSideloaded (+7 more)
 
 ### Community 174 - "proxyApplyFn"
-Cohesion: 0.17
-Nodes (14): noEvalIf(), preventBab(), preventRequestAnimationFrame(), preventSetInterval(), preventSetTimeout(), RangeParser, proxyApplyConfig(), proxyApplyFn() (+6 more)
+Cohesion: 0.18
+Nodes (13): noEvalIf(), preventBab(), preventRequestAnimationFrame(), preventSetInterval(), preventSetTimeout(), RangeParser, proxyApplyConfig(), proxyApplyFn() (+5 more)
 
 ### Community 177 - "dom"
 Cohesion: 0.14
@@ -1557,16 +1577,16 @@ Cohesion: 0.09
 Nodes (22): scaling-palm-tree, author, bugs, url, description, devDependencies, scaling-palm-tree@github:mjethani/scaling-palm-tree#15c..., engines (+14 more)
 
 ### Community 183 - "safeSelf"
-Cohesion: 0.16
-Nodes (22): getCookieFn(), getSafeCookieValuesFn(), RFC-2616, RFC-6265, removeCookie(), setCookie(), setCookieFn(), setCookieReload() (+14 more)
+Cohesion: 0.15
+Nodes (23): getAllCookiesFn(), getCookieFn(), getSafeCookieValuesFn(), RFC-2616, RFC-6265, removeCookie(), setCookie(), setCookieFn() (+15 more)
 
 ### Community 184 - "ea"
 Cohesion: 0.13
 Nodes (3): ea, ia(), Zl
 
 ### Community 185 - "B"
-Cohesion: 0.10
-Nodes (27): qt(), B(), bl(), Bt(), dl(), ee(), gl(), Gp() (+19 more)
+Cohesion: 0.15
+Nodes (18): aa(), B(), bl(), dl(), gl(), i(), Hi(), le() (+10 more)
 
 ### Community 186 - "parsePropertiesToMatchFn"
 Cohesion: 0.12
@@ -1601,12 +1621,12 @@ Cohesion: 0.11
 Nodes (6): __dirname, fctx, loadJSON(), pslInit(), main(), spawnMocha()
 
 ### Community 195 - "chromium/js/mode-parser.js"
-Cohesion: 0.10
-Nodes (24): ModeEditor, addHostnameToMode(), depthFromIndent(), isInvalidLabel(), modesFromText(), nodeFromLine(), perScopeParsers, prettyModeNames (+16 more)
+Cohesion: 0.15
+Nodes (12): ModeEditor, addHostnameToMode(), depthFromIndent(), isInvalidLabel(), modesFromText(), nodeFromLine(), perScopeParsers, prettyModeNames (+4 more)
 
 ### Community 196 - "chromium/js/offscreen/compile-filters.js"
-Cohesion: 0.10
-Nodes (37): compileCosmeticFilter(), compileFilters(), compileImportedList(), compileSandboxFilters(), compileScriptletFilter(), extractMetadataFromList(), fetchText(), getCompiledListData() (+29 more)
+Cohesion: 0.09
+Nodes (37): compileCosmeticFilter(), compileFilters(), compileImportedList(), compileSandboxFilters(), compileScriptletFilter(), extractMetadataFromList(), getCompiledListData(), mergeCompiledData() (+29 more)
 
 ### Community 198 - "steps"
 Cohesion: 0.10
@@ -1621,28 +1641,28 @@ Cohesion: 0.15
 Nodes (17): activeTabId, addFrame(), getAncestors(), isHTTP(), listeners, onBeforeNavigate(), onCommitted(), onCreatedNavigationTarget() (+9 more)
 
 ### Community 201 - "extension/js/filter-lists.js"
-Cohesion: 0.21
-Nodes (20): hashFromIterable(), nodeFromTemplate(), applyEnabledRulesets, hideUnusedSet, importFromInput(), isAdminRuleset(), mustHideUnusedLists(), perListHaystack (+12 more)
+Cohesion: 0.13
+Nodes (27): hashFromIterable(), nodeFromTemplate(), i18n, applyEnabledRulesets, hideUnusedSet, importFromInput(), isAdminRuleset(), mustHideUnusedLists() (+19 more)
 
 ### Community 202 - "dyna-rules.js"
 Cohesion: 0.17
 Nodes (19): applyDiff(), commitAllHandler(), editSaveHandler(), exportUserRulesToFile(), filterRules(), getDiffer, handleImportFilePicker(), hostnameToDomainMap (+11 more)
 
 ### Community 203 - "HomeBentoGridLayout"
-Cohesion: 0.10
-Nodes (11): SerializableCookie, BentoCellPlacement, BentoGridCollapsedKey, BentoGridNaturalHeightKey, BentoGridRowSpanKey, BentoItemFrame, BentoItemSizing, HomeBentoGridLayout (+3 more)
+Cohesion: 0.15
+Nodes (10): BentoCellPlacement, BentoGridCollapsedKey, BentoGridNaturalHeightKey, BentoGridPreferredColumnKey, BentoGridRowSpanKey, BentoItemFrame, BentoItemSizing, HomeBentoGridLayout (+2 more)
 
 ### Community 204 - "dig/snfe.js"
 Cohesion: 0.17
 Nodes (18): bench(), COMPARE, compare(), compareModifiers(), FLAGS, matchRequestModifiers(), matchRequests(), MAXCOST (+10 more)
 
 ### Community 205 - "rc"
-Cohesion: 0.13
-Nodes (19): z(), ec(), p(), jr(), na(), qr(), ra(), rc() (+11 more)
+Cohesion: 0.09
+Nodes (17): ic, ec(), p(), jr(), na(), qr(), ra(), rc() (+9 more)
 
 ### Community 206 - "ce"
-Cohesion: 0.13
-Nodes (21): aa(), ce(), checkAtruleDescriptorName(), checkAtruleName(), checkAtrulePrelude(), checkPropertyName(), findAllFragments(), findDeclarationValueFragments() (+13 more)
+Cohesion: 0.16
+Nodes (18): ce(), checkAtruleDescriptorName(), checkAtruleName(), checkAtrulePrelude(), checkPropertyName(), findAllFragments(), findDeclarationValueFragments(), findValueFragments() (+10 more)
 
 ### Community 207 - "firefox/js/scripting-manager.js"
 Cohesion: 0.23
@@ -1653,8 +1673,16 @@ Cohesion: 0.11
 Nodes (10): createEditorState(), createEditorView(), lineErrorEffect, lineErrorExtension, lineOkEffect, readOnly, spanErrorEffect, spanErrorExtension (+2 more)
 
 ### Community 209 - "ce"
-Cohesion: 0.14
-Nodes (20): aa(), ce(), checkAtruleDescriptorName(), checkAtruleName(), checkAtrulePrelude(), checkPropertyName(), findAllFragments(), findDeclarationValueFragments() (+12 more)
+Cohesion: 0.13
+Nodes (21): aa(), ce(), checkAtruleDescriptorName(), checkAtruleName(), checkAtrulePrelude(), checkPropertyName(), findAllFragments(), findDeclarationValueFragments() (+13 more)
+
+### Community 210 - "IsolatedCookieManager"
+Cohesion: 0.10
+Nodes (6): WebAppGroup, IsolatedCookieManager, .hasPendingClears, .hasPendingOperations, .hasPendingSaves, testGroupedCapsuleSubdomainMatchingAndCookieClear()
+
+### Community 211 - "update"
+Cohesion: 0.07
+Nodes (28): cd(), cf, checkAsyncSchedule(), constructor(), createContainer(), createTooltip(), Ea(), focus() (+20 more)
 
 ### Community 213 - "chromium/web_accessible_resources/google-ima.js"
 Cohesion: 0.11
@@ -1669,8 +1697,8 @@ Cohesion: 0.43
 Nodes (8): allocateCursor(), forEach(), forEachRight(), nextUntil(), prevUntil(), reduce(), reduceRight(), releaseCursor()
 
 ### Community 216 - "extension/js/unpicker-ui.js"
-Cohesion: 0.21
-Nodes (16): toolOverlay, autoSelectFilter(), highlight(), onFilterClicked(), onMessage(), onMinimizeClicked(), populateFilters(), quitUnpicker() (+8 more)
+Cohesion: 0.47
+Nodes (8): autoSelectFilter(), highlight(), onFilterClicked(), onMessage(), onMinimizeClicked(), populateFilters(), quitUnpicker(), startUnpicker()
 
 ### Community 217 - "xml.js"
 Cohesion: 0.19
@@ -1685,8 +1713,8 @@ Cohesion: 0.16
 Nodes (6): __dirname, __filename, gitignorePath, __dirname, __filename, gitignorePath
 
 ### Community 220 - "ql"
-Cohesion: 0.13
-Nodes (17): ol(), fl(), ge(), Hl(), hn(), ie(), jl(), _l() (+9 more)
+Cohesion: 0.18
+Nodes (13): fl(), Hl(), ie(), jl(), _l(), ml(), Ni(), Or() (+5 more)
 
 ### Community 222 - "1p-filters.js"
 Cohesion: 0.22
@@ -1708,9 +1736,9 @@ Nodes (9): commandLineArgs, commandLineArgs, fixLongDescription(), fixLongDescri
 Cohesion: 0.23
 Nodes (12): elementsFromSelector(), getElementBoundingClientRect(), highlightElementAtPoint(), highlightElements(), highlightUpdate(), install(), onMessage(), qsa() (+4 more)
 
-### Community 227 - "la"
-Cohesion: 0.16
-Nodes (14): ac(), addAtrule_(), addProperty_(), addType_(), ca(), constructor(), createDescriptor(), la() (+6 more)
+### Community 227 - "extension/js/ruleset-manager.js"
+Cohesion: 0.17
+Nodes (35): getAdminRulesets(), applyRulesets(), onMessage(), processDeferredTasks(), startSession(), registerUserScripts(), updateCompiledFilters(), ubolErr() (+27 more)
 
 ### Community 228 - "jd"
 Cohesion: 0.24
@@ -1745,12 +1773,12 @@ Cohesion: 0.12
 Nodes (5): PSelectorHasTextTask, PSelectorMatchesPathTask, PSelectorMatchesPropTask, PSelectorTask, PSelectorUpwardTask
 
 ### Community 236 - "he"
-Cohesion: 0.15
-Nodes (4): ae(), fe(), he, ue()
+Cohesion: 0.20
+Nodes (3): fe(), he, ue()
 
 ### Community 238 - "traffic.js"
-Cohesion: 0.17
-Nodes (21): bodyFilterer, foilLargeMediaElement(), headerIndexFromName(), headerValueFromName(), htmlResponseFilterer(), injectCSP(), injectPP(), mimeFromContentType() (+13 more)
+Cohesion: 0.16
+Nodes (22): bodyFilterer, foilLargeMediaElement(), headerIndexFromName(), headerValueFromName(), htmlResponseFilterer(), injectCSP(), injectPP(), mimeFromContentType() (+14 more)
 
 ### Community 239 - "firefox/js/ruleset-manager.js"
 Cohesion: 0.40
@@ -1801,20 +1829,20 @@ Cohesion: 0.17
 Nodes (14): CodeMirror(), copyObj(), docMethodOp(), endOperation(), ensureGlobalHandlers(), extendMode(), forEachCodeMirror(), fromTextArea() (+6 more)
 
 ### Community 253 - "YouTubeAVKitPlayerView"
-Cohesion: 0.18
-Nodes (3): YouTubeAVKitPlayerView, WindowAccessor, WindowAccessorView
+Cohesion: 0.14
+Nodes (3): YouTubeAVKitPlayerView, SafariView, ShareSheet
 
-### Community 255 - "n"
-Cohesion: 0.04
-Nodes (43): a(), ac(), c(), domEventHandlers(), ds(), ef(), En, f() (+35 more)
+### Community 255 - ".cursor"
+Cohesion: 0.05
+Nodes (24): ac(), bs(), cc(), Ds, En, gc(), hc(), Jc() (+16 more)
 
 ### Community 256 - ".extractString"
 Cohesion: 0.12
 Nodes (4): FilterMessage, FilterPatternGeneric, FilterRegex, restrFromGenericPattern()
 
-### Community 257 - "se"
-Cohesion: 0.16
-Nodes (3): Jt, se, yh()
+### Community 257 - "WebViewNavigationState"
+Cohesion: 0.08
+Nodes (13): IOSSolidBottomBar, .body, MacOSSolidBottomBar, .body, .resolvedCanGoBack, .resolvedCanGoForward, ReaderToggleButtonStyleModifier, SleepingCapsulePlaceholderView (+5 more)
 
 ### Community 259 - "firefox/js/punycode.js"
 Cohesion: 0.27
@@ -1825,8 +1853,8 @@ Cohesion: 0.27
 Nodes (13): applyPatch(), applyPatchAndValidate(), encoder, expectedTimeFromPatch(), fetchAndApplyAllPatches(), fetchPatchDetails(), fetchPatchDetailsFromCDNs(), getCanonicalPatchURL() (+5 more)
 
 ### Community 266 - "de"
-Cohesion: 0.22
-Nodes (4): Be, de, n(), s()
+Cohesion: 0.15
+Nodes (5): Be, de, n(), s(), Tr()
 
 ### Community 268 - "lib/punycode.js"
 Cohesion: 0.27
@@ -1837,12 +1865,12 @@ Cohesion: 0.15
 Nodes (8): Build and Run, Capsule Browser, Credits & License, Features, Key Source Files, 🛡️ Privacy & Multi-Account Isolation, es(), fr
 
 ### Community 271 - "runAt"
-Cohesion: 0.14
-Nodes (20): removeAttr(), setAttr(), setAttrFn(), trustedSetAttr(), trustedCreateHTML(), hrefSanitizer(), preventAddEventListener(), preventClipboardWrite() (+12 more)
+Cohesion: 0.23
+Nodes (13): removeAttr(), setAttr(), setAttrFn(), trustedSetAttr(), trustedCreateHTML(), hrefSanitizer(), preventAddEventListener(), preventClipboardWrite() (+5 more)
 
 ### Community 273 - "fa"
-Cohesion: 0.11
-Nodes (22): gl(), Ar(), Cs(), de(), Er(), fl(), ge(), Hl() (+14 more)
+Cohesion: 0.16
+Nodes (14): Ar(), Cs(), de(), Er(), fl(), ge(), ie(), kt() (+6 more)
 
 ### Community 275 - "default.json-prune-fetch-response.js"
 Cohesion: 0.32
@@ -1880,9 +1908,13 @@ Nodes (12): adjustPos(), ensureFlags(), lastMatchIn(), maybeMultiline(), regexpF
 Cohesion: 0.21
 Nodes (6): ArglistParser, parseReplaceFn(), setConstant(), trustedOverrideElementMethod(), trustedReplaceArgument(), validateConstantFn()
 
-### Community 286 - "xh"
-Cohesion: 0.23
-Nodes (3): bh(), kh(), xh
+### Community 285 - "IsolatedWebViewRepresentable"
+Cohesion: 0.10
+Nodes (5): CapsuleWebViewHostView, IsolatedWebViewRepresentable, WindowAccessor, WindowAccessorView, testCapsuleUniqueUserAgent()
+
+### Community 286 - "extension/js/ext.js"
+Cohesion: 0.13
+Nodes (27): disableToolbarIcon(), enableToolbarIcon(), registerToolbarIconToggler(), toggleToolbarIcon(), tsinfoObserver, browser, webext, localKeys() (+19 more)
 
 ### Community 287 - "ArglistParser"
 Cohesion: 0.21
@@ -1917,8 +1949,8 @@ Cohesion: 0.24
 Nodes (8): applicableHelpers(), buildKeyMap(), fetchHints(), getHintElement(), getText(), resolveAutoHints(), run(), Widget()
 
 ### Community 295 - "pr"
-Cohesion: 0.38
-Nodes (7): bs(), ii(), ot(), st(), Ue(), xs(), zs()
+Cohesion: 0.24
+Nodes (11): bs(), Bt(), ii(), Lr(), nl(), ot(), pr(), st() (+3 more)
 
 ### Community 297 - "dependencies"
 Cohesion: 0.18
@@ -1941,8 +1973,8 @@ Cohesion: 0.38
 Nodes (8): hasSelector(), processDeclarativeComplex(), processDeclarativeSimple(), processExceptions(), processProcedural(), safeGroupSelectors(), safeMatchSelector(), safeQuerySelector()
 
 ### Community 304 - "_r"
-Cohesion: 0.24
-Nodes (11): Kt(), getTokenStart(), $i(), kl(), lp(), oo(), _r(), skip() (+3 more)
+Cohesion: 0.25
+Nodes (11): getTokenStart(), $i(), kl(), lp(), oo(), _r(), skip(), skipUntilBalanced() (+3 more)
 
 ### Community 307 - "PSelector"
 Cohesion: 0.27
@@ -2565,8 +2597,8 @@ Cohesion: 0.25
 Nodes (7): Contributions, Filter List Issues, Reporting Issues, Support Forum, Translations, uBlock Origin (uBO) Issues, uBO Lite (uBOL) Issues
 
 ### Community 478 - "_r"
-Cohesion: 0.18
-Nodes (13): ge, me(), getTokenStart(), $i(), kl(), lp(), oo(), _r() (+5 more)
+Cohesion: 0.17
+Nodes (13): ge, Kt(), me(), getTokenStart(), $i(), kl(), lp(), oo() (+5 more)
 
 ### Community 479 - "gecko"
 Cohesion: 0.25
@@ -3680,6 +3712,10 @@ Nodes (3): GoogleIma3Dai(), hit(), logMessage()
 Cohesion: 1.00
 Nodes (3): ia(), r(), t()
 
+### Community 825 - "WebKitMemoryManager"
+Cohesion: 0.10
+Nodes (7): YouTubeContentBlocker, .isLoaded, YouTubeFreeSupport, WebKitMemoryManager, .hasOpenDeleteOnCloseCapsules, .liveWebViewCount, testMemoryTeardownAndCacheRelease()
+
 ### Community 826 - "vapi-network.js"
 Cohesion: 0.10
 Nodes (15): 1.56.0, Fixes / changes, addListener(), denormalizeFilters(), denormalizeTypes(), handlerBehaviorChanged(), makeNewListenerProxy(), normalizeDetails() (+7 more)
@@ -3696,33 +3732,93 @@ Nodes (3): assembleIsolatedWorldWrapper(), assembleMainWorldWrapper(), Scriptlet
 Cohesion: 1.00
 Nodes (3): ia(), r(), t()
 
+### Community 1439 - "View"
+Cohesion: 0.13
+Nodes (10): HomeSearchBarView, .body, MarkdownBlockRow, .body, MarkdownCodeBlockView, MarkdownInlineText, .body, .renderedText (+2 more)
+
+### Community 1444 - "ar"
+Cohesion: 0.11
+Nodes (4): ar, hr(), nr, sr()
+
+### Community 1446 - "CapsuleWindowPayload"
+Cohesion: 0.12
+Nodes (13): CapsuleWindowPayload, CodingKeys, appId, instanceId, isSecondaryWindow, name, openAsTab, sourceFrame (+5 more)
+
+### Community 1447 - "HomeGridItem"
+Cohesion: 0.09
+Nodes (13): HomeBoardDropDelegate, HomeBoardReorderEngine, HomeCardColumnStore, HomeGridItem, app, .displayOrder, group, .id (+5 more)
+
+### Community 1448 - "MarkdownReaderView"
+Cohesion: 0.13
+Nodes (9): MarkdownReaderView, .body, .bodyFontDesign, .clampedScale, ReaderViewState, failed, idle, loaded (+1 more)
+
 ### Community 1450 - "document-blocked.js"
-Cohesion: 0.19
-Nodes (7): contextMenu, details, proceedPermanent(), proceedTemporary(), proceedToURL(), faIconsInit, i18n$()
+Cohesion: 0.29
+Nodes (5): details, proceedPermanent(), proceedTemporary(), proceedToURL(), faIconsInit
+
+### Community 1451 - "Ht"
+Cohesion: 0.15
+Nodes (4): Ht, ll, ol(), syncGutters()
 
 ### Community 1452 - "fundingchoices-reject.js"
 Cohesion: 0.28
 Nodes (4): consentRRFundingChoices(), queue, consentRRFundingChoicesPage(), consentRRFundingChoicesTcf()
 
+### Community 1453 - "i18n$"
+Cohesion: 0.27
+Nodes (13): i18n$(), changeUserSettings(), exportToFile(), handleImportFilePicker(), onLocalDataReceived(), onUserSettingsReceived(), onValueChanged(), resetUserData() (+5 more)
+
+### Community 1455 - ".image"
+Cohesion: 0.22
+Nodes (4): IconImageCache, .body, testIconImageCacheBoundsAndClear(), testReaderImageDownsamplingBounds()
+
+### Community 1456 - "chromium/js/punycode.js"
+Cohesion: 0.27
+Nodes (12): adapt(), basicToDigit(), decode(), digitToBasic(), encode(), error(), RFC-3492, mapDomain() (+4 more)
+
+### Community 1458 - "isowebappsApp"
+Cohesion: 0.19
+Nodes (4): isowebappsApp, .capsuleWindowDefaultSize, .mainWindowContent, TerminationBackgroundTaskHolder
+
+### Community 1459 - "fa"
+Cohesion: 0.18
+Nodes (12): fa(), Hl(), Hs(), jl(), _l(), Or(), ql(), Ul() (+4 more)
+
+### Community 1469 - "AddWebAppSheet"
+Cohesion: 0.21
+Nodes (3): FaviconFetcher, AddWebAppSheet, .body
+
+### Community 1471 - "ICloudSyncConflictAlertModifier"
+Cohesion: 0.20
+Nodes (4): ICloudSyncConflictAlertModifier, .conflictAlertTitle, .isPresentedBinding, View
+
+### Community 1473 - "beautifier.min.js"
+Cohesion: 0.27
+Nodes (8): a(), c(), i(), n(), p(), R(), s(), T()
+
+### Community 1476 - "offscreen/regex-analyzer.js"
+Cohesion: 0.38
+Nodes (9): firstCharCodeClass(), isRE2(), _isRE2(), lastCharCodeClass(), _literalStrFromRegex(), toHeaderPattern(), _toHeaderPattern(), tokenizableStrFromNode() (+1 more)
+
 ## Knowledge Gaps
 - **278 isolated node(s):** `app`, `group`, `urlList`, `.id`, `.displayOrder` (+273 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 5132 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **759 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 5133 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **767 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `$` connect `$` to `pt`, `se`, `hi`, `Fo`, `de`, `vr`, `fr`, `fa`, `kl`, `.next`, `et`, `d`, `xh`, `ce`, `re`, `T`, `B`, `gr`, `ic`, `ve`, `_r`, `Qr`, `getLocation`, `ea`, `B`, `da`, `ke`, `f`, `Ir`, `rc`, `Fo`, `mh`, `vt`, `Gi`, `Ft`, `ql`, `pe`, `_r`, `Ad`, `e`, `jd`, `Zt`, `tp`, `ji`, `he`, `Ho`, `lr`, `eo`, `gt`, `n`?**
-  _High betweenness centrality (0.070) - this node is a cross-community bridge._
+- **Why does `$` connect `$` to `n`, `hi`, `Fo`, `de`, `vr`, `fr`, `hsluv-0.1.0.min.js`, `kl`, `Ad`, `et`, `d`, `ce`, `T`, `ar`, `or`, `B`, `Ht`, `gr`, `ve`, `Qr`, `getLocation`, `ea`, `da`, `tr`, `Ir`, `.readSelectionRange`, `ke`, `rr`, `se`, `Ir`, `rc`, `update`, `vt`, `Wi`, `Ft`, `pe`, `_r`, `Pf`, `e`, `jd`, `Zt`, `tp`, `ji`, `he`, `Ho`, `lr`, `eo`, `gt`, `.cursor`?**
+  _High betweenness centrality (0.080) - this node is a cross-community bridge._
 - **Are the 27 inferred relationships involving `safeSelf()` (e.g. with `chromium/js/resources/abort-current-script.js` and `chromium/js/resources/attribute.js`) actually correct?**
   _`safeSelf()` has 27 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `app`, `group`, `urlList` to the rest of the system?**
   _278 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `chromium/js/static-filtering-parser.js` be split into smaller, more focused modules?**
-  _Cohesion score 0.01282051282051282 - nodes in this community are weakly interconnected._
-- **Why does `xt()` connect `T` to `$`, `src/lib/csstree/css-tree.js`, `chromium/lib/csstree/css-tree.js`, `Xt`, `n`?**
-  _High betweenness centrality (0.043) - this node is a cross-community bridge._
+  _Cohesion score 0.012738853503184714 - nodes in this community are weakly interconnected._
+- **Why does `xt()` connect `T` to `n`, `$`, `src/lib/csstree/css-tree.js`, `chromium/lib/csstree/css-tree.js`, `Xt`?**
+  _High betweenness centrality (0.049) - this node is a cross-community bridge._
 - **Are the 27 inferred relationships involving `safeSelf()` (e.g. with `src/js/resources/abort-current-script.js` and `src/js/resources/attribute.js`) actually correct?**
   _`safeSelf()` has 27 INFERRED edges - model-reasoned connections that need verification._
 - **Should `WebViewCoordinator` be split into smaller, more focused modules?**
-  _Cohesion score 0.031080695751354435 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.041050246568039454 - nodes in this community are weakly interconnected._

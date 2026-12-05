@@ -198,6 +198,7 @@ extension CloudSyncManager {
         }
         
         var itemsByID: [UUID: [WebAppItem]] = [:]
+        var deletedItemObjectIDs = Set<ObjectIdentifier>()
         for item in allItems {
             itemsByID[item.id, default: []].append(item)
         }
@@ -231,7 +232,15 @@ extension CloudSyncManager {
                     primary.lastVisited = dupVisited
                 }
                 context.delete(duplicate)
+                deletedItemObjectIDs.insert(ObjectIdentifier(duplicate))
                 removedItemCount += 1
+                didChange = true
+            }
+        }
+
+        for item in allItems where !deletedItemObjectIDs.contains(ObjectIdentifier(item)) {
+            if let icon = item.iconData, IconImageCache.needsIconSanitization(icon) {
+                item.iconData = IconImageCache.normalizedPNGData(from: icon, maxPixelSize: 256)
                 didChange = true
             }
         }
@@ -294,9 +303,17 @@ extension CloudSyncManager {
                     primary.iconData = icon
                 }
                 context.delete(entry)
+                deletedObjectIDs.insert(ObjectIdentifier(entry))
                 didChange = true
             } else {
                 readingByURL[key] = entry
+            }
+        }
+
+        for entry in allEntries where !deletedObjectIDs.contains(ObjectIdentifier(entry)) {
+            if let icon = entry.iconData, IconImageCache.needsIconSanitization(icon) {
+                entry.iconData = IconImageCache.normalizedPNGData(from: icon, maxPixelSize: 64)
+                didChange = true
             }
         }
         
