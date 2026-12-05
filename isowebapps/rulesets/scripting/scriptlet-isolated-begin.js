@@ -1614,6 +1614,6 @@ scriptletGlobals.functionRefs = /* 22 */ [replaceNodeText,removeNodeText,trusted
 /******************************************************************************/
 
 // End of local scope
-})("be769aed-639e-4eca-8576-829041f0f963");
+})("6490c315-5e70-48b3-894c-1d146e2d3093");
 
 void 0;
