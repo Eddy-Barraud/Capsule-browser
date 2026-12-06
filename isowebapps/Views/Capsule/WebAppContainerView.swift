@@ -146,6 +146,9 @@ struct WebAppContainerView: View {
         .background(
             WindowAccessor(
                 onWindowSync: { window in
+                    if hostingWindowBox.window !== window {
+                        hostingWindowBox.window = window
+                    }
                     lifecycleController.attachWindow(window)
                 },
                 onWindow: { window in

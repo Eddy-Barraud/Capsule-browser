@@ -43,7 +43,8 @@ extension NSWindow {
             (#selector(NSWindow.makeKeyAndOrderFront(_:)), #selector(NSWindow.capsule_makeKeyAndOrderFront(_:))),
             (#selector(NSWindow.orderFront(_:)), #selector(NSWindow.capsule_orderFront(_:))),
             (#selector(NSWindow.order(_:relativeTo:)), #selector(NSWindow.capsule_order(_:relativeTo:))),
-            (#selector(NSWindow.performClose(_:)), #selector(NSWindow.capsule_performClose(_:)))
+            (#selector(NSWindow.performClose(_:)), #selector(NSWindow.capsule_performClose(_:))),
+            (#selector(NSWindow.close), #selector(NSWindow.capsule_close))
         ]
         
         for (origSel, swizSel) in pairs {
@@ -85,6 +86,14 @@ extension NSWindow {
             return
         }
         capsule_performClose(sender)
+    }
+
+    @objc @MainActor func capsule_close() {
+        let returnTab = MainWindowTracker.shared.prepareReturnTabBeforeClose(self)
+        capsule_close()
+        if let returnTab {
+            MainWindowTracker.shared.confirmReturnTabAfterClose(returnTab)
+        }
     }
     
     var serializedFrame: [Double] {

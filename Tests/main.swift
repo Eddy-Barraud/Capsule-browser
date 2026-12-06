@@ -4351,6 +4351,188 @@ func testMemoryGrowthCleanupAndSoftSleepEviction() throws {
     print("✓ testMemoryGrowthCleanupAndSoftSleepEviction passed!")
 }
 
+@MainActor
+func testSubsidiaryTabReturnToParent() {
+    // 1. Pure TabParentTracker policy tests
+    var tracker = TabParentTracker<String>()
+    tracker.recordParent("A", for: "C")
+    assert(tracker.parent(of: "C") == "A")
+    // First-writer wins and cycle/self guards hold
+    tracker.recordParent("B", for: "C")
+    assert(tracker.parent(of: "C") == "A", "Original parent must not be overwritten")
+    tracker.recordParent("C", for: "A")
+    assert(tracker.parent(of: "A") == nil, "Cycle edge must be ignored")
+    tracker.recordParent("A", for: "A")
+    assert(tracker.parent(of: "A") == nil, "Self-parenting must be ignored")
+
+    let returnFromC = tracker.resolveReturnTargetAndRemove(
+        closingTab: "C",
+        wasSelectedTab: true,
+        remainingTabsInGroup: ["Home", "A", "B"]
+    )
+    assert(returnFromC == "A", "Closing active subsidiary tab C must return to A, not B (got \(String(describing: returnFromC)))")
+    assert(tracker.trackedChildCount == 0)
+
+    // Chained subsidiary tabs: A -> C -> D
+    tracker.recordParent("A", for: "C")
+    tracker.recordParent("C", for: "D")
+    assert(
+        tracker.resolveReturnTargetAndRemove(
+            closingTab: "D",
+            wasSelectedTab: true,
+            remainingTabsInGroup: ["Home", "A", "B", "C"]
+        ) == "C",
+        "Closing D must return to C"
+    )
+    assert(
+        tracker.resolveReturnTargetAndRemove(
+            closingTab: "C",
+            wasSelectedTab: true,
+            remainingTabsInGroup: ["Home", "A", "B"]
+        ) == "A",
+        "Closing C must return to A"
+    )
+    assert(tracker.trackedChildCount == 0)
+
+    // Reparenting when middle tab C closes first: A -> C -> D, close C (background) -> D reparents to A
+    tracker.recordParent("A", for: "C")
+    tracker.recordParent("C", for: "D")
+    assert(
+        tracker.resolveReturnTargetAndRemove(
+            closingTab: "C",
+            wasSelectedTab: false,
+            remainingTabsInGroup: ["Home", "A", "B", "D"]
+        ) == nil,
+        "Closing background tab C must not switch focus"
+    )
+    assert(tracker.parent(of: "D") == "A", "Grandchild D must reparent to A when C closes")
+    assert(
+        tracker.resolveReturnTargetAndRemove(
+            closingTab: "D",
+            wasSelectedTab: true,
+            remainingTabsInGroup: ["Home", "A", "B"]
+        ) == "A",
+        "Closing D after C was closed must fall back to living ancestor A"
+    )
+    assert(tracker.trackedChildCount == 0)
+
+    // Parent already closed / detached
+    tracker.recordParent("A", for: "C")
+    assert(
+        tracker.resolveReturnTargetAndRemove(
+            closingTab: "C",
+            wasSelectedTab: true,
+            remainingTabsInGroup: ["Home", "B"]
+        ) == nil,
+        "Should return nil if parent A is no longer in the tab group"
+    )
+    assert(tracker.trackedChildCount == 0)
+
+    // 2. Real NSWindow + NSWindowTabGroup verification
+    #if os(macOS)
+    _ = NSWindow.swizzlePresentationMethodsOnce
+    MainWindowTracker.shared.tabParentTracker.removeAll()
+    MainWindowTracker.shared.clearPendingParents()
+    var homeWin: NSWindow?
+    var tabA: NSWindow?
+    var tabB: NSWindow?
+    weak var weakC: NSWindow?
+    weak var weakD: NSWindow?
+    weak var weakE: NSWindow?
+
+    @MainActor
+    func makeTabWindow(title: String) -> NSWindow {
+        let win = NSWindow(
+            contentRect: NSRect(x: 120, y: 120, width: 820, height: 620),
+            styleMask: [.titled, .closable, .resizable],
+            backing: .buffered,
+            defer: false
+        )
+        win.title = title
+        win.isReleasedWhenClosed = false
+        win.tabbingIdentifier = "CapsuleBrowserWindow"
+        win.tabbingMode = .preferred
+        return win
+    }
+
+    autoreleasepool {
+        let home = makeTabWindow(title: "Home")
+        let a = makeTabWindow(title: "Capsule A")
+        let b = makeTabWindow(title: "Capsule B")
+        homeWin = home
+        tabA = a
+        tabB = b
+
+        MainWindowTracker.shared.registerCapsuleWindow(home)
+        MainWindowTracker.shared.mergeWindowIntoTabGroup(a, target: home)
+        MainWindowTracker.shared.mergeWindowIntoTabGroup(b, target: home)
+        MainWindowTracker.shared.tabParentTracker.removeAll()
+
+        // Pending parent capture by payload ID and sibling immunity in handleNewWindowPresentation
+        let pendingPayloadID = UUID()
+        MainWindowTracker.shared.registerPendingParent(a, for: pendingPayloadID)
+        assert(MainWindowTracker.shared.consumePendingParent(for: pendingPayloadID) === a, "Payload ID must resolve exact pending parent A")
+        assert(MainWindowTracker.shared.consumePendingParent(for: pendingPayloadID) == nil, "Payload parent lookup must be single-consume")
+
+        MainWindowTracker.shared.armPendingTabTarget(a)
+        assert(!MainWindowTracker.shared.handleNewWindowPresentation(b), "Existing sibling B must not be intercepted")
+        assert(MainWindowTracker.shared.pendingTabTargetWindow === a, "Existing sibling presentation must not clear pendingTabTargetWindow")
+        assert(MainWindowTracker.shared.tabParentTracker.parent(of: ObjectIdentifier(b)) == nil, "Existing sibling B must not be parented to A")
+        MainWindowTracker.shared.clearPendingTabTarget()
+
+        // Close via closeTab (Cmd+W / performClose path)
+        autoreleasepool {
+            let c = makeTabWindow(title: "Ephemeral C")
+            weakC = c
+            MainWindowTracker.shared.mergeWindowIntoTabGroup(c, target: a)
+            assert(home.tabGroup?.selectedWindow === c, "Merged subsidiary tab C should become selected")
+            MainWindowTracker.shared.closeTab(c)
+        }
+        RunLoop.main.run(until: Date().addingTimeInterval(0.05))
+        assert(home.tabGroup?.selectedWindow === a, "Closing subsidiary tab C via closeTab must return selection to A (not B)")
+        assert(weakC == nil, "Subsidiary tab C NSWindow must deallocate without retain cycles")
+
+        // Close directly via NSWindow.close() (native tab-bar X button path)
+        autoreleasepool {
+            let e = makeTabWindow(title: "Native X Tab E")
+            weakE = e
+            MainWindowTracker.shared.mergeWindowIntoTabGroup(e, target: a)
+            assert(home.tabGroup?.selectedWindow === e, "Merged subsidiary tab E should become selected")
+            home.tabGroup?.selectedWindow = e
+            e.close()
+        }
+        RunLoop.main.run(until: Date().addingTimeInterval(0.05))
+        assert(home.tabGroup?.selectedWindow === a, "Closing active subsidiary tab E via NSWindow.close() must return selection to A (not B)")
+        assert(weakE == nil, "Closed subsidiary tab E NSWindow must deallocate without retain cycles")
+
+        // Background tab close via windowWillClose must NOT yank selection away from B
+        autoreleasepool {
+            let d = makeTabWindow(title: "Background D")
+            weakD = d
+            d.delegate = MainWindowTracker.shared
+            MainWindowTracker.shared.mergeWindowIntoTabGroup(d, target: a)
+            home.tabGroup?.selectedWindow = b
+            d.close()
+        }
+        RunLoop.main.run(until: Date().addingTimeInterval(0.05))
+        assert(home.tabGroup?.selectedWindow === b, "Closing background tab D must keep current selection on B")
+        assert(weakD == nil, "Closed background tab D must deallocate cleanly")
+    }
+
+    if let b = tabB { MainWindowTracker.shared.closeTab(b) }
+    if let a = tabA { MainWindowTracker.shared.closeTab(a) }
+    if let home = homeWin { MainWindowTracker.shared.closeTab(home) }
+    tabB = nil
+    tabA = nil
+    homeWin = nil
+    RunLoop.main.run(until: Date().addingTimeInterval(0.05))
+    MainWindowTracker.shared.clearPendingParents()
+    assert(MainWindowTracker.shared.tabParentTracker.trackedChildCount == 0, "All tab parent mappings must be cleared after close")
+    #endif
+
+    print("✓ testSubsidiaryTabReturnToParent passed!")
+}
+
 // Execute test suite
 testUBlockRuleCompiler()
 testSearchEngineResolution()
@@ -4393,10 +4575,11 @@ MainActor.assumeIsolated {
     testHomeCardCollapseAndBentoRibbons()
     try! testNavigationBackwardCacheStackAndPolicy()
     try! testMemoryGrowthCleanupAndSoftSleepEviction()
+    testSubsidiaryTabReturnToParent()
 }
 testUBlockConcurrentBatchEquivalence()
 #endif
 
 print("\n========================================")
-print("ALL 36 LOGIC, CONCURRENCY & LIFECYCLE TEST SUITES PASSED (100%)")
+print("ALL 37 LOGIC, CONCURRENCY & LIFECYCLE TEST SUITES PASSED (100%)")
 print("========================================")

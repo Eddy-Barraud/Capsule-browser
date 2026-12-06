@@ -194,7 +194,12 @@ struct CapsuleWindowHostView: View {
                                 window.title = titleToSet
                                 window.tab.title = titleToSet
                                 
+                                let explicitParent = MainWindowTracker.shared.consumePendingParent(for: payload.instanceId)
+                                if let explicitParent, explicitParent !== window {
+                                    MainWindowTracker.shared.recordParentTab(explicitParent, for: window)
+                                }
                                 let targetWindow = MainWindowTracker.shared.resolveSourceWindow(
+                                    preferred: explicitParent,
                                     sourceWindowNumber: payload.sourceWindowNumber,
                                     excluding: window,
                                     includeFallbackTarget: true
@@ -261,6 +266,9 @@ struct CapsuleWindowHostView: View {
                             ?? MainWindowTracker.shared.savedWindowSizeRect(for: window)
                         
                         if let tg = window.tabGroup, tg.windows.count > 1 {
+                            if let target = targetWindow, target !== window {
+                                MainWindowTracker.shared.recordParentTab(target, for: window)
+                            }
                             for w in tg.windows where w.frame != targetFrame {
                                 w.setFrame(targetFrame, display: false)
                             }

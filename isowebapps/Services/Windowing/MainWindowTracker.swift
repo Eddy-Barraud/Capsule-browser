@@ -31,6 +31,8 @@ final class MainWindowTracker: NSObject, NSWindowDelegate {
     var configuredWindows = NSHashTable<NSWindow>.weakObjects()
     var knownCapsuleWindows = NSHashTable<NSWindow>.weakObjects()
     var closeHookedWindows = NSHashTable<NSWindow>.weakObjects()
+    var tabParentTracker = TabParentTracker<ObjectIdentifier>()
+    private var pendingParentByPayloadID: [UUID: WeakWindowBox] = [:]
     private var pendingTabRequestID: UInt64 = 0
     private var idlePurgeTask: Task<Void, Never>?
     
@@ -84,7 +86,39 @@ final class MainWindowTracker: NSObject, NSWindowDelegate {
         knownCapsuleWindows.contains(window) || configuredWindows.contains(window)
     }
 
+    func recordParentTab(_ parent: NSWindow, for child: NSWindow) {
+        guard parent !== child else { return }
+        let hadParent = tabParentTracker.parent(of: ObjectIdentifier(child)) != nil
+        tabParentTracker.recordParent(ObjectIdentifier(parent), for: ObjectIdentifier(child))
+        #if DEBUG
+        if !hadParent, tabParentTracker.parent(of: ObjectIdentifier(child)) == ObjectIdentifier(parent) {
+            print("[TabParent] Recorded parent '\(parent.title)' (\(parent.windowNumber)) -> child '\(child.title)' (\(child.windowNumber))")
+        }
+        #endif
+    }
+
+    func registerPendingParent(_ parent: NSWindow?, for payloadID: UUID) {
+        pendingParentByPayloadID = pendingParentByPayloadID.filter { $0.value.window != nil }
+        guard let parent else { return }
+        let box = WeakWindowBox()
+        box.window = parent
+        pendingParentByPayloadID[payloadID] = box
+    }
+
+    func consumePendingParent(for payloadID: UUID) -> NSWindow? {
+        pendingParentByPayloadID.removeValue(forKey: payloadID)?.window
+    }
+
+    func clearPendingParents() {
+        pendingParentByPayloadID.removeAll()
+    }
+
     func unregisterWindowOnClose(_ window: NSWindow) {
+        let allowSwitch = !isClosingAllTabs && window !== mainWindow
+        if let returnTab = resolveReturnTabOnClose(for: window, allowSwitch: allowSwitch) {
+            selectReturnTab(returnTab)
+            scheduleReturnTabConfirmation(returnTab)
+        }
         configuredWindows.remove(window)
         knownCapsuleWindows.remove(window)
         closeHookedWindows.remove(window)
@@ -156,16 +190,19 @@ final class MainWindowTracker: NSObject, NSWindowDelegate {
         if isValidCandidate(preferred) {
             return preferred
         }
-        if let num = sourceWindowNumber,
-           let win = NSApp.window(withWindowNumber: num),
-           isValidCandidate(win) {
-            return win
-        }
-        if includeFallbackTarget, isValidCandidate(targetWindowForNewTab) {
-            return targetWindowForNewTab
+        if let num = sourceWindowNumber {
+            let win = NSApp.window(withWindowNumber: num)
+                ?? NSApp.windows.first(where: { $0.windowNumber == num })
+                ?? knownCapsuleWindows.allObjects.first(where: { $0.windowNumber == num })
+            if isValidCandidate(win) {
+                return win
+            }
         }
         if isValidCandidate(NSApp.keyWindow) {
             return NSApp.keyWindow
+        }
+        if includeFallbackTarget, isValidCandidate(targetWindowForNewTab) {
+            return targetWindowForNewTab
         }
         if isValidCandidate(mainWindow) {
             return mainWindow
@@ -206,6 +243,7 @@ final class MainWindowTracker: NSObject, NSWindowDelegate {
             sourceFrame: sourceWin?.serializedFrame
         )
         if openAsTab {
+            registerPendingParent(sourceWin, for: payload.instanceId)
             if openWindowAction != nil {
                 openNewTab(with: payload, from: sourceWin)
             } else {
@@ -227,6 +265,7 @@ final class MainWindowTracker: NSObject, NSWindowDelegate {
               window.tabbingMode != .disallowed else {
             return false
         }
+        recordParentTab(target, for: window)
         if let targetGroup = target.tabGroup, window.tabGroup === targetGroup {
             return false
         }
@@ -268,17 +307,19 @@ final class MainWindowTracker: NSObject, NSWindowDelegate {
         if window === target {
             return false
         }
-        if let targetGroup = target.tabGroup, window.tabGroup === targetGroup {
-            clearPendingTabTarget()
-            return false
-        }
         guard Self.supportsNativeTabbing(window),
               window.tabbingMode != .disallowed,
               Self.isSwiftUIHostedWindow(window),
               window !== mainWindow,
               !(window.identifier?.rawValue.hasPrefix("mainWindow") ?? false),
               !configuredWindows.contains(window),
+              !knownCapsuleWindows.contains(window),
               Self.supportsNativeTabbing(target) else {
+            return false
+        }
+        if let targetGroup = target.tabGroup, window.tabGroup === targetGroup {
+            recordParentTab(target, for: window)
+            clearPendingTabTarget()
             return false
         }
         
@@ -336,6 +377,7 @@ final class MainWindowTracker: NSObject, NSWindowDelegate {
                 sourceFrame: targetWin?.serializedFrame
             )
         }
+        registerPendingParent(targetWin, for: finalPayload.instanceId)
         openWindowAction(finalPayload)
     }
 }

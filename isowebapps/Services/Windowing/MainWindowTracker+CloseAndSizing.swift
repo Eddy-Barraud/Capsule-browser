@@ -149,6 +149,10 @@ extension MainWindowTracker {
         if windowToClose === targetWindowForNewTab {
             targetWindowForNewTab = nil
         }
+        let returnTab = resolveReturnTabOnClose(for: windowToClose, allowSwitch: !isClosingAllTabs)
+        if let returnTab {
+            selectReturnTab(returnTab)
+        }
         configuredWindows.remove(windowToClose)
         knownCapsuleWindows.remove(windowToClose)
         closeHookedWindows.remove(windowToClose)
@@ -156,6 +160,82 @@ extension MainWindowTracker {
         windowToClose.makeFirstResponder(nil)
         windowToClose.delegate = nil
         windowToClose.close()
+        if let returnTab {
+            confirmReturnTabAfterClose(returnTab)
+        }
+    }
+
+    @discardableResult
+    func prepareReturnTabBeforeClose(_ windowToClose: NSWindow) -> NSWindow? {
+        guard !isClosingAllTabs,
+              windowToClose !== mainWindow,
+              isManagedCapsuleWindow(windowToClose) else {
+            return nil
+        }
+        guard let returnTab = resolveReturnTabOnClose(for: windowToClose, allowSwitch: true) else {
+            return nil
+        }
+        selectReturnTab(returnTab)
+        return returnTab
+    }
+
+    func confirmReturnTabAfterClose(_ target: NSWindow) {
+        if let tg = target.tabGroup,
+           tg.windows.contains(where: { $0 === target }),
+           tg.selectedWindow !== target {
+            tg.selectedWindow = target
+        }
+        if NSApp.isActive && !target.isKeyWindow {
+            target.makeKeyAndOrderFront(nil)
+        }
+        scheduleReturnTabConfirmation(target)
+    }
+
+    @discardableResult
+    func resolveReturnTabOnClose(for closingWindow: NSWindow, allowSwitch: Bool = true) -> NSWindow? {
+        let tabGroup = closingWindow.tabGroup
+        let remainingWindows = tabGroup?.windows.filter { $0 !== closingWindow } ?? []
+        let wasSelectedTab = allowSwitch && (tabGroup?.selectedWindow === closingWindow || closingWindow.isKeyWindow)
+        let targetID = tabParentTracker.resolveReturnTargetAndRemove(
+            closingTab: ObjectIdentifier(closingWindow),
+            wasSelectedTab: wasSelectedTab,
+            remainingTabsInGroup: remainingWindows.map(ObjectIdentifier.init)
+        )
+        let resolved = targetID.flatMap { id in
+            remainingWindows.first { ObjectIdentifier($0) == id }
+        }
+        #if DEBUG
+        if wasSelectedTab || resolved != nil {
+            let remainingTitles = remainingWindows.map { "'\($0.title)'(\($0.windowNumber))" }.joined(separator: ", ")
+            print("[TabParent] Close '\(closingWindow.title)'(\(closingWindow.windowNumber)) wasSelected=\(wasSelectedTab) remaining=[\(remainingTitles)] -> returnTab=\(resolved.map { "'\($0.title)'(\($0.windowNumber))" } ?? "nil")")
+        }
+        #endif
+        return resolved
+    }
+
+    func selectReturnTab(_ target: NSWindow) {
+        if let tg = target.tabGroup, tg.selectedWindow !== target {
+            tg.selectedWindow = target
+        }
+        if NSApp.isActive {
+            target.makeKeyAndOrderFront(nil)
+        }
+    }
+
+    func scheduleReturnTabConfirmation(_ target: NSWindow) {
+        DispatchQueue.main.async { [weak target] in
+            guard let target,
+                  let tg = target.tabGroup,
+                  tg.windows.contains(where: { $0 === target }) else {
+                return
+            }
+            if tg.selectedWindow !== target {
+                tg.selectedWindow = target
+            }
+            if NSApp.isActive && !target.isKeyWindow {
+                target.makeKeyAndOrderFront(nil)
+            }
+        }
     }
     
     private func closeTabGroupOnly(startingFrom window: NSWindow) {
@@ -234,7 +314,9 @@ extension MainWindowTracker {
         defer { isClosingAllTabs = false }
         
         clearPendingTabTarget()
+        clearPendingParents()
         targetWindowForNewTab = nil
+        tabParentTracker.removeAll()
         persistWindowSize(from: window)
         
         let windowsToClose = allManagedWindows(startingFrom: window)
@@ -332,6 +414,13 @@ extension MainWindowTracker {
             targetWindowForNewTab = nil
         }
         let wasMainWindow = (closingWindow === mainWindow)
+        if let returnTab = resolveReturnTabOnClose(
+            for: closingWindow,
+            allowSwitch: !isClosingAllTabs && !wasMainWindow
+        ) {
+            selectReturnTab(returnTab)
+            scheduleReturnTabConfirmation(returnTab)
+        }
         configuredWindows.remove(closingWindow)
         knownCapsuleWindows.remove(closingWindow)
         closeHookedWindows.remove(closingWindow)

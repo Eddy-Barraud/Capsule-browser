@@ -97,6 +97,68 @@ enum CapsuleWindowClosePolicy {
     }
 }
 
+/// Tracks parent-child relationships between tabbed windows without retaining window instances.
+nonisolated struct TabParentTracker<TabID: Hashable> {
+    private var parentByChild: [TabID: TabID] = [:]
+
+    var trackedChildCount: Int { parentByChild.count }
+
+    func parent(of child: TabID) -> TabID? {
+        parentByChild[child]
+    }
+
+    /// Records the source parent tab for a newly opened subsidiary tab (first-writer wins, cycle-safe).
+    mutating func recordParent(_ parent: TabID, for child: TabID) {
+        guard parent != child, parentByChild[child] == nil else { return }
+        var ancestor: TabID? = parent
+        var visited: Set<TabID> = [child]
+        while let current = ancestor {
+            guard visited.insert(current).inserted else { return }
+            ancestor = parentByChild[current]
+        }
+        parentByChild[child] = parent
+    }
+
+    /// Resolves which tab should become active when `closingTab` closes, cleans up `closingTab`,
+    /// and reparents any grandchildren to `closingTab`'s parent.
+    mutating func resolveReturnTargetAndRemove(
+        closingTab: TabID,
+        wasSelectedTab: Bool,
+        remainingTabsInGroup: [TabID]
+    ) -> TabID? {
+        let directParent = parentByChild.removeValue(forKey: closingTab)
+        let childKeys = parentByChild.compactMap { $0.value == closingTab ? $0.key : nil }
+        for childKey in childKeys {
+            if let directParent, directParent != childKey {
+                parentByChild[childKey] = directParent
+            } else {
+                parentByChild.removeValue(forKey: childKey)
+            }
+        }
+
+        guard wasSelectedTab else { return nil }
+
+        let remainingSet = Set(remainingTabsInGroup)
+        var candidate = directParent
+        var visited: Set<TabID> = [closingTab]
+        while let current = candidate, visited.insert(current).inserted {
+            if remainingSet.contains(current) {
+                return current
+            }
+            candidate = parentByChild[current]
+        }
+        return nil
+    }
+
+    mutating func removeTab(_ tab: TabID) {
+        _ = resolveReturnTargetAndRemove(closingTab: tab, wasSelectedTab: false, remainingTabsInGroup: [])
+    }
+
+    mutating func removeAll() {
+        parentByChild.removeAll()
+    }
+}
+
 enum CapsuleSleepState: Equatable {
     case awake
     case softSleeping

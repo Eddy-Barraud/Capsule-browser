@@ -342,9 +342,9 @@
     "semantic_hash": ""
   },
   "Tests/main.swift": {
-    "mtime": 1796552004.7072663,
-    "seen": 1796553491.307675,
-    "ast_hash": "425b0986792c9fb2345e42f27aa3e3dd",
+    "mtime": 1796555510.845527,
+    "seen": 1796555801.171242,
+    "ast_hash": "508ea0848bb7733370245b18c17b68ae",
     "semantic_hash": ""
   },
   "icons/app_icon.icon/icon.json": {
@@ -372,9 +372,9 @@
     "semantic_hash": ""
   },
   "isowebapps/Models/CapsuleLifecyclePolicy.swift": {
-    "mtime": 1795610266.5217466,
-    "seen": 1795966074.862346,
-    "ast_hash": "a15d6a6864e3d99096c5b6ffe7f9dbc5",
+    "mtime": 1796554342.484893,
+    "seen": 1796554639.248783,
+    "ast_hash": "ac59805ac1a3a9616eca104464292a87",
     "semantic_hash": ""
   },
   "isowebapps/Models/CapsuleWindowPayload.swift": {
@@ -582,21 +582,21 @@
     "semantic_hash": ""
   },
   "isowebapps/Services/Windowing/MainWindowTracker+CloseAndSizing.swift": {
-    "mtime": 1796495006.0255167,
-    "seen": 1796495702.637179,
-    "ast_hash": "2230b071c5c57d6ad4e3e6fbfd2c2181",
+    "mtime": 1796555494.1087995,
+    "seen": 1796555801.172653,
+    "ast_hash": "07634ee35463ff54d75c3c0236aa3648",
     "semantic_hash": ""
   },
   "isowebapps/Services/Windowing/MainWindowTracker.swift": {
-    "mtime": 1796494985.6835108,
-    "seen": 1796495702.637179,
-    "ast_hash": "189ccaa30b4743f31f0189f46a1fca02",
+    "mtime": 1796555462.9592617,
+    "seen": 1796555801.172653,
+    "ast_hash": "b960cf3b2a11284325b15be308970a9a",
     "semantic_hash": ""
   },
   "isowebapps/Services/Windowing/NSWindowTabbingExtensions.swift": {
-    "mtime": 1795611866.9344902,
-    "seen": 1795966074.862373,
-    "ast_hash": "8e980f7bc72e4c976913dc04c4c56d0f",
+    "mtime": 1796555470.3731322,
+    "seen": 1796555801.1726542,
+    "ast_hash": "458d190d740199d2a15c6dc40f81d49e",
     "semantic_hash": ""
   },
   "isowebapps/Utilities/FaviconFetcher.swift": {
@@ -630,9 +630,9 @@
     "semantic_hash": ""
   },
   "isowebapps/Views/Capsule/CapsuleWindowHostView.swift": {
-    "mtime": 1796494985.699449,
-    "seen": 1796495702.637354,
-    "ast_hash": "5e4d85f2d279c3bc0804bd527806d408",
+    "mtime": 1796555494.082269,
+    "seen": 1796555801.1728032,
+    "ast_hash": "f556dcaf83887a385c102d36c59848c0",
     "semantic_hash": ""
   },
   "isowebapps/Views/Capsule/PlatformShareAndSafariViews.swift": {
@@ -672,9 +672,9 @@
     "semantic_hash": ""
   },
   "isowebapps/Views/Capsule/WebAppContainerView.swift": {
-    "mtime": 1796494985.7040422,
-    "seen": 1796495702.637536,
-    "ast_hash": "912ac5fa63adef42e9592bb38229a9db",
+    "mtime": 1796555494.0966802,
+    "seen": 1796555801.1729898,
+    "ast_hash": "78ee8fe1f259fba8c2404c6d7ca630cb",
     "semantic_hash": ""
   },
   "isowebapps/Views/Capsule/WebViewNavigationState.swift": {
