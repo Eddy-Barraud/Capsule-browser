@@ -534,6 +534,8 @@ final class BrowsingListsManager {
         let resolvedIcon = await fetchTask.value
         inFlightIconFetches.removeValue(forKey: host)
 
+        guard !Task.isCancelled else { return }
+
         guard let resolvedIcon else {
             if failedIconHosts.count >= 256 {
                 failedIconHosts.removeAll(keepingCapacity: false)

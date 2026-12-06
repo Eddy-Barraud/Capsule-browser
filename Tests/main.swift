@@ -961,6 +961,21 @@ func testCloudSyncMergeAndConflictDetection() {
     assert(itemPointingToItem["CD_group"] == nil && itemDanglingRef["CD_group"] == nil, "Invalid CD_group fields must be cleared to nil")
     assert(validItemRecord["CD_group"] as? String == "group-1", "Valid CD_group reference must be preserved")
     assert(deletedNames == ["mismatched-1"], "Type-mismatched CloudKit records must be queued for deletion: \(deletedNames)")
+
+    // Test 9: Retired ModelContainer retention prevents ModelContext.reset crash on live SavedURLEntry
+    var heldEntry: SavedURLEntry?
+    autoreleasepool {
+        let containerA = try! ModelContainer(for: schema, configurations: [ModelConfiguration(isStoredInMemoryOnly: true)])
+        let containerB = try! ModelContainer(for: schema, configurations: [ModelConfiguration(isStoredInMemoryOnly: true)])
+        let entryFromA = SavedURLEntry(kind: .history, urlString: "https://retained.example/page", title: "Retained Page")
+        containerA.mainContext.insert(entryFromA)
+        try! containerA.mainContext.save()
+        heldEntry = entryFromA
+        CloudSyncManager.shared.retainRetiredContainer(containerA, replacingWith: containerB)
+    }
+    assert(heldEntry?.listKind == .history)
+    assert(heldEntry?.displayTitle == "Retained Page")
+    assert(heldEntry?.displayURL == "retained.example/page")
     
     print("✓ testCloudSyncMergeAndConflictDetection passed!")
 }

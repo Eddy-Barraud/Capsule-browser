@@ -63,6 +63,7 @@ struct isowebappsApp: App {
 
     private var mainWindowContent: some View {
         ContentView()
+            .modelContainer(cloudSyncManager.activeContainer)
             .id(cloudSyncManager.containerRefreshID)
             .environmentObject(cloudSyncManager)
             .iCloudSyncConflictAlert(syncManager: cloudSyncManager, isSettingsSheetSlot: false)

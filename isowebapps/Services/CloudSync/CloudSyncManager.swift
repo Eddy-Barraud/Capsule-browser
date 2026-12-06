@@ -47,6 +47,7 @@ public final class CloudSyncManager: ObservableObject {
     
     var localContainerInstance: ModelContainer?
     var cloudContainerInstance: ModelContainer?
+    var retiredContainers: [ModelContainer] = []
     var remoteChangeObserver: NSObjectProtocol?
     var cloudKitEventObserver: NSObjectProtocol?
     var remoteChangeDebounceTask: Task<Void, Never>?
@@ -441,11 +442,6 @@ public final class CloudSyncManager: ObservableObject {
         let capsulesSnapshot = keepCurrentDataLocally ? fetchCapsuleSnapshots(from: sourceContext) : []
         let entriesSnapshot = keepCurrentDataLocally ? fetchSavedURLEntrySnapshots(from: sourceContext) : []
         
-        if let cloudContainer = cloudContainerInstance {
-            clearAllData(in: cloudContainer.mainContext)
-            try? cloudContainer.mainContext.save()
-        }
-        
         let localContainer = getLocalContainer()
         let localContext = localContainer.mainContext
         clearAllData(in: localContext)
@@ -712,12 +708,20 @@ public final class CloudSyncManager: ObservableObject {
         }
     }
     
+    func retainRetiredContainer(_ oldContainer: ModelContainer, replacingWith newContainer: ModelContainer) {
+        guard oldContainer !== newContainer else { return }
+        if !retiredContainers.contains(where: { $0 === oldContainer }) {
+            retiredContainers.append(oldContainer)
+        }
+    }
+
     func switchToContainer(_ container: ModelContainer, cloudEnabled: Bool) {
         _ = deduplicateStore(in: container.mainContext)
         lastKnownStoreSignature = Self.computeStoreSignature(in: container.mainContext)
         IsolatedCookieManager.shared.invalidateRestoreCache()
         UserDefaults.standard.set(cloudEnabled, forKey: Self.storageKey)
         isICloudSyncEnabled = cloudEnabled
+        retainRetiredContainer(activeContainer, replacingWith: container)
         activeContainer = container
         containerRefreshID = UUID()
     }
