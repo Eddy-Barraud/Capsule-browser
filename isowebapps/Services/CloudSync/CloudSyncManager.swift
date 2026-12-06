@@ -32,7 +32,9 @@ public final class CloudSyncManager: ObservableObject {
     @Published public var isSettingsSheetPresented: Bool = false
     @Published public var schemaInitStatusMessage: String? = nil
     @Published public private(set) var isResettingICloudData: Bool = false
+    @Published public private(set) var isRepairingICloudData: Bool = false
     @Published public private(set) var resetStatusMessage: String? = nil
+    @Published public var hasCorruptedCloudRelationshipError: Bool = false
     
     /// Sequential queue of same-name capsule conflicts presented one at a time.
     @Published public var pendingConflicts: [CapsuleSyncConflict] = []
@@ -57,8 +59,6 @@ public final class CloudSyncManager: ObservableObject {
     nonisolated(unsafe) var syncIndicatorShowTask: Task<Void, Never>?
     nonisolated(unsafe) var syncIndicatorHideTask: Task<Void, Never>?
     var hasCompletedInitialCloudImport: Bool = false
-    var hasAttemptedMirrorRebuildInSession: Bool = false
-    var isRebuildingCloudMirrorStore: Bool = false
     var lastKnownStoreSignature: Int?
     
     let accountVerificationCooldown: TimeInterval = 30.0
@@ -100,6 +100,7 @@ public final class CloudSyncManager: ObservableObject {
     }
     
     private init() {
+        Self.cleanupStaleCloudStoreFilesOnLaunch()
         let enabled = UserDefaults.standard.object(forKey: Self.storageKey) as? Bool ?? false
         self.isICloudSyncEnabled = enabled
         
@@ -185,7 +186,7 @@ public final class CloudSyncManager: ObservableObject {
         }
     }
     
-    private static func deleteCloudStoreFilesIfNeeded() {
+    private static func cleanupStaleCloudStoreFilesOnLaunch() {
         let fm = FileManager.default
         if let stalePaths = UserDefaults.standard.stringArray(forKey: staleCloudStorePathsKey), !stalePaths.isEmpty {
             for basePath in stalePaths {
@@ -198,7 +199,10 @@ public final class CloudSyncManager: ObservableObject {
             }
             UserDefaults.standard.removeObject(forKey: staleCloudStorePathsKey)
         }
+    }
 
+    private static func deleteCloudStoreFilesIfNeeded() {
+        let fm = FileManager.default
         guard UserDefaults.standard.bool(forKey: pendingCloudStoreResetKey) else { return }
         let basePath = cloudStoreURL.path(percentEncoded: false)
         for suffix in ["", "-wal", "-shm"] {
@@ -312,6 +316,7 @@ public final class CloudSyncManager: ObservableObject {
         hasCompletedInitialCloudImport = false
         if clearError {
             syncStatusError = nil
+            hasCorruptedCloudRelationshipError = false
         }
     }
     
@@ -453,7 +458,15 @@ public final class CloudSyncManager: ObservableObject {
         switchToContainer(localContainer, cloudEnabled: false)
         
         cloudContainerInstance = nil
-        UserDefaults.standard.set(true, forKey: Self.pendingCloudStoreResetKey)
+        let oldCloudPath = Self.cloudStoreURL.path(percentEncoded: false)
+        var stalePaths = UserDefaults.standard.stringArray(forKey: Self.staleCloudStorePathsKey) ?? []
+        if !stalePaths.contains(oldCloudPath) {
+            stalePaths.append(oldCloudPath)
+            UserDefaults.standard.set(stalePaths, forKey: Self.staleCloudStorePathsKey)
+        }
+        let nextGeneration = UserDefaults.standard.integer(forKey: Self.cloudStoreGenerationKey) + 1
+        UserDefaults.standard.set(nextGeneration, forKey: Self.cloudStoreGenerationKey)
+        UserDefaults.standard.set(false, forKey: Self.pendingCloudStoreResetKey)
         UserDefaults.standard.set(true, forKey: Self.didMigrateLegacyDefaultStoreKey)
         
         do {
@@ -505,66 +518,177 @@ public final class CloudSyncManager: ObservableObject {
         }
     }
     
-    /// Rebuilds the local CloudKit mirror SQLite store into a fresh store generation when
-    /// CoreData+CloudKit hits a corrupted relationship metadata error (`134421`), preserving user data.
-    func rebuildCorruptedCloudMirrorStore() async {
-        guard isICloudSyncEnabled,
-              !hasAttemptedMirrorRebuildInSession,
-              !isRebuildingCloudMirrorStore else {
-            return
-        }
-        hasAttemptedMirrorRebuildInSession = true
-        isRebuildingCloudMirrorStore = true
-        defer { isRebuildingCloudMirrorStore = false }
-
-        let currentContext = activeContainer.mainContext
-        let localGroups = fetchGroupSnapshots(from: currentContext)
-        let localCapsules = fetchCapsuleSnapshots(from: currentContext)
-        let localEntries = fetchSavedURLEntrySnapshots(from: currentContext)
-
-        let oldPath = Self.cloudStoreURL.path(percentEncoded: false)
-        var stalePaths = UserDefaults.standard.stringArray(forKey: Self.staleCloudStorePathsKey) ?? []
-        if !stalePaths.contains(oldPath) {
-            stalePaths.append(oldPath)
-            UserDefaults.standard.set(stalePaths, forKey: Self.staleCloudStorePathsKey)
-        }
-        let nextGeneration = UserDefaults.standard.integer(forKey: Self.cloudStoreGenerationKey) + 1
-        UserDefaults.standard.set(nextGeneration, forKey: Self.cloudStoreGenerationKey)
-
-        cloudContainerInstance = nil
-        resetCloudSessionState(clearError: true)
-
-        let (freshContainer, errorMessage) = Self.makeCloudContainer()
-        guard errorMessage == nil else {
-            syncStatusError = errorMessage
-            switchToContainer(freshContainer, cloudEnabled: false)
-            return
+    /// Scans CoreData+CloudKit `CKRecord`s from the private zone and returns updates that clear
+    /// invalid `CD_group` references or delete type-mismatched records causing error `134421`.
+    public nonisolated static func findCorruptedCloudKitRecordRepairs(
+        records: [CKRecord]
+    ) -> (recordsToSave: [CKRecord], recordIDsToDelete: [CKRecord.ID]) {
+        var validGroupRecordNames = Set<String>()
+        for record in records where record.recordType == "CD_WebAppGroup" {
+            let entityName = (record["CD_entityName"] as? String) ?? "WebAppGroup"
+            if entityName == "WebAppGroup" {
+                validGroupRecordNames.insert(record.recordID.recordName)
+            }
         }
 
-        cloudContainerInstance = freshContainer
-        switchToContainer(freshContainer, cloudEnabled: true)
+        var recordsToSave: [CKRecord] = []
+        var recordIDsToDelete: [CKRecord.ID] = []
 
-        isPerformingInitialMerge = true
-        isManualSyncInFlight = true
-        updateIsSyncingFlag(immediate: true)
-        defer {
-            isPerformingInitialMerge = false
-            isManualSyncInFlight = false
-            updateIsSyncingFlag()
+        for record in records {
+            if let entityName = record["CD_entityName"] as? String,
+               record.recordType.hasPrefix("CD_"),
+               record.recordType != "CD_MR",
+               record.recordType != "CD_\(entityName)" {
+                recordIDsToDelete.append(record.recordID)
+                continue
+            }
+
+            if record.recordType == "CD_WebAppItem" {
+                let groupRecordName: String? = (record["CD_group"] as? String)
+                    ?? (record["CD_group"] as? CKRecord.Reference)?.recordID.recordName
+                if let groupRecordName,
+                   !groupRecordName.isEmpty,
+                   !validGroupRecordNames.contains(groupRecordName) {
+                    record["CD_group"] = nil
+                    recordsToSave.append(record)
+                }
+            } else if record.recordType == "CD_MR" {
+                let relatedEntity = record["CD_relatedEntityName"] as? String
+                let relationshipName = record["CD_relationshipName"] as? String
+                let relatedRecordName = record["CD_relatedRecordName"] as? String
+                if (relatedEntity == "WebAppGroup" || relationshipName == "group"),
+                   let relatedRecordName,
+                   !relatedRecordName.isEmpty,
+                   !validGroupRecordNames.contains(relatedRecordName) {
+                    recordIDsToDelete.append(record.recordID)
+                }
+            }
         }
 
-        await verifyICloudAccountStatus(force: true)
-        await waitForInitialCloudImport(timeoutSeconds: 8.0)
-        guard isICloudSyncEnabled else { return }
+        return (recordsToSave, recordIDsToDelete)
+    }
 
-        if !localGroups.isEmpty || !localCapsules.isEmpty || !localEntries.isEmpty {
-            performLocalToCloudMerge(
-                localGroups: localGroups,
-                localCapsules: localCapsules,
-                localSavedURLEntries: localEntries
+    /// Scans `com.apple.coredata.cloudkit.zone` for corrupted `CD_group` references (`134421`), repairs
+    /// them non-destructively in CloudKit, and rotates to a clean local mirror store generation.
+    public func repairCorruptedCloudKitRelationships() async {
+        guard !isRepairingICloudData, !isResettingICloudData else { return }
+        isRepairingICloudData = true
+        resetStatusMessage = "Scanning iCloud zone for corrupted group links..."
+        syncStatusError = nil
+        defer { isRepairingICloudData = false }
+
+        let database = CKContainer(identifier: Self.cloudKitContainerIdentifier).privateCloudDatabase
+        let zoneID = CKRecordZone.ID(zoneName: "com.apple.coredata.cloudkit.zone", ownerName: CKCurrentUserDefaultName)
+
+        var recordsByID: [CKRecord.ID: CKRecord] = [:]
+        do {
+            var token: CKServerChangeToken? = nil
+            var moreComing = true
+            while moreComing {
+                let changes = try await database.recordZoneChanges(inZoneWith: zoneID, since: token)
+                for result in changes.modificationResultsByID.values {
+                    if case .success(let modification) = result {
+                        recordsByID[modification.record.recordID] = modification.record
+                    }
+                }
+                for deletion in changes.deletions {
+                    recordsByID.removeValue(forKey: deletion.recordID)
+                }
+                token = changes.changeToken
+                moreComing = changes.moreComing
+            }
+
+            let (recordsToSave, recordIDsToDelete) = Self.findCorruptedCloudKitRecordRepairs(
+                records: Array(recordsByID.values)
             )
+            let repairedCount = recordsToSave.count + recordIDsToDelete.count
+
+            var saveOffset = 0
+            var deleteOffset = 0
+            let maxBatchSize = 200
+            while saveOffset < recordsToSave.count || deleteOffset < recordIDsToDelete.count {
+                let remainingBudget = maxBatchSize
+                let saveEnd = min(recordsToSave.count, saveOffset + remainingBudget)
+                let batchSave = Array(recordsToSave[saveOffset..<saveEnd])
+                saveOffset = saveEnd
+
+                let deleteBudget = max(0, maxBatchSize - batchSave.count)
+                let deleteEnd = min(recordIDsToDelete.count, deleteOffset + deleteBudget)
+                let batchDelete = Array(recordIDsToDelete[deleteOffset..<deleteEnd])
+                deleteOffset = deleteEnd
+
+                _ = try await database.modifyRecords(
+                    saving: batchSave,
+                    deleting: batchDelete,
+                    savePolicy: .changedKeys
+                )
+            }
+
+            if isICloudSyncEnabled {
+                let currentContext = activeContainer.mainContext
+                let localGroups = fetchGroupSnapshots(from: currentContext)
+                let localCapsules = fetchCapsuleSnapshots(from: currentContext)
+                let localEntries = fetchSavedURLEntrySnapshots(from: currentContext)
+
+                let oldPath = Self.cloudStoreURL.path(percentEncoded: false)
+                var stalePaths = UserDefaults.standard.stringArray(forKey: Self.staleCloudStorePathsKey) ?? []
+                if !stalePaths.contains(oldPath) {
+                    stalePaths.append(oldPath)
+                    UserDefaults.standard.set(stalePaths, forKey: Self.staleCloudStorePathsKey)
+                }
+                let nextGeneration = UserDefaults.standard.integer(forKey: Self.cloudStoreGenerationKey) + 1
+                UserDefaults.standard.set(nextGeneration, forKey: Self.cloudStoreGenerationKey)
+
+                cloudContainerInstance = nil
+                resetCloudSessionState(clearError: true)
+
+                let (freshContainer, errorMessage) = Self.makeCloudContainer()
+                guard errorMessage == nil else {
+                    syncStatusError = errorMessage
+                    switchToContainer(freshContainer, cloudEnabled: false)
+                    return
+                }
+
+                cloudContainerInstance = freshContainer
+                switchToContainer(freshContainer, cloudEnabled: true)
+
+                isPerformingInitialMerge = true
+                isManualSyncInFlight = true
+                updateIsSyncingFlag(immediate: true)
+                defer {
+                    isPerformingInitialMerge = false
+                    isManualSyncInFlight = false
+                    updateIsSyncingFlag()
+                }
+
+                await verifyICloudAccountStatus(force: true)
+                await waitForInitialCloudImport(timeoutSeconds: 8.0)
+                if isICloudSyncEnabled {
+                    if !localGroups.isEmpty || !localCapsules.isEmpty || !localEntries.isEmpty {
+                        performLocalToCloudMerge(
+                            localGroups: localGroups,
+                            localCapsules: localCapsules,
+                            localSavedURLEntries: localEntries
+                        )
+                    }
+                    handleRemoteStoreChange()
+                }
+            } else {
+                hasCorruptedCloudRelationshipError = false
+            }
+
+            if repairedCount > 0 {
+                resetStatusMessage = "Repaired \(repairedCount) corrupted iCloud record(s) and refreshed local mirror."
+            } else {
+                resetStatusMessage = "No corrupted remote group links found; refreshed local iCloud mirror. If error 134421 persists, use Reset iCloud Data (Keep Capsules Locally)."
+            }
+        } catch let ckError as CKError where ckError.code == .zoneNotFound || ckError.code == .userDeletedZone {
+            hasCorruptedCloudRelationshipError = false
+            resetStatusMessage = "CloudKit zone was not present; no corrupted records found."
+        } catch {
+            syncStatusError = "Could not repair iCloud sync: \(error.localizedDescription)"
+            resetStatusMessage = "iCloud repair failed: \(error.localizedDescription)"
         }
-        handleRemoteStoreChange()
     }
 
     /// Re-verifies iCloud account status, flushes any unsaved local edits, and refreshes from the CloudKit store.

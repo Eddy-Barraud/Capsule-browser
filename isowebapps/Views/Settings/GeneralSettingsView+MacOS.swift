@@ -122,19 +122,30 @@ extension GeneralSettingsView {
                             .fixedSize(horizontal: false, vertical: true)
                         
                         HStack(spacing: 8) {
+                            if syncManager.hasCorruptedCloudRelationshipError {
+                                Button("Repair iCloud Sync") {
+                                    Task {
+                                        await syncManager.repairCorruptedCloudKitRelationships()
+                                    }
+                                }
+                                .buttonStyle(.borderedProminent)
+                                .controlSize(.small)
+                                .disabled(syncManager.isSyncingWithCloud || syncManager.isResettingICloudData || syncManager.isRepairingICloudData)
+                            }
+
                             Button("Retry Sync") {
                                 syncManager.retrySync()
                             }
                             .buttonStyle(.bordered)
                             .controlSize(.small)
-                            .disabled(syncManager.isSyncingWithCloud || syncManager.isResettingICloudData)
+                            .disabled(syncManager.isSyncingWithCloud || syncManager.isResettingICloudData || syncManager.isRepairingICloudData)
                             
                             Button("Reset iCloud Data…", role: .destructive) {
                                 isShowingResetICloudAlert = true
                             }
                             .buttonStyle(.bordered)
                             .controlSize(.small)
-                            .disabled(syncManager.isSyncingWithCloud || syncManager.isResettingICloudData)
+                            .disabled(syncManager.isSyncingWithCloud || syncManager.isResettingICloudData || syncManager.isRepairingICloudData)
                         }
                     }
                 } else {
@@ -145,7 +156,7 @@ extension GeneralSettingsView {
                             }
                             .buttonStyle(.bordered)
                             .controlSize(.small)
-                            .disabled(syncManager.isSyncingWithCloud || syncManager.isResettingICloudData)
+                            .disabled(syncManager.isSyncingWithCloud || syncManager.isResettingICloudData || syncManager.isRepairingICloudData)
                         }
                         
                         Button("Reset iCloud Data…", role: .destructive) {
@@ -153,16 +164,16 @@ extension GeneralSettingsView {
                         }
                         .buttonStyle(.bordered)
                         .controlSize(.small)
-                        .disabled(syncManager.isSyncingWithCloud || syncManager.isResettingICloudData)
+                        .disabled(syncManager.isSyncingWithCloud || syncManager.isResettingICloudData || syncManager.isRepairingICloudData)
                     }
                 }
                 
-                if syncManager.isResettingICloudData {
+                if syncManager.isResettingICloudData || syncManager.isRepairingICloudData {
                     HStack(spacing: 8) {
                         ProgressView()
                             .controlSize(.small)
                             .frame(width: 14, height: 14)
-                        Text(syncManager.resetStatusMessage ?? "Resetting iCloud data...")
+                        Text(syncManager.resetStatusMessage ?? (syncManager.isRepairingICloudData ? "Repairing iCloud sync..." : "Resetting iCloud data..."))
                             .font(.caption2)
                             .foregroundStyle(.secondary)
                     }

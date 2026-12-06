@@ -63,26 +63,35 @@ extension GeneralSettingsView {
                             .font(.footnote)
                             .foregroundStyle(.orange)
                         
+                        if syncManager.hasCorruptedCloudRelationshipError {
+                            Button("Repair iCloud Sync") {
+                                Task {
+                                    await syncManager.repairCorruptedCloudKitRelationships()
+                                }
+                            }
+                            .disabled(syncManager.isSyncingWithCloud || syncManager.isResettingICloudData || syncManager.isRepairingICloudData)
+                        }
+                        
                         Button("Retry Sync") {
                             syncManager.retrySync()
                         }
-                        .disabled(syncManager.isSyncingWithCloud || syncManager.isResettingICloudData)
+                        .disabled(syncManager.isSyncingWithCloud || syncManager.isResettingICloudData || syncManager.isRepairingICloudData)
                     } else if syncManager.isICloudSyncEnabled {
                         Button("Sync Now") {
                             syncManager.retrySync()
                         }
-                        .disabled(syncManager.isSyncingWithCloud || syncManager.isResettingICloudData)
+                        .disabled(syncManager.isSyncingWithCloud || syncManager.isResettingICloudData || syncManager.isRepairingICloudData)
                     }
                     
                     Button("Reset iCloud Data…", role: .destructive) {
                         isShowingResetICloudAlert = true
                     }
-                    .disabled(syncManager.isSyncingWithCloud || syncManager.isResettingICloudData)
+                    .disabled(syncManager.isSyncingWithCloud || syncManager.isResettingICloudData || syncManager.isRepairingICloudData)
                     
-                    if syncManager.isResettingICloudData {
+                    if syncManager.isResettingICloudData || syncManager.isRepairingICloudData {
                         HStack(spacing: 8) {
                             ProgressView()
-                            Text(syncManager.resetStatusMessage ?? "Resetting iCloud data...")
+                            Text(syncManager.resetStatusMessage ?? (syncManager.isRepairingICloudData ? "Repairing iCloud sync..." : "Resetting iCloud data..."))
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }

@@ -107,6 +107,9 @@ extension CloudSyncManager {
                         lastSuccessfulSyncDate = endDate
                     }
                 }
+                if hasCorruptedCloudRelationshipError {
+                    hasCorruptedCloudRelationshipError = false
+                }
                 if syncStatusError != nil {
                     syncStatusError = nil
                 }
@@ -116,18 +119,10 @@ extension CloudSyncManager {
                 scheduleRemoteChangeHandling()
             }
         } else if requiresMirrorRebuild {
-            if !hasAttemptedMirrorRebuildInSession && !isRebuildingCloudMirrorStore {
-                #if DEBUG
-                print("[CloudSyncManager] Detected corrupted local CloudKit mirror metadata (134421); rebuilding local mirror cache while preserving data...")
-                #endif
-                Task { @MainActor [weak self] in
-                    await self?.rebuildCorruptedCloudMirrorStore()
-                }
-            } else if !isRebuildingCloudMirrorStore {
-                let message = "iCloud sync metadata conflict in remote zone. Open Settings -> iCloud Sync -> Reset iCloud Data (Keep Capsules Locally) to repair sync."
-                if syncStatusError != message {
-                    syncStatusError = message
-                }
+            hasCorruptedCloudRelationshipError = true
+            let message = "iCloud sync hit a corrupted group link in iCloud (error 134421). Click \"Repair iCloud Sync\" below to fix it without losing your capsules."
+            if syncStatusError != message {
+                syncStatusError = message
             }
         } else if let errorMessage {
             if syncStatusError != errorMessage {

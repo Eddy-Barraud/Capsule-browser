@@ -342,9 +342,9 @@
     "semantic_hash": ""
   },
   "Tests/main.swift": {
-    "mtime": 1796499326.0121288,
-    "seen": 1796501194.2688088,
-    "ast_hash": "c36812e5ad7a2e366bf5456e763da65f",
+    "mtime": 1796517106.779985,
+    "seen": 1796550518.50994,
+    "ast_hash": "e750e7079a6485ebcb9c80e9efc6b9da",
     "semantic_hash": ""
   },
   "icons/app_icon.icon/icon.json": {
@@ -438,9 +438,9 @@
     "semantic_hash": ""
   },
   "isowebapps/Services/CloudSync/CloudSyncManager+Events.swift": {
-    "mtime": 1796499311.1486094,
-    "seen": 1796501194.269313,
-    "ast_hash": "7e060929d8299590e5d4cbc62f382b8a",
+    "mtime": 1796517094.3045957,
+    "seen": 1796550518.51055,
+    "ast_hash": "0f5e8d6a6d38a1fcd5f10e391e712a15",
     "semantic_hash": ""
   },
   "isowebapps/Services/CloudSync/CloudSyncManager+Merge.swift": {
@@ -456,9 +456,9 @@
     "semantic_hash": ""
   },
   "isowebapps/Services/CloudSync/CloudSyncManager.swift": {
-    "mtime": 1796499311.1224585,
-    "seen": 1796501194.2693472,
-    "ast_hash": "3bdbc11841de0c71a2315e228d825a48",
+    "mtime": 1796517094.2789996,
+    "seen": 1796550518.510617,
+    "ast_hash": "b95b1cdeef297160b6b25b6727f3cede",
     "semantic_hash": ""
   },
   "isowebapps/Services/CloudSync/CloudSyncModels.swift": {
@@ -798,15 +798,15 @@
     "semantic_hash": ""
   },
   "isowebapps/Views/Settings/GeneralSettingsView+MacOS.swift": {
-    "mtime": 1795965655.8964198,
-    "seen": 1795966074.8623931,
-    "ast_hash": "5663ac5f6e64d06833883dc131d439ac",
+    "mtime": 1796517094.3252597,
+    "seen": 1796550518.512535,
+    "ast_hash": "61a52651474c6493693779aed183bf4c",
     "semantic_hash": ""
   },
   "isowebapps/Views/Settings/GeneralSettingsView+iOS.swift": {
-    "mtime": 1795869117.3036575,
-    "seen": 1795966074.862394,
-    "ast_hash": "78430a20ebd6726e2fd6f0f97883e9b9",
+    "mtime": 1796517094.3505292,
+    "seen": 1796550518.512536,
+    "ast_hash": "2d81dccc810ea0be038b7dbc4b9c2e0b",
     "semantic_hash": ""
   },
   "isowebapps/Views/Settings/GeneralSettingsView.swift": {

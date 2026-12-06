@@ -923,6 +923,44 @@ func testCloudSyncMergeAndConflictDetection() {
         assert(IconImageCache.needsIconSanitization(convertedPNG) == false, "Normalized PNG iconData must pass ImageIO validation cleanly")
     }
     assert(corruptApp.iconData == nil, "Undecodable corrupt HTML iconData must be cleared to nil")
+
+    // Test 8: Corrupted remote CloudKit relationship record detection & repair
+    let zoneID = CKRecordZone.ID(zoneName: "com.apple.coredata.cloudkit.zone", ownerName: CKCurrentUserDefaultName)
+    let validGroupRecord = CKRecord(recordType: "CD_WebAppGroup", recordID: CKRecord.ID(recordName: "group-1", zoneID: zoneID))
+    validGroupRecord["CD_entityName"] = "WebAppGroup" as CKRecordValue
+
+    let validItemRecord = CKRecord(recordType: "CD_WebAppItem", recordID: CKRecord.ID(recordName: "item-valid", zoneID: zoneID))
+    validItemRecord["CD_entityName"] = "WebAppItem" as CKRecordValue
+    validItemRecord["CD_group"] = "group-1" as CKRecordValue
+
+    let pointedToItemRecord = CKRecord(recordType: "CD_WebAppItem", recordID: CKRecord.ID(recordName: "item-target", zoneID: zoneID))
+    pointedToItemRecord["CD_entityName"] = "WebAppItem" as CKRecordValue
+
+    let itemPointingToItem = CKRecord(recordType: "CD_WebAppItem", recordID: CKRecord.ID(recordName: "item-bad-ref", zoneID: zoneID))
+    itemPointingToItem["CD_entityName"] = "WebAppItem" as CKRecordValue
+    itemPointingToItem["CD_group"] = "item-target" as CKRecordValue
+
+    let itemDanglingRef = CKRecord(recordType: "CD_WebAppItem", recordID: CKRecord.ID(recordName: "item-dangling-ref", zoneID: zoneID))
+    itemDanglingRef["CD_entityName"] = "WebAppItem" as CKRecordValue
+    itemDanglingRef["CD_group"] = "missing-group" as CKRecordValue
+
+    let mismatchedEntityRecord = CKRecord(recordType: "CD_WebAppItem", recordID: CKRecord.ID(recordName: "mismatched-1", zoneID: zoneID))
+    mismatchedEntityRecord["CD_entityName"] = "WebAppGroup" as CKRecordValue
+
+    let repairs = CloudSyncManager.findCorruptedCloudKitRecordRepairs(records: [
+        validGroupRecord,
+        validItemRecord,
+        pointedToItemRecord,
+        itemPointingToItem,
+        itemDanglingRef,
+        mismatchedEntityRecord
+    ])
+    let savedNames = Set(repairs.recordsToSave.map(\.recordID.recordName))
+    let deletedNames = Set(repairs.recordIDsToDelete.map(\.recordName))
+    assert(savedNames == ["item-bad-ref", "item-dangling-ref"], "Items pointing CD_group to non-group or missing group must be repaired: \(savedNames)")
+    assert(itemPointingToItem["CD_group"] == nil && itemDanglingRef["CD_group"] == nil, "Invalid CD_group fields must be cleared to nil")
+    assert(validItemRecord["CD_group"] as? String == "group-1", "Valid CD_group reference must be preserved")
+    assert(deletedNames == ["mismatched-1"], "Type-mismatched CloudKit records must be queued for deletion: \(deletedNames)")
     
     print("✓ testCloudSyncMergeAndConflictDetection passed!")
 }
