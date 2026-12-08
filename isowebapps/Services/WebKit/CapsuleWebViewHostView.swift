@@ -131,7 +131,12 @@ final class CapsuleWebViewStackController {
 
         bindNavigationStateCallbacks()
         WebKitMemoryManager.shared.register(stackController: self)
-        syncNavigationFlags(from: webView)
+        DispatchQueue.main.async { [weak self] in
+            MainActor.assumeIsolated {
+                guard let self, !self.isTornDown else { return }
+                self.syncNavigationFlags()
+            }
+        }
     }
 
     func updateDynamicCallbacks(
@@ -544,9 +549,17 @@ final class CapsuleWebViewStackController {
         let wv = webView ?? activeEntry?.webView
         let wvCanGoBack = wv?.canGoBack ?? false
         let wvCanGoForward = wv?.canGoForward ?? false
-        navigationState.activeWebViewCanGoBack = wvCanGoBack
-        navigationState.canGoBack = wvCanGoBack || hasBackEntries
-        navigationState.canGoForward = wvCanGoForward || hasForwardEntries
+        let nextCanGoBack = wvCanGoBack || hasBackEntries
+        let nextCanGoForward = wvCanGoForward || hasForwardEntries
+        if navigationState.activeWebViewCanGoBack != wvCanGoBack {
+            navigationState.activeWebViewCanGoBack = wvCanGoBack
+        }
+        if navigationState.canGoBack != nextCanGoBack {
+            navigationState.canGoBack = nextCanGoBack
+        }
+        if navigationState.canGoForward != nextCanGoForward {
+            navigationState.canGoForward = nextCanGoForward
+        }
     }
 
     private func bindNavigationStateCallbacks() {
