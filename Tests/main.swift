@@ -3923,12 +3923,14 @@ func testHomeCardCollapseAndBentoRibbons() {
 func testNavigationBackwardCacheStackAndPolicy() throws {
     print("Running testNavigationBackwardCacheStackAndPolicy...")
 
-    // 1. URL fragment comparison
+    // 1. Native BFCache policy invariants & URL helpers
+    assert(NavigationBackCachePolicy.usesNativeBFCacheOnly == true)
+    assert(NavigationBackCachePolicy.maxCachedWebViewsPerCapsule == 1)
+
     let feedURL = URL(string: "https://www.reddit.com/r/swift")!
     let feedFragURL = URL(string: "https://www.reddit.com/r/swift#comments")!
     let postURL1 = URL(string: "https://www.reddit.com/r/swift/comments/abc123")!
-    let postURL2 = URL(string: "https://www.reddit.com/r/swift/comments/def456")!
-    let postURL3 = URL(string: "https://www.reddit.com/r/swift/comments/ghi789")!
+    let youtubeURL = URL(string: "https://www.youtube.com/watch?v=dQw4w9WgXcQ")!
 
     assert(NavigationBackCachePolicy.isSameURLIgnoringFragment(feedURL, feedFragURL))
     assert(NavigationBackCachePolicy.isSameURLIgnoringFragment(
@@ -3936,117 +3938,19 @@ func testNavigationBackwardCacheStackAndPolicy() throws {
         URL(string: "https://www.youtube.com/")!
     ))
     assert(!NavigationBackCachePolicy.isSameURLIgnoringFragment(feedURL, postURL1))
-
-    // 2. Link stacking policy matrix
-    assert(NavigationBackCachePolicy.shouldStackLinkNavigation(
-        isMainFrame: true,
-        navigationType: .linkActivated,
-        httpMethod: "GET",
-        hasHTTPBody: false,
-        shouldPerformDownload: false,
-        hasCommittedCurrentPage: true,
-        currentURL: feedURL,
-        targetURL: postURL1,
-        opensInReaderMode: false
-    ))
-    assert(!NavigationBackCachePolicy.shouldStackLinkNavigation(
-        isMainFrame: true,
-        navigationType: .linkActivated,
-        httpMethod: "GET",
-        hasHTTPBody: false,
-        shouldPerformDownload: false,
-        hasCommittedCurrentPage: true,
-        currentURL: feedURL,
-        targetURL: feedFragURL,
-        opensInReaderMode: false
-    ), "Same-page fragment link must not stack")
-    for nonLinkType in [WKNavigationType.formSubmitted, .formResubmitted, .backForward, .reload, .other] {
-        assert(!NavigationBackCachePolicy.shouldStackLinkNavigation(
-            isMainFrame: true,
-            navigationType: nonLinkType,
-            httpMethod: "GET",
-            hasHTTPBody: false,
-            shouldPerformDownload: false,
-            hasCommittedCurrentPage: true,
-            currentURL: feedURL,
-            targetURL: postURL1,
-            opensInReaderMode: false
-        ), "Non-linkActivated type \(nonLinkType.rawValue) must not stack")
-    }
-    assert(!NavigationBackCachePolicy.shouldStackLinkNavigation(
-        isMainFrame: true,
-        navigationType: .linkActivated,
-        httpMethod: "POST",
-        hasHTTPBody: false,
-        shouldPerformDownload: false,
-        hasCommittedCurrentPage: true,
-        currentURL: feedURL,
-        targetURL: postURL1,
-        opensInReaderMode: false
-    ))
-    assert(!NavigationBackCachePolicy.shouldStackLinkNavigation(
-        isMainFrame: true,
-        navigationType: .linkActivated,
-        httpMethod: "GET",
-        hasHTTPBody: false,
-        shouldPerformDownload: true,
-        hasCommittedCurrentPage: true,
-        currentURL: feedURL,
-        targetURL: postURL1,
-        opensInReaderMode: false
-    ))
-    assert(!NavigationBackCachePolicy.shouldStackLinkNavigation(
-        isMainFrame: true,
-        navigationType: .linkActivated,
-        httpMethod: "GET",
-        hasHTTPBody: false,
-        shouldPerformDownload: false,
-        hasCommittedCurrentPage: true,
-        currentURL: feedURL,
-        targetURL: postURL1,
-        opensInReaderMode: true
-    ))
-    assert(!NavigationBackCachePolicy.shouldStackLinkNavigation(
-        isMainFrame: true,
-        navigationType: .linkActivated,
-        httpMethod: "GET",
-        hasHTTPBody: false,
-        shouldPerformDownload: false,
-        hasCommittedCurrentPage: true,
-        currentURL: feedURL,
-        targetURL: postURL1,
-        opensInReaderMode: false,
-        isCommandClick: true
-    ))
-    assert(!NavigationBackCachePolicy.shouldStackLinkNavigation(
-        isMainFrame: false,
-        navigationType: .linkActivated,
-        httpMethod: "GET",
-        hasHTTPBody: false,
-        shouldPerformDownload: false,
-        hasCommittedCurrentPage: true,
-        currentURL: feedURL,
-        targetURL: postURL1,
-        opensInReaderMode: false
-    ))
-    assert(NavigationBackCachePolicy.shouldStackProgrammaticLoad(
-        hasCommittedCurrentPage: true,
-        currentURL: feedURL,
-        targetURL: postURL1
-    ))
-    assert(!NavigationBackCachePolicy.shouldStackProgrammaticLoad(
-        hasCommittedCurrentPage: false,
-        currentURL: feedURL,
-        targetURL: postURL1
-    ))
+    assert(NavigationBackCachePolicy.isWebURL(feedURL))
+    assert(!NavigationBackCachePolicy.isWebURL(URL(string: "file:///tmp/test.html")))
+    assert(NavigationBackCachePolicy.navigationTypeDescription(.linkActivated) == "linkActivated")
+    assert(NavigationBackCachePolicy.navigationTypeDescription(.backForward) == "backForward")
+    assert(NavigationBackCachePolicy.navigationTypeDescription(.other) == "other")
 
     #if os(macOS)
-    // 3. CapsuleWebViewStackController live WKWebView park/restore/evict/teardown
+    // 2. Single-WKWebView host controller preserves native WebKit BFCache, uBlock & YouTube ad-free switching
     let schema = Schema([WebAppItem.self, WebAppGroup.self, SavedURLEntry.self])
     let modelConfig = ModelConfiguration(isStoredInMemoryOnly: true)
     let container = try ModelContainer(for: schema, configurations: [modelConfig])
     let context = ModelContext(container)
-    let appItem = WebAppItem(name: "Reddit Feed", urlString: feedURL.absoluteString, isUBlockEnabled: false)
+    let appItem = WebAppItem(name: "Reddit Feed", urlString: feedURL.absoluteString, isUBlockEnabled: true)
     context.insert(appItem)
     let navState = WebViewNavigationState()
     let dataStore = WKWebsiteDataStore.nonPersistent()
@@ -4057,8 +3961,7 @@ func testNavigationBackwardCacheStackAndPolicy() throws {
         navigationState: navState,
         modelContext: context,
         capsuleUserAgent: ua,
-        sharedDataStore: dataStore,
-        maxBackCacheDepth: 2
+        sharedDataStore: dataStore
     )
     let hostView = CapsuleWebViewHostView(stackController: stack)
     _ = hostView
@@ -4074,7 +3977,7 @@ func testNavigationBackwardCacheStackAndPolicy() throws {
         dataStore: dataStore,
         coordinator: rootCoordinator,
         capsuleUserAgent: ua,
-        initialProtectionMode: .none,
+        initialProtectionMode: .uBlock,
         initialTargetURL: feedURL
     )
     let rootWV = rootCreated.webView
@@ -4082,60 +3985,35 @@ func testNavigationBackwardCacheStackAndPolicy() throws {
     stack.installInitialEntry(webView: rootWV, coordinator: rootCoordinator, token: UUID())
 
     assert(stack.activeWebView === rootWV)
-    assert(!stack.hasBackEntries)
+    assert(stack.totalLiveWebViewCount == 1)
+    assert((rootWV.configuration.preferences.value(forKey: "usesPageCache") as? Bool) == true, "Native WebKit PageCache/BFCache must be enabled")
+    assert(rootWV.allowsBackForwardNavigationGestures == true, "Native back/forward swipe gestures must be enabled")
     assert(!navState.canGoBack)
+    assert(!navState.canGoForward)
 
-    // Push post 1 -> parks rootWV
-    stack.pushNavigation(request: URLRequest(url: postURL1))
-    let wv1 = stack.activeWebView!
-    assert(wv1 !== rootWV)
-    assert(rootWV.isHidden == true)
-    assert(wv1.isHidden == false)
-    assert(rootCoordinator.isActiveInStack == false)
-    assert(stack.activeEntry?.coordinator.isActiveInStack == true)
-    assert(stack.backStack.count == 1)
-    assert(navState.canGoBack == true)
-    assert(navState.activeWebViewCanGoBack == false)
+    // Loading another URL keeps the exact same single WKWebView instance
+    stack.loadURL(postURL1)
+    assert(stack.activeWebView === rootWV, "loadURL must stay on the single WKWebView instance")
+    assert(stack.totalLiveWebViewCount == 1)
+    assert(rootWV.customUserAgent == ua)
 
-    // Back -> restores exact rootWV instance
+    // Navigating to YouTube switches UA & ad-free protection cleanly without spawning secondary WebViews
+    stack.loadURL(youtubeURL)
+    assert(stack.activeWebView === rootWV, "YouTube navigation must reuse the same single WKWebView")
+    assert((rootWV.customUserAgent ?? "").isEmpty, "YouTube must use native WebKit UA for ad-free playback")
+    assert(rootCoordinator.activeProtectionMode == .youTubeAdFree || !YouTubeContentBlocker.shared.isLoaded)
+
+    // Process termination handler executes cleanly on active WebView
+    rootCoordinator.webViewWebContentProcessDidTerminate(rootWV)
+
+    // Safe no-ops when no back/forward history exists
     stack.goBack()
-    assert(stack.activeWebView === rootWV, "goBack must restore exact parked WKWebView instance")
-    assert(rootWV.isHidden == false)
-    assert(wv1.isHidden == true)
-    assert(rootCoordinator.isActiveInStack == true)
-    assert(stack.forwardStack.count == 1)
-    assert(navState.canGoForward == true)
-
-    // Forward -> restores exact wv1 instance
     stack.goForward()
-    assert(stack.activeWebView === wv1, "goForward must restore exact parked forward WKWebView")
-    assert(wv1.isHidden == false)
-    assert(rootWV.isHidden == true)
-    assert(stack.forwardStack.isEmpty)
+    assert(stack.activeWebView === rootWV)
 
-    // Push post 2 and post 3 to exceed maxBackCacheDepth (2) -> rootWV must be evicted & torn down
-    stack.pushNavigation(request: URLRequest(url: postURL2))
-    let wv2 = stack.activeWebView!
-    stack.pushNavigation(request: URLRequest(url: postURL3))
-    let wv3 = stack.activeWebView!
-    assert(wv3 !== wv2)
-    assert(stack.backStack.count == 2, "Back stack must stay bounded by maxBackCacheDepth=2")
-    assert(WebKitMemoryManager.shared.isTornDown(rootWV), "Evicted oldest WKWebView must be torn down")
-    assert(!WebKitMemoryManager.shared.isTornDown(wv1))
-    assert(!WebKitMemoryManager.shared.isTornDown(wv2))
-    assert(!WebKitMemoryManager.shared.isTornDown(wv3))
-
-    // Evict parked entries (simulating memory warning / deep sleep)
-    stack.evictParkedEntriesPreservingURLs()
-    assert(stack.backStack.isEmpty)
-    assert(stack.forwardStack.isEmpty)
-    assert(WebKitMemoryManager.shared.isTornDown(wv1))
-    assert(WebKitMemoryManager.shared.isTornDown(wv2))
-    assert(!WebKitMemoryManager.shared.isTornDown(wv3))
-
-    // Teardown all cleans up remaining active entry
+    // Teardown cleans up single active entry
     stack.teardownAll()
-    assert(WebKitMemoryManager.shared.isTornDown(wv3))
+    assert(WebKitMemoryManager.shared.isTornDown(rootWV))
     assert(stack.totalLiveWebViewCount == 0)
     #endif
 
@@ -4146,9 +4024,9 @@ func testNavigationBackwardCacheStackAndPolicy() throws {
 func testMemoryGrowthCleanupAndSoftSleepEviction() throws {
     print("Running testMemoryGrowthCleanupAndSoftSleepEviction...")
     #if os(macOS)
-    assert(NavigationBackCachePolicy.macOSMaxBackCacheDepth == 2, "macOS back-cache depth must be capped at 2")
+    assert(NavigationBackCachePolicy.maxCachedWebViewsPerCapsule == 1, "Single-WebView capsule limit must be 1")
 
-    // 1. Soft sleep must immediately evict parked back/forward WKWebViews while keeping active WKWebView alive
+    // 1. Soft sleep preserves active single WKWebView while cleaning up cleanly on close
     let schema = Schema([WebAppItem.self, WebAppGroup.self, SavedURLEntry.self])
     let modelConfig = ModelConfiguration(isStoredInMemoryOnly: true)
     let container = try ModelContainer(for: schema, configurations: [modelConfig])
@@ -4177,8 +4055,7 @@ func testMemoryGrowthCleanupAndSoftSleepEviction() throws {
             navigationState: navState,
             modelContext: context,
             capsuleUserAgent: ua,
-            sharedDataStore: dataStore,
-            maxBackCacheDepth: NavigationBackCachePolicy.macOSMaxBackCacheDepth
+            sharedDataStore: dataStore
         )
         let hostView = CapsuleWebViewHostView(stackController: stack)
         _ = hostView
@@ -4199,10 +4076,7 @@ func testMemoryGrowthCleanupAndSoftSleepEviction() throws {
         ).webView
         rootCoordinator.setup(webView: rootWV)
         stack.installInitialEntry(webView: rootWV, coordinator: rootCoordinator, token: UUID())
-
-        stack.pushNavigation(request: URLRequest(url: URL(string: "https://www.reddit.com/r/swift")!))
         let activeWV = stack.activeWebView!
-        assert(stack.backStack.count == 1)
 
         let window = NSWindow(
             contentRect: NSRect(x: 120, y: 120, width: 640, height: 480),
@@ -4219,9 +4093,6 @@ func testMemoryGrowthCleanupAndSoftSleepEviction() throws {
         controller.capsuleName = appItem.name
         controller.evaluationDebounceDelay = 0.01
         controller.sleepDelay = 0.5
-        controller.onEnterSoftSleep = {
-            stack.evictParkedEntriesPreservingURLs()
-        }
         controller.snapshotTransformForTesting = { s in
             CapsuleWindowSleepSnapshot(
                 sleepingTabsEnabled: s.sleepingTabsEnabled,
@@ -4244,8 +4115,6 @@ func testMemoryGrowthCleanupAndSoftSleepEviction() throws {
         controller.scheduleSleepWakeEvaluation(delay: 0.01)
         RunLoop.main.run(until: Date().addingTimeInterval(0.06))
         assert(controller.sleepState == .softSleeping, "Expected capsule to enter softSleeping on hide")
-        assert(stack.backStack.isEmpty, "Soft sleep must evict parked back-cache WebViews")
-        assert(WebKitMemoryManager.shared.isTornDown(rootWV), "Evicted parked WebView must be torn down on soft sleep")
         assert(!WebKitMemoryManager.shared.isTornDown(activeWV), "Active WebView must remain alive during soft sleep")
 
         controller.handleClose()
@@ -4256,8 +4125,7 @@ func testMemoryGrowthCleanupAndSoftSleepEviction() throws {
     }
 
     // 2. Multi-cycle open/navigate/close/purge leaks zero WebViews or stack controllers
-    weak var weakLeakedWebView1: WKWebView?
-    weak var weakLeakedWebView2: WKWebView?
+    weak var weakLeakedWebView: WKWebView?
     weak var weakLeakedStack: CapsuleWebViewStackController?
 
     for cycle in 1...3 {
@@ -4273,8 +4141,7 @@ func testMemoryGrowthCleanupAndSoftSleepEviction() throws {
                 navigationState: navState,
                 modelContext: context,
                 capsuleUserAgent: ua,
-                sharedDataStore: dataStore,
-                maxBackCacheDepth: NavigationBackCachePolicy.macOSMaxBackCacheDepth
+                sharedDataStore: dataStore
             )
             weakLeakedStack = stack
             let coordinator = WebViewCoordinator(
@@ -4291,11 +4158,10 @@ func testMemoryGrowthCleanupAndSoftSleepEviction() throws {
                 initialProtectionMode: .none,
                 initialTargetURL: URL(string: "https://example.com/\(cycle)")
             ).webView
-            weakLeakedWebView1 = rootWV
+            weakLeakedWebView = rootWV
             coordinator.setup(webView: rootWV)
             stack.installInitialEntry(webView: rootWV, coordinator: coordinator, token: UUID())
-            stack.pushNavigation(request: URLRequest(url: URL(string: "https://example.com/\(cycle)/next")!))
-            weakLeakedWebView2 = stack.activeWebView
+            stack.loadURL(URL(string: "https://example.com/\(cycle)/next")!)
             stack.teardownAll()
         }
 
@@ -4313,8 +4179,7 @@ func testMemoryGrowthCleanupAndSoftSleepEviction() throws {
 
         assert(WebKitMemoryManager.shared.liveWebViewCount == 0, "Cycle \(cycle) must leave zero live WebViews")
         assert(weakLeakedStack == nil, "Cycle \(cycle) CapsuleWebViewStackController must deallocate cleanly")
-        assert(weakLeakedWebView1 == nil, "Cycle \(cycle) parked WKWebView must deallocate cleanly")
-        assert(weakLeakedWebView2 == nil, "Cycle \(cycle) active WKWebView must deallocate cleanly")
+        assert(weakLeakedWebView == nil, "Cycle \(cycle) WKWebView must deallocate cleanly")
     }
 
     BrowsingListsManager.shared.releaseInMemoryCaches()

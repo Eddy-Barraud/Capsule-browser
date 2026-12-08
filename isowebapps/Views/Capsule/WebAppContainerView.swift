@@ -356,11 +356,8 @@ struct WebAppContainerView: View {
             lifecycleController.canDeepSleepProvider = {
                 !isGeneratingSummary && readerTask == nil && !isAwaitingRobotCheckVerification
             }
-            lifecycleController.onEnterSoftSleep = {
-                navigationState.onEvictBackCache?()
-            }
+            lifecycleController.onEnterSoftSleep = {}
             lifecycleController.onBeforeDeepSleep = {
-                navigationState.onEvictBackCache?()
                 if !isReaderModeActive {
                     readerCache.removeAll()
                 }

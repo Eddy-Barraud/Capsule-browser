@@ -17,8 +17,6 @@ class IsolatedWKWebView: WKWebView {
     private(set) var isSleeping: Bool = false
     private(set) var isClosedOrDismantled: Bool = false
     var onSearchInNewEphemeralCapsule: ((URL) -> Void)?
-    var onSwipeBack: (() -> Void)?
-    var onSwipeForward: (() -> Void)?
     private var cachedContextMenuSelection: String?
     
     static func isSearchWebMenuItem(_ item: NSMenuItem) -> Bool {
@@ -68,17 +66,13 @@ class IsolatedWKWebView: WKWebView {
     }
 
     override func swipe(with event: NSEvent) {
+        #if DEBUG
         if event.deltaX > 0 {
-            if !canGoBack, let onSwipeBack {
-                onSwipeBack()
-                return
-            }
+            print("[NavBackCache] Native trackpad swipe BACK for '\(capsuleName)' (canGoBack=\(canGoBack), target=\(backForwardList.backItem?.url.absoluteString ?? "none"), current=\(self.url?.absoluteString ?? "nil"))")
         } else if event.deltaX < 0 {
-            if !canGoForward, let onSwipeForward {
-                onSwipeForward()
-                return
-            }
+            print("[NavBackCache] Native trackpad swipe FORWARD for '\(capsuleName)' (canGoForward=\(canGoForward), target=\(backForwardList.forwardItem?.url.absoluteString ?? "none"), current=\(self.url?.absoluteString ?? "nil"))")
         }
+        #endif
         super.swipe(with: event)
     }
     
@@ -216,8 +210,6 @@ class IsolatedWKWebView: WKWebView {
     func cleanup() {
         isClosedOrDismantled = true
         onSearchInNewEphemeralCapsule = nil
-        onSwipeBack = nil
-        onSwipeForward = nil
         cachedContextMenuSelection = nil
     }
     

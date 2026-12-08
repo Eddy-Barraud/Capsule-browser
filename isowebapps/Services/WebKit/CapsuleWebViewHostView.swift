@@ -3,9 +3,8 @@
 //  isowebapps
 //
 //  Description:
-//  Hosts a stack of live `WKWebView` instances per capsule so cross-document navigations
-//  from dynamic feeds (YouTube, LinkedIn, Reddit) park the previous live page instead of
-//  evicting it via WebKit's BFCache, restoring exact DOM/scroll/JS state on back navigation.
+//  Hosts the capsule's single live `WKWebView` using WebKit's native Back-Forward Cache
+//  (BFCache / PageCache) and SPA history directly, matching Safari's browser model.
 //
 
 import Foundation
@@ -78,8 +77,6 @@ final class CapsuleWebViewStackController {
     let modelContext: ModelContext
     let capsuleUserAgent: String
     let sharedDataStore: WKWebsiteDataStore
-    let maxBackCacheDepth: Int
-    let maxForwardCacheDepth: Int = NavigationBackCachePolicy.maxForwardCacheDepth
 
     #if os(macOS)
     weak var lifecycleController: CapsuleLifecycleController?
@@ -89,33 +86,23 @@ final class CapsuleWebViewStackController {
 
     weak var hostView: CapsuleWebViewHostView?
     private(set) var activeEntry: Entry?
-    private(set) var backStack: [Entry] = []
-    private(set) var forwardStack: [Entry] = []
-    private(set) var evictedBackURLs: [URL] = []
-    private var deferredDownloadEntries: [Entry] = []
     private var isTornDown: Bool = false
 
     var activeWebView: WKWebView? { activeEntry?.webView }
-    var hasBackEntries: Bool { !backStack.isEmpty || !evictedBackURLs.isEmpty }
-    var hasForwardEntries: Bool { !forwardStack.isEmpty }
-    var totalLiveWebViewCount: Int {
-        (activeEntry == nil ? 0 : 1) + backStack.count + forwardStack.count + deferredDownloadEntries.count
-    }
+    var totalLiveWebViewCount: Int { activeEntry == nil ? 0 : 1 }
 
     init(
         appItem: WebAppItem,
         navigationState: WebViewNavigationState,
         modelContext: ModelContext,
         capsuleUserAgent: String,
-        sharedDataStore: WKWebsiteDataStore,
-        maxBackCacheDepth: Int = NavigationBackCachePolicy.defaultMaxBackCacheDepth
+        sharedDataStore: WKWebsiteDataStore
     ) {
         self.appItem = appItem
         self.navigationState = navigationState
         self.modelContext = modelContext
         self.capsuleUserAgent = capsuleUserAgent
         self.sharedDataStore = sharedDataStore
-        self.maxBackCacheDepth = max(0, maxBackCacheDepth)
     }
 
     func installInitialEntry(webView: WKWebView, coordinator: WebViewCoordinator, token: UUID) {
@@ -147,103 +134,63 @@ final class CapsuleWebViewStackController {
         #if os(macOS)
         self.onSearchInNewEphemeralCapsule = onSearchInNewEphemeralCapsule
         #endif
-        let allEntries = ([activeEntry].compactMap { $0 }) + backStack + forwardStack
-        for entry in allEntries {
-            entry.coordinator.onOpenNewWindowOrTab = onOpenNewWindowOrTab
-            #if os(macOS)
-            if let isolatedWV = entry.webView as? IsolatedWKWebView {
-                isolatedWV.onSearchInNewEphemeralCapsule = onSearchInNewEphemeralCapsule
-            }
-            #endif
+        guard let entry = activeEntry else { return }
+        entry.coordinator.onOpenNewWindowOrTab = onOpenNewWindowOrTab
+        #if os(macOS)
+        if let isolatedWV = entry.webView as? IsolatedWKWebView {
+            isolatedWV.onSearchInNewEphemeralCapsule = onSearchInNewEphemeralCapsule
         }
-    }
-
-    func pushNavigation(request: URLRequest) {
-        guard !isTornDown, let targetURL = request.url else { return }
-        clearForwardStack()
-
-        if let current = activeEntry {
-            park(current)
-            appendToBackStack(current)
-        }
-
-        let (entry, needsUBlockLoad, needsYouTubeLoad) = createChildEntry(for: targetURL)
-        activeEntry = entry
-        activate(entry, makeFirstResponder: true, persistRestoredURL: false)
-        load(request: request, in: entry, needsUBlockLoad: needsUBlockLoad, needsYouTubeLoad: needsYouTubeLoad)
+        #endif
     }
 
     func goBack() {
-        guard !isTornDown else { return }
-        if let active = activeEntry, active.webView.canGoBack {
-            active.webView.goBack()
+        guard !isTornDown, let webView = activeEntry?.webView else {
+            #if DEBUG
+            print("[NavBackCache] goBack '\(appItem.name)' ignored: \(isTornDown ? "torn down" : "no active webView")")
+            #endif
             return
         }
-
-        if let previous = backStack.popLast() {
-            if let current = activeEntry {
-                park(current)
-                appendToForwardStack(current)
-            }
-            activeEntry = previous
-            activate(previous, makeFirstResponder: true, persistRestoredURL: true)
-            return
-        }
-
-        if let fallbackURL = evictedBackURLs.popLast() {
-            if let current = activeEntry {
-                park(current)
-                appendToForwardStack(current)
-            }
-            let (entry, needsUBlockLoad, needsYouTubeLoad) = createChildEntry(for: fallbackURL)
-            activeEntry = entry
-            activate(entry, makeFirstResponder: true, persistRestoredURL: false)
-            load(
-                request: URLRequest(url: fallbackURL),
-                in: entry,
-                needsUBlockLoad: needsUBlockLoad,
-                needsYouTubeLoad: needsYouTubeLoad
-            )
-        }
+        let backListCount = webView.backForwardList.backList.count
+        let forwardListCount = webView.backForwardList.forwardList.count
+        let targetURL = webView.backForwardList.backItem?.url.absoluteString ?? "none"
+        #if DEBUG
+        print("[NavBackCache] goBack '\(appItem.name)': activeURL=\(webView.url?.absoluteString ?? "nil"), canGoBack=\(webView.canGoBack), backList=\(backListCount), forwardList=\(forwardListCount), target=\(targetURL)")
+        #endif
+        guard webView.canGoBack else { return }
+        webView.goBack()
     }
 
     func goForward() {
-        guard !isTornDown else { return }
-        if let active = activeEntry, active.webView.canGoForward {
-            active.webView.goForward()
+        guard !isTornDown, let webView = activeEntry?.webView else {
+            #if DEBUG
+            print("[NavBackCache] goForward '\(appItem.name)' ignored: \(isTornDown ? "torn down" : "no active webView")")
+            #endif
             return
         }
-
-        if let next = forwardStack.popLast() {
-            if let current = activeEntry {
-                park(current)
-                appendToBackStack(current)
-            }
-            activeEntry = next
-            activate(next, makeFirstResponder: true, persistRestoredURL: true)
-        }
+        let backListCount = webView.backForwardList.backList.count
+        let forwardListCount = webView.backForwardList.forwardList.count
+        let targetURL = webView.backForwardList.forwardItem?.url.absoluteString ?? "none"
+        #if DEBUG
+        print("[NavBackCache] goForward '\(appItem.name)': activeURL=\(webView.url?.absoluteString ?? "nil"), canGoForward=\(webView.canGoForward), backList=\(backListCount), forwardList=\(forwardListCount), target=\(targetURL)")
+        #endif
+        guard webView.canGoForward else { return }
+        webView.goForward()
     }
 
     func loadURL(_ url: URL) {
-        guard !isTornDown else { return }
+        guard !isTornDown, let current = activeEntry else { return }
         navigationState.avkitHLSURL = nil
-        if let current = activeEntry,
-           NavigationBackCachePolicy.shouldStackProgrammaticLoad(
-               hasCommittedCurrentPage: current.coordinator.hasCommittedAnyPage,
-               currentURL: current.webView.url,
-               targetURL: url
-           ) {
-            pushNavigation(request: URLRequest(url: url))
-            return
-        }
-
-        clearForwardStack()
-        guard let current = activeEntry else { return }
+        #if DEBUG
+        print("[NavBackCache] loadURL '\(appItem.name)': \(current.webView.url?.absoluteString ?? "nil") -> \(url.absoluteString)")
+        #endif
         IsolatedWebViewRepresentable.updateUserAgent(
             for: current.webView,
             targetURL: url,
             capsuleUserAgent: capsuleUserAgent
         )
+        if YouTubeFreeSupport.isYouTubeURL(url) {
+            YouTubeFreeSupport.activateIOSPlaybackAudioSessionIfNeeded()
+        }
         let request = URLRequest(url: url)
         let ready = current.coordinator.ensureProtection(for: url, webView: current.webView) { [weak wv = current.webView] in
             wv?.load(request)
@@ -253,198 +200,32 @@ final class CapsuleWebViewStackController {
         }
     }
 
-    func clearForwardStack() {
-        guard !forwardStack.isEmpty else { return }
-        let entries = forwardStack
-        forwardStack.removeAll()
-        for entry in entries {
-            teardownChildEntry(entry, purgeMemoryCache: false)
-        }
-        syncNavigationFlags()
+    func handleWebContentProcessTermination(for webView: WKWebView) {
+        guard !isTornDown, activeEntry?.webView === webView else { return }
+        #if DEBUG
+        print("[NavBackCache] WebContent process terminated in '\(appItem.name)' (\(webView.url?.absoluteString ?? "nil")); reloading active page")
+        #endif
+        webView.reload()
     }
 
-    func restorePreviousIfUncommitted(for webView: WKWebView, keepAliveForDownload: Bool) {
-        guard !isTornDown,
-              let current = activeEntry,
-              current.webView === webView,
-              !current.coordinator.hasCommittedAnyPage,
-              let previous = backStack.popLast() else {
-            return
-        }
+    func evictParkedEntriesPreservingURLs() {}
 
-        if keepAliveForDownload {
-            current.coordinator.isActiveInStack = false
-            current.webView.isHidden = true
-            #if os(iOS)
-            current.webView.isUserInteractionEnabled = false
-            #endif
-            deferredDownloadEntries.append(current)
-        } else {
-            teardownChildEntry(current, purgeMemoryCache: false)
-        }
-
-        activeEntry = previous
-        activate(previous, makeFirstResponder: true, persistRestoredURL: false)
-    }
-
-    func evictParkedEntriesPreservingURLs() {
-        guard !isTornDown else { return }
-        for entry in backStack {
-            if let url = entry.webView.url, NavigationBackCachePolicy.isWebURL(url) {
-                appendEvictedBackURL(url)
-            }
-            teardownChildEntry(entry, purgeMemoryCache: false)
-        }
-        backStack.removeAll()
-
-        for entry in forwardStack {
-            teardownChildEntry(entry, purgeMemoryCache: false)
-        }
-        forwardStack.removeAll()
-
-        syncNavigationFlags()
-    }
-
-    func pruneFinishedDeferredDownloads() {
-        guard !isTornDown, !deferredDownloadEntries.isEmpty else { return }
-        var remaining: [Entry] = []
-        for entry in deferredDownloadEntries {
-            if CapsuleDownloadManager.shared.hasActiveDownload(for: entry.webView) {
-                remaining.append(entry)
-            } else {
-                teardownChildEntry(entry, purgeMemoryCache: false)
-            }
-        }
-        deferredDownloadEntries = remaining
-    }
+    func pruneFinishedDeferredDownloads() {}
 
     func applyUBlockToggle(isEnabled: Bool) {
         guard !isTornDown else { return }
         activeEntry?.coordinator.applyContentProtection(isEnabled: isEnabled, targetURL: nil, reload: true)
-        for entry in backStack + forwardStack {
-            entry.coordinator.applyContentProtection(isEnabled: isEnabled, targetURL: entry.webView.url, reload: false)
-        }
     }
 
     func teardownAll() {
         guard !isTornDown else { return }
         isTornDown = true
 
-        let parked = backStack + forwardStack + deferredDownloadEntries
-        backStack.removeAll()
-        forwardStack.removeAll()
-        deferredDownloadEntries.removeAll()
-        evictedBackURLs.removeAll()
-
-        for entry in parked {
-            teardownChildEntry(entry, purgeMemoryCache: false)
-        }
-
         if let active = activeEntry {
             activeEntry = nil
             navigationState.clearWebViewCallbacks(matching: active.token)
             active.coordinator.cleanup()
             WebKitMemoryManager.shared.teardownWebView(active.webView, purgeMemoryCache: true)
-        }
-    }
-
-    // MARK: - Private Stack Helpers
-
-    private func appendToBackStack(_ entry: Entry) {
-        backStack.append(entry)
-        while backStack.count > maxBackCacheDepth {
-            let oldest = backStack.removeFirst()
-            if let url = oldest.webView.url, NavigationBackCachePolicy.isWebURL(url) {
-                appendEvictedBackURL(url)
-            }
-            teardownChildEntry(oldest, purgeMemoryCache: false)
-        }
-    }
-
-    private func appendToForwardStack(_ entry: Entry) {
-        forwardStack.append(entry)
-        while forwardStack.count > maxForwardCacheDepth {
-            let oldest = forwardStack.removeFirst()
-            teardownChildEntry(oldest, purgeMemoryCache: false)
-        }
-    }
-
-    private func appendEvictedBackURL(_ url: URL) {
-        evictedBackURLs.append(url)
-        if evictedBackURLs.count > NavigationBackCachePolicy.maxEvictedBackURLs {
-            evictedBackURLs.removeFirst(evictedBackURLs.count - NavigationBackCachePolicy.maxEvictedBackURLs)
-        }
-    }
-
-    private func teardownChildEntry(_ entry: Entry, purgeMemoryCache: Bool) {
-        entry.coordinator.cleanupWithoutFlushing()
-        WebKitMemoryManager.shared.teardownWebView(entry.webView, purgeMemoryCache: purgeMemoryCache)
-    }
-
-    private func createChildEntry(for targetURL: URL?) -> (entry: Entry, needsUBlockLoad: Bool, needsYouTubeLoad: Bool) {
-        let initialProtectionMode = YouTubeFreeSupport.desiredProtectionMode(
-            isCapsuleProtectionEnabled: navigationState.isUBlockEnabled,
-            targetURL: targetURL,
-            fallbackURLString: appItem.urlString
-        )
-        let coordinator = WebViewCoordinator(
-            appItem: appItem,
-            navigationState: navigationState,
-            modelContext: modelContext,
-            capsuleUserAgent: capsuleUserAgent
-        )
-        coordinator.onOpenNewWindowOrTab = onOpenNewWindowOrTab
-        coordinator.stackController = self
-        coordinator.isActiveInStack = true
-        let token = UUID()
-        coordinator.webViewToken = token
-
-        #if os(macOS)
-        let searchHandler = onSearchInNewEphemeralCapsule
-        #else
-        let searchHandler: ((URL) -> Void)? = nil
-        #endif
-
-        let created = IsolatedWebViewRepresentable.makeConfiguredWebView(
-            appItem: appItem,
-            dataStore: sharedDataStore,
-            coordinator: coordinator,
-            capsuleUserAgent: capsuleUserAgent,
-            initialProtectionMode: initialProtectionMode,
-            initialTargetURL: targetURL,
-            onSearchInNewEphemeralCapsule: searchHandler,
-            onSwipeBack: { [weak self] in self?.goBack() },
-            onSwipeForward: { [weak self] in self?.goForward() }
-        )
-
-        coordinator.setup(webView: created.webView)
-        attachToHost(created.webView)
-        let entry = Entry(webView: created.webView, coordinator: coordinator, token: token)
-        return (entry, created.needsUBlockLoad, created.needsYouTubeLoad)
-    }
-
-    private func load(request: URLRequest, in entry: Entry, needsUBlockLoad: Bool, needsYouTubeLoad: Bool) {
-        guard needsUBlockLoad || needsYouTubeLoad else {
-            entry.webView.load(request)
-            return
-        }
-        let targetMode = entry.coordinator.activeProtectionMode
-        Task { @MainActor [weak webView = entry.webView, weak coordinator = entry.coordinator] in
-            if needsUBlockLoad {
-                await UBlockOriginExtensionManager.shared.prepare()
-                guard let webView, let coordinator, !WebKitMemoryManager.shared.isTornDown(webView) else { return }
-                if coordinator.navigationState.isUBlockEnabled {
-                    coordinator.applyProtectionMode(.uBlock, to: webView)
-                } else {
-                    coordinator.applyProtectionMode(.none, to: webView)
-                }
-            } else if needsYouTubeLoad {
-                await YouTubeContentBlocker.shared.prepare()
-                guard let webView, let coordinator, !WebKitMemoryManager.shared.isTornDown(webView) else { return }
-                coordinator.applyProtectionMode(targetMode, to: webView)
-            }
-            guard let webView, !WebKitMemoryManager.shared.isTornDown(webView) else { return }
-            webView.load(request)
         }
     }
 
@@ -461,104 +242,18 @@ final class CapsuleWebViewStackController {
         }
     }
 
-    private func park(_ entry: Entry) {
-        entry.coordinator.isActiveInStack = false
-        entry.webView.pauseAllMediaPlayback(completionHandler: nil)
-        #if os(macOS)
-        entry.webView.setAllMediaPlaybackSuspended(true)
-        #else
-        entry.webView.evaluateJavaScript(
-            "document.querySelectorAll('video,audio').forEach(function(m){try{m.pause();}catch(e){}});",
-            completionHandler: nil
-        )
-        entry.webView.isUserInteractionEnabled = false
-        #endif
-        entry.webView.isHidden = true
-    }
-
-    private func activate(_ entry: Entry, makeFirstResponder: Bool, persistRestoredURL: Bool) {
-        entry.coordinator.isActiveInStack = true
-        entry.coordinator.syncObservedURLCheckpoint(entry.webView.url)
-        entry.webView.isHidden = false
-        #if os(iOS)
-        entry.webView.isUserInteractionEnabled = true
-        #endif
-
-        if let hostView {
-            entry.webView.frame = hostView.bounds
-            #if os(macOS)
-            hostView.addSubview(entry.webView, positioned: .above, relativeTo: nil)
-            #else
-            if entry.webView.superview !== hostView {
-                hostView.addSubview(entry.webView)
-            }
-            hostView.bringSubviewToFront(entry.webView)
-            #endif
-        }
-
-        navigationState.activeWebViewToken = entry.token
-        navigationState.avkitHLSURL = nil
-
-        #if os(macOS)
-        if !navigationState.isReaderModeActive {
-            if (entry.webView as? IsolatedWKWebView)?.isSleeping != true {
-                entry.webView.setAllMediaPlaybackSuspended(false)
-            }
-        }
-        if let isolatedWV = entry.webView as? IsolatedWKWebView {
-            lifecycleController?.attachWebView(isolatedWV, coordinator: entry.coordinator)
-        }
-        if makeFirstResponder {
-            hostView?.window?.makeFirstResponder(entry.webView)
-        }
-        let shouldUpdateUIState = !navigationState.isReaderModeActive
-        navigationState.currentBackgroundWebViewURL = entry.webView.url
-        #else
-        let shouldUpdateUIState = true
-        #endif
-
-        if shouldUpdateUIState {
-            navigationState.isLoading = entry.webView.isLoading
-            navigationState.isProvisionalNavigation = entry.webView.isLoading && !entry.coordinator.hasCommittedAnyPage
-            navigationState.hasCommittedAnyLoad = entry.coordinator.hasCommittedAnyPage
-            if let liveURL = entry.webView.url?.absoluteString, !liveURL.isEmpty, liveURL != "about:blank" {
-                navigationState.currentURLString = liveURL
-            }
-            if let title = entry.webView.title, !title.isEmpty {
-                navigationState.currentTitle = title
-            }
-        }
-
-        syncNavigationFlags(from: entry.webView)
-
-        if persistRestoredURL,
-           appItem.modelContext != nil,
-           let liveURL = entry.webView.url?.absoluteString,
-           !liveURL.isEmpty,
-           liveURL != "about:blank" {
-            IsolatedCookieManager.shared.schedulePersistCookies(
-                for: appItem,
-                from: entry.webView.configuration.websiteDataStore.httpCookieStore,
-                context: modelContext,
-                lastOpenedURL: liveURL
-            )
-        }
-    }
-
     func syncNavigationFlags(from webView: WKWebView? = nil) {
         let wv = webView ?? activeEntry?.webView
         let wvCanGoBack = wv?.canGoBack ?? false
         let wvCanGoForward = wv?.canGoForward ?? false
-        let nextCanGoBack = wvCanGoBack || hasBackEntries
-        let nextCanGoForward = wvCanGoForward || hasForwardEntries
         if navigationState.activeWebViewCanGoBack != wvCanGoBack {
             navigationState.activeWebViewCanGoBack = wvCanGoBack
         }
-        if navigationState.canGoBack != nextCanGoBack {
-            navigationState.canGoBack = nextCanGoBack
+        if navigationState.canGoBack != wvCanGoBack {
+            navigationState.canGoBack = wvCanGoBack
         }
-        if navigationState.canGoForward != nextCanGoForward {
-            navigationState.canGoForward = nextCanGoForward
+        if navigationState.canGoForward != wvCanGoForward {
+            navigationState.canGoForward = wvCanGoForward
         }
     }
 
@@ -585,9 +280,6 @@ final class CapsuleWebViewStackController {
         }
         navigationState.onStopLoading = { [weak self] in
             self?.teardownAll()
-        }
-        navigationState.onEvictBackCache = { [weak self] in
-            self?.evictParkedEntriesPreservingURLs()
         }
         navigationState.onToggleUBlock = { [weak self] isEnabled in
             self?.applyUBlockToggle(isEnabled: isEnabled)

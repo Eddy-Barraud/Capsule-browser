@@ -342,9 +342,9 @@
     "semantic_hash": ""
   },
   "Tests/main.swift": {
-    "mtime": 1796555510.845527,
-    "seen": 1796555801.171242,
-    "ast_hash": "508ea0848bb7733370245b18c17b68ae",
+    "mtime": 1796768614.100819,
+    "seen": 1796768865.078641,
+    "ast_hash": "7eb7e655923bbe342e58f753ecac0812",
     "semantic_hash": ""
   },
   "icons/app_icon.icon/icon.json": {
@@ -558,15 +558,15 @@
     "semantic_hash": ""
   },
   "isowebapps/Services/WebKit/IsolatedWKWebView.swift": {
-    "mtime": 1796468715.7352536,
-    "seen": 1796469341.5497952,
-    "ast_hash": "7c3ee2d6b37ebcc7ef16d39f8b81d6bd",
+    "mtime": 1796766278.690914,
+    "seen": 1796768865.0798662,
+    "ast_hash": "9af0687b88886ee53e8786bae81bdc1b",
     "semantic_hash": ""
   },
   "isowebapps/Services/WebKit/IsolatedWebViewRepresentable.swift": {
-    "mtime": 1796468836.4918952,
-    "seen": 1796469341.5497952,
-    "ast_hash": "67a0a570bbe3eacfa5164a89739eb8bb",
+    "mtime": 1796766278.67365,
+    "seen": 1796768865.079867,
+    "ast_hash": "cd04e613b68c4fe9a0ae9866276e32fa",
     "semantic_hash": ""
   },
   "isowebapps/Services/WebKit/WebKitMemoryManager.swift": {
@@ -576,9 +576,9 @@
     "semantic_hash": ""
   },
   "isowebapps/Services/WebKit/WebViewCoordinator.swift": {
-    "mtime": 1796468799.8324835,
-    "seen": 1796469341.549799,
-    "ast_hash": "a1a36e3591bbc3f67d1ad8bad476f581",
+    "mtime": 1796766294.7543921,
+    "seen": 1796768865.0798998,
+    "ast_hash": "3c6718379562f1d325a996874d851dc7",
     "semantic_hash": ""
   },
   "isowebapps/Services/Windowing/MainWindowTracker+CloseAndSizing.swift": {
@@ -672,15 +672,15 @@
     "semantic_hash": ""
   },
   "isowebapps/Views/Capsule/WebAppContainerView.swift": {
-    "mtime": 1796555494.0966802,
-    "seen": 1796555801.1729898,
-    "ast_hash": "78ee8fe1f259fba8c2404c6d7ca630cb",
+    "mtime": 1796766278.7201252,
+    "seen": 1796768865.080371,
+    "ast_hash": "5186ccaa0cc3863683b9b70a7bfba7b0",
     "semantic_hash": ""
   },
   "isowebapps/Views/Capsule/WebViewNavigationState.swift": {
-    "mtime": 1796468715.718854,
-    "seen": 1796469341.549811,
-    "ast_hash": "0625fd2e02e9a40baa5a5c692332fee7",
+    "mtime": 1796766278.703,
+    "seen": 1796768865.0803719,
+    "ast_hash": "16dba68ec19eaacd612e3b5e24cd62ce",
     "semantic_hash": ""
   },
   "isowebapps/Views/Components/CapsuleActionRow.swift": {
@@ -20880,15 +20880,15 @@
     "semantic_hash": ""
   },
   "isowebapps/Services/WebKit/CapsuleWebViewHostView.swift": {
-    "mtime": 1796494901.8298085,
-    "seen": 1796495702.6370828,
-    "ast_hash": "8b99fd3359f8a62274ed1df0c96319cf",
+    "mtime": 1796766243.4529817,
+    "seen": 1796768865.079865,
+    "ast_hash": "51027e2addf458dde320249423c28d9d",
     "semantic_hash": ""
   },
   "isowebapps/Services/WebKit/NavigationBackCachePolicy.swift": {
-    "mtime": 1796494901.8265722,
-    "seen": 1796495702.637147,
-    "ast_hash": "b55c0b3adfee9ccbe8ffd49977d43a75",
+    "mtime": 1796766243.4328969,
+    "seen": 1796768865.0798678,
+    "ast_hash": "fc179c753b687e46dc4e59bbca007168",
     "semantic_hash": ""
   },
   "shared/uBOL-home/uBlock/platform/common/vapi-network.js": {

@@ -3,27 +3,16 @@
 //  isowebapps
 //
 //  Description:
-//  Pure decision policy determining when main-frame navigations should stack a new
-//  `WKWebView` over the current one so dynamic feeds (e.g. YouTube, LinkedIn, Reddit)
-//  preserve their exact DOM, scroll position, and JS state across backward navigation.
+//  Policy and diagnostic helpers for capsule navigation relying on native
+//  single-`WKWebView` Safari/WebKit Back-Forward Cache (BFCache) and SPA history.
 //
 
 import Foundation
 import WebKit
 
 nonisolated enum NavigationBackCachePolicy {
-    static let macOSMaxBackCacheDepth = 2
-    static let iOSMaxBackCacheDepth = 2
-    static let maxForwardCacheDepth = 1
-    static let maxEvictedBackURLs = 20
-
-    static var defaultMaxBackCacheDepth: Int {
-        #if os(macOS)
-        return macOSMaxBackCacheDepth
-        #else
-        return iOSMaxBackCacheDepth
-        #endif
-    }
+    static let usesNativeBFCacheOnly = true
+    static let maxCachedWebViewsPerCapsule = 1
 
     static func isWebURL(_ url: URL?) -> Bool {
         guard let scheme = url?.scheme?.lowercased() else { return false }
@@ -51,45 +40,15 @@ nonisolated enum NavigationBackCachePolicy {
             && lhsComponents.query == rhsComponents.query
     }
 
-    static func shouldStackLinkNavigation(
-        isMainFrame: Bool,
-        navigationType: WKNavigationType,
-        httpMethod: String?,
-        hasHTTPBody: Bool,
-        shouldPerformDownload: Bool,
-        hasCommittedCurrentPage: Bool,
-        currentURL: URL?,
-        targetURL: URL?,
-        opensInReaderMode: Bool,
-        isCommandClick: Bool = false
-    ) -> Bool {
-        guard isMainFrame,
-              navigationType == .linkActivated,
-              !shouldPerformDownload,
-              !opensInReaderMode,
-              !isCommandClick,
-              hasCommittedCurrentPage,
-              !hasHTTPBody,
-              (httpMethod ?? "GET").uppercased() == "GET",
-              isWebURL(currentURL),
-              isWebURL(targetURL),
-              !isSameURLIgnoringFragment(currentURL, targetURL) else {
-            return false
+    static func navigationTypeDescription(_ type: WKNavigationType) -> String {
+        switch type {
+        case .linkActivated: return "linkActivated"
+        case .formSubmitted: return "formSubmitted"
+        case .backForward: return "backForward"
+        case .reload: return "reload"
+        case .formResubmitted: return "formResubmitted"
+        case .other: return "other"
+        @unknown default: return "unknown(\(type.rawValue))"
         }
-        return true
-    }
-
-    static func shouldStackProgrammaticLoad(
-        hasCommittedCurrentPage: Bool,
-        currentURL: URL?,
-        targetURL: URL?
-    ) -> Bool {
-        guard hasCommittedCurrentPage,
-              isWebURL(currentURL),
-              isWebURL(targetURL),
-              !isSameURLIgnoringFragment(currentURL, targetURL) else {
-            return false
-        }
-        return true
     }
 }

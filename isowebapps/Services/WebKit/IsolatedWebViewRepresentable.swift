@@ -332,9 +332,7 @@ extension IsolatedWebViewRepresentable {
         capsuleUserAgent: String,
         initialProtectionMode: ContentProtectionMode,
         initialTargetURL: URL?,
-        onSearchInNewEphemeralCapsule: ((URL) -> Void)? = nil,
-        onSwipeBack: (() -> Void)? = nil,
-        onSwipeForward: (() -> Void)? = nil
+        onSearchInNewEphemeralCapsule: ((URL) -> Void)? = nil
     ) -> (webView: WKWebView, needsUBlockLoad: Bool, needsYouTubeLoad: Bool) {
         let configuration = WKWebViewConfiguration()
         configuration.websiteDataStore = dataStore
@@ -389,8 +387,6 @@ extension IsolatedWebViewRepresentable {
         let webView = IsolatedWKWebView(frame: .zero, configuration: configuration)
         webView.capsuleName = appItem.name
         webView.onSearchInNewEphemeralCapsule = onSearchInNewEphemeralCapsule
-        webView.onSwipeBack = onSwipeBack
-        webView.onSwipeForward = onSwipeForward
         webView.autoresizingMask = [.width, .height]
         #else
         let webView = WKWebView(frame: .zero, configuration: configuration)
@@ -515,9 +511,7 @@ extension IsolatedWebViewRepresentable {
             capsuleUserAgent: capsuleUserAgent,
             initialProtectionMode: initialProtectionMode,
             initialTargetURL: URL(string: initialURLString ?? appItem.lastOpenedURLString ?? appItem.urlString),
-            onSearchInNewEphemeralCapsule: searchHandler,
-            onSwipeBack: { [weak stackController] in stackController?.goBack() },
-            onSwipeForward: { [weak stackController] in stackController?.goForward() }
+            onSearchInNewEphemeralCapsule: searchHandler
         )
         let webView = created.webView
         let needsUBlockLoad = created.needsUBlockLoad
